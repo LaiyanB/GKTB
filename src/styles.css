@@ -97,7 +97,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-size: 13px;
 }
 
-.login-card label, .panel label {
+.login-card label, .panel label:not(.elective-check) {
   display: block;
   margin: 8px 0 4px;
   color: var(--ink-2);
@@ -293,7 +293,7 @@ input:focus, select:focus {
 .sidebar .title-block p { font-size: 11px; margin-bottom: 0; line-height: 1.4; }
 .sidebar .eyebrow { font-size: 10px; margin-bottom: 2px; }
 
-.sidebar .panel label { margin: 4px 0 2px; font-size: 11px; }
+.sidebar .panel label:not(.elective-check) { margin: 4px 0 2px; font-size: 11px; }
 .sidebar input, .sidebar select { height: 28px; font-size: 12px; padding: 0 7px; }
 
 .major-input-wrap {
@@ -325,7 +325,7 @@ input:focus, select:focus {
   gap: 4px;
   margin-top: 2px;
 }
-.elective-check {
+.elective-checks .elective-check {
   flex: 1;
   display: flex;
   align-items: center;
@@ -335,13 +335,15 @@ input:focus, select:focus {
   border: 1px solid var(--line);
   border-radius: 3px;
   font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: all 0.12s;
   margin: 0;
   color: var(--muted);
 }
 .elective-check input { display: none; }
-.elective-check.active {
+.elective-checks .elective-check.active {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
@@ -1421,7 +1423,7 @@ th {
   .sidebar .title-block p { display: none; }
   .sidebar .title-block h1 { font-size: 13px; margin-bottom: 0; }
   .sidebar .panel { padding: 5px; margin-top: 3px; }
-  .sidebar .panel label { margin: 2px 0 1px; font-size: 10px; }
+  .sidebar .panel label:not(.elective-check) { margin: 2px 0 1px; font-size: 10px; }
   .sidebar input, .sidebar select { height: 22px; font-size: 11px; }
   .sidebar .checks { gap: 1px; }
   .sidebar .checks label { font-size: 10px; }
