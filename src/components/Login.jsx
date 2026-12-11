@@ -141,6 +141,9 @@ export default function Login({ onLogin }) {
     if (firstInputRef.current) firstInputRef.current.focus()
   }, [tab, step])
 
+  // 防止填满 6 位时重复触发验证
+  const verifyLockRef = useRef(false)
+
   /* ========= 邮箱登录（OTP 验证码） ========= */
 
   async function handleSendOtp(e) {
@@ -166,20 +169,32 @@ export default function Login({ onLogin }) {
     }
   }
 
-  async function handleVerifyOtp(e) {
+  async function handleVerifyOtp(e, codeInput) {
     e?.preventDefault?.()
+    const code = typeof codeInput === 'string' ? codeInput : otpCode
     setError('')
-    if (!otpCode || otpCode.length < 6) { setError('请输入 6 位验证码'); return }
+    if (!code || code.length < 6) { setError('请输入 6 位验证码'); return }
+    if (verifyLockRef.current) return
+    verifyLockRef.current = true
     setLoading(true)
     try {
-      const { error } = await supabase.auth.verifyOtp({ email, token: otpCode, type: 'email' })
+      const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
       if (error) throw error
       onLogin()
     } catch (err) {
       setError(localizeError(err))
     } finally {
+      verifyLockRef.current = false
       setLoading(false)
     }
+  }
+
+  // 输满 6 位即自动验证，无需再点「验证登录」
+  function handleOtpChange(e) {
+    const next = e.target.value.replace(/\D/g, '').slice(0, 6)
+    setOtpCode(next)
+    if (error) setError('')
+    if (next.length === 6) handleVerifyOtp(null, next)
   }
 
   async function handleResendOtp() {
@@ -274,20 +289,32 @@ export default function Login({ onLogin }) {
     }
   }
 
-  async function handleVerifyPhoneOtp(e) {
+  async function handleVerifyPhoneOtp(e, codeInput) {
     e?.preventDefault?.()
+    const code = typeof codeInput === 'string' ? codeInput : phoneCode
     setError('')
-    if (!phoneCode || phoneCode.length < 4) { setError('请输入短信验证码'); return }
+    if (!code || code.length < 4) { setError('请输入短信验证码'); return }
+    if (verifyLockRef.current) return
+    verifyLockRef.current = true
     setLoading(true)
     try {
-      const { error } = await supabase.auth.verifyOtp({ phone, token: phoneCode, type: 'sms' })
+      const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
       if (error) throw error
       onLogin()
     } catch (err) {
       setError(localizeError(err))
     } finally {
+      verifyLockRef.current = false
       setLoading(false)
     }
+  }
+
+  // 短信验证码输满 6 位即自动验证
+  function handlePhoneCodeChange(e) {
+    const next = e.target.value.replace(/\D/g, '').slice(0, 6)
+    setPhoneCode(next)
+    if (error) setError('')
+    if (next.length === 6) handleVerifyPhoneOtp(null, next)
   }
 
   /* ========= 协议 / 隐私 ========= */
@@ -398,7 +425,7 @@ export default function Login({ onLogin }) {
               <label htmlFor="phone-code">短信验证码</label>
               <input id="phone-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
                 placeholder="请输入短信验证码" value={phoneCode}
-                onChange={function (e) { setPhoneCode(e.target.value.replace(/\D/g, '')); if (error) setError('') }}
+                onChange={handlePhoneCodeChange}
                 onInvalid={function (e) { e.preventDefault(); setError('请输入短信验证码') }} required autoFocus />
 
               {error && <p className="login-error" role="alert">{error}</p>}
@@ -469,7 +496,7 @@ export default function Login({ onLogin }) {
             <label htmlFor="otp-code">验证码</label>
             <input id="otp-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
               placeholder="请输入 6 位验证码" value={otpCode}
-              onChange={function (e) { setOtpCode(e.target.value.replace(/\D/g, '')); if (error) setError('') }}
+              onChange={handleOtpChange}
               onInvalid={function (e) { e.preventDefault(); setError('请输入 6 位数字验证码') }} required autoFocus />
 
             {error && <p className="login-error" role="alert">{error}</p>}
