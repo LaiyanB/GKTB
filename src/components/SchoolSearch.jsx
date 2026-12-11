@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
+import { Search, X } from 'lucide-react'
 import { formatNumber, forecastSchool } from '../utils/predict'
+import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
 
 const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
 
-/* ── badges ── */
 function SchoolBadges({ school }) {
   const tags = []
   if (school.is_985) tags.push('985')
@@ -17,14 +18,13 @@ function SchoolBadges({ school }) {
   )
 }
 
-/* ── animated rank chart (pure SVG) ── */
+/* ── Stripe-styled animated SVG rank chart ── */
 function SchoolRankChart({ subjectData, subject }) {
   const prediction = useMemo(() => forecastSchool(subjectData, subject), [subjectData, subject])
   const [step, setStep] = useState(0)
   const [showPrediction, setShowPrediction] = useState(false)
+  const gradId = useRef(`stripe-chart-area-${Math.random().toString(36).slice(2, 8)}`)
 
-  // Staggered reveal: dot → line → dot → line → ... → prediction
-  // step 1 = dot[0], step 2 = line[0→1], step 3 = dot[1], step 4 = line[1→2], ...
   useEffect(() => {
     setStep(0)
     setShowPrediction(false)
@@ -34,9 +34,9 @@ function SchoolRankChart({ subjectData, subject }) {
     const totalSteps = n * 2 - 1
     let timers = []
     for (let s = 1; s <= totalSteps; s++) {
-      timers.push(setTimeout(() => setStep(s), s * 250))
+      timers.push(setTimeout(() => setStep(s), s * 180))
     }
-    timers.push(setTimeout(() => setShowPrediction(true), (totalSteps + 1) * 250 + 300))
+    timers.push(setTimeout(() => setShowPrediction(true), (totalSteps + 1) * 180 + 180))
     return () => timers.forEach(clearTimeout)
   }, [prediction])
 
@@ -49,20 +49,20 @@ function SchoolRankChart({ subjectData, subject }) {
     return <p className="sch-empty">暂无排位数据，无法生成图表</p>
   }
 
-  /* ── chart geometry ── */
-  const VIEW = { W: 600, H: 380, L: 88, R: 40, T: 20, B: 50 }
+  const VIEW = { W: 640, H: 360, L: 88, R: 54, T: 34, B: 48 }
   const PLOT = { W: VIEW.W - VIEW.L - VIEW.R, H: VIEW.H - VIEW.T - VIEW.B }
   const X_OFFSET = VIEW.L
   const Y_OFFSET = VIEW.T
+  const INNER_PAD = 34
 
   const ALL_X = [2021, 2022, 2023, 2024, 2025].map((_, i) =>
-    X_OFFSET + (i / 4) * PLOT.W
+    X_OFFSET + INNER_PAD + (i / 4) * (PLOT.W - INNER_PAD * 2)
   )
 
   const allRanks = [...ranks, predictedRank]
   const rawMin = Math.min(...allRanks)
   const rawMax = Math.max(...allRanks)
-  const pad = Math.max(Math.round((rawMax - rawMin) * 0.15), 500)
+  const pad = Math.max(Math.round((rawMax - rawMin) * 0.18), 500)
   const paddedMin = Math.max(0, rawMin - pad)
   const paddedMax = rawMax + pad
   const range = paddedMax - paddedMin || 1
@@ -74,7 +74,6 @@ function SchoolRankChart({ subjectData, subject }) {
     const rank = ranks[years.indexOf(y)]
     const residual = residuals[years.indexOf(y)]
     const slotIndex = YEAR_SLOTS.indexOf(y)
-    // dot[i] visible when step >= i*2 + 1
     const visible = step >= idx * 2 + 1
     return {
       year: y,
@@ -98,8 +97,6 @@ function SchoolRankChart({ subjectData, subject }) {
     yTicks.push(v)
   }
 
-  // line segments: segment[i] connects dot[i] → dot[i+1]
-  // segment[i] visible when step >= (i+1) * 2
   const segments = []
   for (let i = 0; i < dots.length - 1; i++) {
     segments.push({
@@ -109,53 +106,71 @@ function SchoolRankChart({ subjectData, subject }) {
     })
   }
 
-  /* ── render ── */
+  // Soft indigo area fill under visible historical points
+  const areaPoints = dots.length >= 2
+    ? `M ${dots[0].x} ${Y_OFFSET + PLOT.H} ` +
+      dots.map((d) => `L ${d.x} ${d.y}`).join(' ') +
+      ` L ${dots[dots.length - 1].x} ${Y_OFFSET + PLOT.H} Z`
+    : ''
+
   return (
     <div className="chart-wrap">
       <svg viewBox={`0 0 ${VIEW.W} ${VIEW.H}`} className="rank-chart" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id={gradId.current} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#533afd" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#533afd" stopOpacity="0.0" />
+          </linearGradient>
+        </defs>
+
         {/* axes */}
-        <line x1={X_OFFSET} y1={Y_OFFSET} x2={X_OFFSET} y2={Y_OFFSET + PLOT.H} stroke="#d8cfbe" strokeWidth="1" />
-        <line x1={X_OFFSET} y1={Y_OFFSET + PLOT.H} x2={X_OFFSET + PLOT.W} y2={Y_OFFSET + PLOT.H} stroke="#d8cfbe" strokeWidth="1" />
+        <line x1={X_OFFSET} y1={Y_OFFSET} x2={X_OFFSET} y2={Y_OFFSET + PLOT.H} stroke="#e2e8f0" strokeWidth="1" />
+        <line x1={X_OFFSET} y1={Y_OFFSET + PLOT.H} x2={X_OFFSET + PLOT.W} y2={Y_OFFSET + PLOT.H} stroke="#e2e8f0" strokeWidth="1" />
 
         {/* Y grid lines + labels */}
         {yTicks.map((v) => {
           const y = toY(v)
           return (
             <g key={v}>
-              <line x1={X_OFFSET} y1={y} x2={X_OFFSET + PLOT.W} y2={y} stroke="#e8e0d4" strokeWidth="1" strokeDasharray="4,4" />
-              <text x={X_OFFSET - 8} y={y + 4} textAnchor="end" className="chart-axis-label">{formatNumber(v)}</text>
+              <line x1={X_OFFSET} y1={y} x2={X_OFFSET + PLOT.W} y2={y} stroke="#eef2f7" strokeWidth="1" strokeDasharray="4,4" />
+              <text x={X_OFFSET - 10} y={y + 4} textAnchor="end" className="chart-axis-label">{formatNumber(v)}</text>
             </g>
           )
         })}
+
+        {/* Area glow under historical line */}
+        {areaPoints && step >= dots.length * 2 - 1 && (
+          <path d={areaPoints} fill={`url(#${gradId.current})`} className="chart-area-fill" />
+        )}
 
         {/* X labels */}
         {YEAR_SLOTS.map((year, i) => {
           const x = ALL_X[i]
           const isPred = i === 4
           return (
-            <text key={year} x={x} y={Y_OFFSET + PLOT.H + 18} textAnchor="middle" className={'chart-year-label' + (isPred ? ' pred' : '')}>
-              {year}{isPred ? ' (预测)' : ''}
+            <text key={year} x={x} y={Y_OFFSET + PLOT.H + 22} textAnchor="middle" className={'chart-year-label' + (isPred ? ' pred' : '')}>
+              {year}{isPred ? ' 预测' : ''}
             </text>
           )
         })}
 
-        {/* individual line segments: dot[i] → dot[i+1] */}
+        {/* historical line segments */}
         {segments.map((seg, i) => (
           <line
             key={'seg-' + i}
             x1={seg.x1} y1={seg.y1}
             x2={seg.x2} y2={seg.y2}
-            stroke="#537d96" strokeWidth="2" strokeLinecap="round"
+            stroke="#533afd" strokeWidth="2.5" strokeLinecap="round"
             className={seg.visible ? 'chart-seg visible' : 'chart-seg'}
           />
         ))}
 
-        {/* prediction segment: last historical dot → 2025 prediction */}
+        {/* prediction segment */}
         {showPrediction && dots.length > 0 && (
           <line
             x1={dots[dots.length - 1].x} y1={dots[dots.length - 1].y}
             x2={predX} y2={predY}
-            stroke="#8b2c1f" strokeWidth="2" strokeDasharray="6,4" strokeLinecap="round"
+            stroke="#e5484d" strokeWidth="2.25" strokeDasharray="5,4" strokeLinecap="round"
             className="chart-pred-seg"
           />
         )}
@@ -163,43 +178,52 @@ function SchoolRankChart({ subjectData, subject }) {
         {/* historical data points */}
         {dots.map((d, i) => (
           <g key={'dot-' + i} className={d.visible ? 'chart-point visible' : 'chart-point'}>
-            <circle cx={d.x} cy={d.y} r="6" fill="#537d96" stroke="#fff" strokeWidth="2" />
+            <circle cx={d.x} cy={d.y} r="5.5" fill="#533afd" stroke="#fff" strokeWidth="2.5" />
             <text x={d.x} y={d.y - 12} textAnchor="middle" className="chart-rank-label">
               {formatNumber(d.rank)}
             </text>
           </g>
         ))}
 
-        {/* prediction point (with glow) */}
+        {/* prediction point with Stripe coral glow */}
         {showPrediction && (
           <g className="chart-pred-point">
-            <circle cx={predX} cy={predY} r="16" fill="none" stroke="#8b2c1f" strokeWidth="2" className="pred-point-glow" />
-            <circle cx={predX} cy={predY} r="12" fill="none" stroke="#8b2c1f" strokeWidth="1.5" opacity="0.3" className="pred-point-glow" />
-            <circle cx={predX} cy={predY} r="7" fill="#8b2c1f" stroke="#fff" strokeWidth="2.5" />
+            <circle cx={predX} cy={predY} r="15" fill="none" stroke="#e5484d" strokeWidth="1.5" className="pred-point-glow" />
+            <circle cx={predX} cy={predY} r="6.5" fill="#e5484d" stroke="#fff" strokeWidth="2.5" />
             <g className="pred-callout">
               <rect
-                x={predX - 52}
-                y={predY - 38}
-                width="104"
-                height="22"
-                rx="4"
-                fill="#8b2c1f"
+                x={Math.min(VIEW.W - 114, predX - 54)}
+                y={Math.max(4, predY - 38)}
+                width="108"
+                height="24"
+                rx="6"
+                fill="#0a2540"
               />
-              <text x={predX} y={predY - 23} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="600">
+              <text
+                x={Math.min(VIEW.W - 60, predX)}
+                y={Math.max(20, predY - 22)}
+                textAnchor="middle"
+                fill="#fff"
+                fontSize="11"
+                fontWeight="600"
+              >
                 预测 {formatNumber(predictedRank)} 名
               </text>
             </g>
           </g>
         )}
 
-        {/* Y axis title */}
-        <text x={14} y={Y_OFFSET + PLOT.H / 2} textAnchor="middle" className="chart-axis-title"
-          transform={`rotate(-90, 14, ${Y_OFFSET + PLOT.H / 2})`}>
-          最低排位
+        <text
+          x={16}
+          y={Y_OFFSET + PLOT.H / 2}
+          textAnchor="middle"
+          className="chart-axis-title"
+          transform={`rotate(-90, 16, ${Y_OFFSET + PLOT.H / 2})`}
+        >
+          最低投档排位
         </text>
       </svg>
 
-      {/* data reference table below chart */}
       <div className="chart-table-wrap">
         <table className="sch-table">
           <thead>
@@ -214,16 +238,16 @@ function SchoolRankChart({ subjectData, subject }) {
               var d = subjectData[String(y)]
               return (
                 <tr key={y}>
-                  <td>{y}</td>
-                  <td>{d && d.min_score ? d.min_score : '-'}</td>
-                  <td>{d && d.min_rank ? formatNumber(d.min_rank) : '-'}</td>
+                  <td className="tabular-nums">{y}</td>
+                  <td className="tabular-nums">{d && d.min_score ? d.min_score : '-'}</td>
+                  <td className="tabular-nums">{d && d.min_rank ? formatNumber(d.min_rank) : '-'}</td>
                 </tr>
               )
             })}
             <tr className="pred-row">
               <td>2025 (预测)</td>
               <td>-</td>
-              <td><strong>{formatNumber(predictedRank)}</strong></td>
+              <td className="tabular-nums"><strong>{formatNumber(predictedRank)}</strong></td>
             </tr>
           </tbody>
         </table>
@@ -233,10 +257,9 @@ function SchoolRankChart({ subjectData, subject }) {
 }
 
 /* ── school detail panel ── */
-function SchoolDetail({ school, onClose, majors }) {
+function SchoolDetail({ school, majors }) {
   var majorList = majors || []
 
-  // Collect available subjects from majors data
   var availableSubjects = useMemo(function () {
     var set = new Set()
     for (var i = 0; i < majorList.length; i++) { set.add(majorList[i].subject) }
@@ -246,6 +269,8 @@ function SchoolDetail({ school, onClose, majors }) {
   var [activeSubject, setActiveSubject] = useState(
     availableSubjects.indexOf('physics') !== -1 ? 'physics' : (availableSubjects[0] || 'physics')
   )
+  var tabsRef = useRef(null)
+  var tabIndicator = useSlidingIndicator(tabsRef, activeSubject, [availableSubjects.join(',')])
 
   useEffect(function () {
     if (availableSubjects.length > 0) {
@@ -273,11 +298,14 @@ function SchoolDetail({ school, onClose, majors }) {
       </div>
 
       {availableSubjects.length > 1 && (
-        <div className="sch-tabs">
+        <div className="sch-tabs" ref={tabsRef}>
+          <div className="sch-tabs-indicator" style={tabIndicator} aria-hidden="true" />
           {availableSubjects.map(function (subj) {
             return (
               <button
                 key={subj}
+                type="button"
+                data-active={subj === activeSubject ? 'true' : 'false'}
                 className={'sch-tab' + (subj === activeSubject ? ' active' : '')}
                 onClick={function () { setActiveSubject(subj) }}
               >
@@ -288,7 +316,6 @@ function SchoolDetail({ school, onClose, majors }) {
         </div>
       )}
 
-      {/* 动态排位趋势图 */}
       {school.subjects && school.subjects[activeSubject] && (
         <SchoolRankChart subjectData={school.subjects[activeSubject]} subject={activeSubject} />
       )}
@@ -299,13 +326,13 @@ function SchoolDetail({ school, onClose, majors }) {
 
       {filteredMajors.length > 0 && (
         <div className="sch-majors-table-wrap">
-          <p className="sch-section-label">各专业历年排位</p>
+          <p className="sch-section-label">各专业历年投档排位（点击行可展开该专业趋势图）</p>
           <table className="sch-table sch-majors-table">
             <thead>
               <tr>
                 <th>专业</th>
                 {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
-                <th>预测排位</th>
+                <th>2025 预测</th>
                 <th>分层</th>
               </tr>
             </thead>
@@ -316,14 +343,17 @@ function SchoolDetail({ school, onClose, majors }) {
                 var isExpanded = expandedMajor === idx
                 return (
                   <React.Fragment key={idx}>
-                    <tr onClick={function () { setExpandedMajor(isExpanded ? null : idx) }} style={{ cursor: 'pointer' }} className={isExpanded ? 'major-row-expanded' : ''}>
-                      <td>{m.major}</td>
+                    <tr
+                      onClick={function () { setExpandedMajor(isExpanded ? null : idx) }}
+                      className={'clickable-row' + (isExpanded ? ' major-row-expanded' : '')}
+                    >
+                      <td className="major-name-cell">{m.major}</td>
                       {years.map(function (y) {
                         var r = m.ranks[y]
                         var s = m.scores && m.scores[y]
-                        return <td key={y}>{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
+                        return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
                       })}
-                      <td><strong>{m.predictedRank ? formatNumber(m.predictedRank) : '-'}</strong></td>
+                      <td className="tabular-nums"><strong>{m.predictedRank ? formatNumber(m.predictedRank) : '-'}</strong></td>
                       <td><span className={'badge ' + (m.level || '稳')}>{m.level || '-'}</span></td>
                     </tr>
                     {isExpanded && (
@@ -346,52 +376,56 @@ function SchoolDetail({ school, onClose, majors }) {
 
 export { SchoolBadges, SchoolDetail }
 
-// Memoized single result row — avoids re-rendering all rows on each keystroke
-var SchoolResultItem = (function () {
-  function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
-    var favorited = isFavorited ? isFavorited(school.school) : false
-    var subjKeys = Object.keys(school.subjects || {})
-    var hasPhy = subjKeys.indexOf('physics') !== -1
-    var hasHis = subjKeys.indexOf('history') !== -1
-    var latestYear = '2024'
-    var physicsData = hasPhy && school.subjects.physics[latestYear]
-    var historyData = hasHis && school.subjects.history[latestYear]
+function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
+  var favorited = isFavorited ? isFavorited(school.school) : false
+  var subjKeys = Object.keys(school.subjects || {})
+  var hasPhy = subjKeys.indexOf('physics') !== -1
+  var hasHis = subjKeys.indexOf('history') !== -1
+  var latestYear = '2024'
+  var physicsData = hasPhy && school.subjects.physics[latestYear]
+  var historyData = hasHis && school.subjects.history[latestYear]
 
-    return (
-      <div className="sch-result-item" onClick={function () { onSelect(school) }}>
-        <div className="sch-result-top">
+  return (
+    <div className="sch-result-item" onClick={function () { onSelect(school) }}>
+      <div className="sch-result-top">
+        <div className="sch-result-title-wrap">
           <strong>{school.school}</strong>
-          <div className="sch-result-top-right">
-            {onFavorite && (
-              <button className={'fav-btn-sm' + (favorited ? ' favorited' : '')} onClick={function (e) { e.stopPropagation(); onFavorite(school) }} title={favorited ? '已加入自选院校' : '加入自选院校'}>{favorited ? '★' : '☆'}</button>
-            )}
-            <span className="sch-city">{school.province}{school.city ? ' ' + school.city : ''}</span>
-          </div>
+          <HoverArrow size={0.85} />
         </div>
-        <div className="sch-result-tags">
-          <SchoolBadges school={school} />
-        </div>
-        <div className="sch-result-lines">
-          {hasPhy && physicsData && (
-            <span className="sch-line">物理 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
+        <div className="sch-result-top-right">
+          {onFavorite && (
+            <button
+              type="button"
+              className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
+              onClick={function (e) { e.stopPropagation(); onFavorite(school) }}
+              title={favorited ? '已加入自选院校' : '加入自选院校'}
+            >
+              {favorited ? '★' : '☆'}
+            </button>
           )}
-          {hasHis && historyData && (
-            <span className="sch-line">历史 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
-          )}
+          <span className="sch-city">{school.province}{school.city ? ' · ' + school.city : ''}</span>
         </div>
       </div>
-    )
-  }
-  return SchoolResultItem
-})()
+      <div className="sch-result-tags">
+        <SchoolBadges school={school} />
+      </div>
+      <div className="sch-result-lines tabular-nums">
+        {hasPhy && physicsData && (
+          <span className="sch-line">物理 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
+        )}
+        {hasHis && historyData && (
+          <span className="sch-line">历史 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }) {
   var [schools, setSchools] = useState([])
   var [query, setQuery] = useState('')
   var inputRef = useRef(null)
   var [loaded, setLoaded] = useState(false)
-
-  // Pre-built search index: lowercase name strings for O(1) char access
   var lowerNames = useRef([])
 
   useEffect(function () {
@@ -413,7 +447,6 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
     return function () { alive = false }
   }, [])
 
-  // React 18 concurrent: defer the expensive filtering so input stays responsive
   var deferredQuery = useDeferredValue(query)
 
   var results = useMemo(function () {
@@ -433,22 +466,32 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
   }
 
   return (
-    <div className="panel sch-panel">
-      <div className="panel-title"><span>03</span><h2>搜索院校</h2></div>
+    <div className="sch-command-bar">
       <div className="sch-search-wrap">
+        <Search size={17} className="sch-search-icon" aria-hidden="true" />
         <input
+          id="school-search-input"
           ref={inputRef}
           className="sch-input"
           type="text"
-          placeholder="输入院校名称…"
+          placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学）…"
           value={query}
           onChange={function (e) { setQuery(e.target.value) }}
         />
+        {query ? (
+          <button type="button" className="sch-clear-btn" onClick={() => setQuery('')} aria-label="清除搜索">
+            <X size={15} />
+          </button>
+        ) : (
+          <kbd className="sch-kbd">/</kbd>
+        )}
 
-        {!loaded && <p className="sch-loading">加载中…</p>}
+        {!loaded && query && <div className="sch-results"><p className="sch-loading">正在检索院校索引…</p></div>}
 
         {loaded && deferredQuery && results.length === 0 && (
-          <p className="sch-empty">未找到匹配院校</p>
+          <div className="sch-results">
+            <p className="sch-empty">未找到匹配「{deferredQuery}」的院校</p>
+          </div>
         )}
 
         {results.length > 0 && (

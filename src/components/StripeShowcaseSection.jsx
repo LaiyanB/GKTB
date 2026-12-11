@@ -1,0 +1,325 @@
+import { useEffect, useRef, useState } from 'react'
+import { Search, SlidersHorizontal, BarChart3, ClipboardList, CheckCircle2, Sparkles } from 'lucide-react'
+import { HoverArrow, RollingNumber } from './StripePrimitives'
+import { formatNumber } from '../utils/predict'
+import { subjectLabels } from '../data'
+
+const STEPS = [
+  {
+    id: 'locate',
+    num: '01',
+    eyebrow: 'Rank Precision',
+    title: '精准定位全省排位',
+    desc: '输入科类、再选科目与高考分数，系统自动匹配广东省一分一段表，将分数换算为跨年份可比的等效位次。',
+    icon: Search,
+    accent: 'indigo'
+  },
+  {
+    id: 'filter',
+    num: '02',
+    eyebrow: 'Multi-Axis Constraints',
+    title: '多维约束实时过滤',
+    desc: '结合 3+1+2 选科硬性要求、目标城市、专业方向与 985/211/双一流标签，毫秒级收敛高匹配专业组。',
+    icon: SlidersHorizontal,
+    accent: 'cyan'
+  },
+  {
+    id: 'forecast',
+    num: '03',
+    eyebrow: 'Probabilistic Tiering',
+    title: '加权趋势与冲稳保分层',
+    desc: '基于 2021–2024 历年排位加权基线与一阶趋势斜率预测 2025 录取位次，自动给出 Sigmoid 录取概率。',
+    icon: BarChart3,
+    accent: 'coral'
+  },
+  {
+    id: 'draft',
+    num: '04',
+    eyebrow: 'Draft Orchestration',
+    title: '拖拽编排个人志愿草案',
+    desc: '将心仪专业组收藏至云端同步清单，一键按冲→稳→保梯度排序，支持拖拽微调与一键导出文本方案。',
+    icon: ClipboardList,
+    accent: 'emerald'
+  }
+]
+
+/**
+ * Stripe Scroll-Linked Sticky Interactive Showcase
+ * Left: scrollable 4-step narrative rail with IntersectionObserver scroll tracking
+ * Right: position: sticky live dashboard stage morphing smoothly with active step
+ */
+export default function StripeShowcaseSection({
+  subject,
+  score,
+  rank,
+  city,
+  major,
+  electives,
+  publicOnly,
+  noCoop,
+  only985,
+  only211,
+  onlyDoubleFirstClass,
+  grouped,
+  favorites,
+  onSelectSchool,
+  onOpenFavorites,
+  onJumpToResults
+}) {
+  const [activeStep, setActiveStep] = useState(0)
+  const stepRefs = useRef([])
+  const manualLockRef = useRef(0)
+
+  // Scroll-linked synchronization via IntersectionObserver
+  useEffect(() => {
+    const nodes = stepRefs.current.filter(Boolean)
+    if (!nodes.length || typeof IntersectionObserver === 'undefined') return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualLockRef.current) return
+        let best = null
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!best || entry.intersectionRatio > best.intersectionRatio) {
+              best = entry
+            }
+          }
+        })
+        if (best) {
+          const idx = Number(best.target.getAttribute('data-step-idx'))
+          if (!Number.isNaN(idx)) setActiveStep(idx)
+        }
+      },
+      {
+        rootMargin: '-28% 0px -42% 0px',
+        threshold: [0.25, 0.5, 0.75]
+      }
+    )
+
+    nodes.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  const selectStep = (idx) => {
+    manualLockRef.current = Date.now() + 900
+    setActiveStep(idx)
+  }
+
+  const totalMatches = grouped.冲.length + grouped.稳.length + grouped.保.length
+  const sampleChong = grouped.冲[0]
+  const sampleWen = grouped.稳[0]
+  const sampleBao = grouped.保[0]
+
+  const activeFilters = [
+    city !== '不限' ? `城市：${city}` : null,
+    major ? `专业：${major}` : null,
+    electives.length ? `再选：${electives.join(' + ')}` : '再选：不限',
+    publicOnly ? '只看公办' : null,
+    noCoop ? '排除中外合作' : null,
+    only985 ? '985' : null,
+    only211 ? '211' : null,
+    onlyDoubleFirstClass ? '双一流' : null
+  ].filter(Boolean)
+
+  return (
+    <section className="stripe-showcase-section" id="stripe-showcase">
+      <div className="stripe-section-header">
+        <div>
+          <p className="stripe-eyebrow">Interactive Workflow</p>
+          <h2 className="stripe-section-title">模块化推演引擎，四步完成志愿架构</h2>
+          <p className="stripe-section-sub">
+            随页面滚动或点击步骤，右侧实时联动你当前的分数、排位与候选院校数据。
+          </p>
+        </div>
+        <button type="button" className="stripe-cta-secondary" onClick={onJumpToResults}>
+          <span>直达推荐列表</span>
+          <HoverArrow />
+        </button>
+      </div>
+
+      <div className="stripe-sticky-layout">
+        {/* Left column: Scroll-linked narrative steps */}
+        <div className="stripe-narrative-col">
+          <div className="stripe-narrative-progress-rail" aria-hidden="true">
+            <div
+              className="stripe-narrative-progress-fill"
+              style={{ transform: `translateY(${activeStep * 100}%)` }}
+            />
+          </div>
+
+          {STEPS.map((st, idx) => {
+            const Icon = st.icon
+            const isActive = activeStep === idx
+            return (
+              <button
+                key={st.id}
+                ref={(el) => { stepRefs.current[idx] = el }}
+                data-step-idx={idx}
+                type="button"
+                className={`stripe-narrative-step accent-${st.accent} ${isActive ? 'is-active' : ''}`}
+                onClick={() => selectStep(idx)}
+                onMouseEnter={() => selectStep(idx)}
+              >
+                <div className="stripe-narrative-step-head">
+                  <span className="stripe-step-num">{st.num}</span>
+                  <span className="stripe-step-eyebrow">{st.eyebrow}</span>
+                  <span className="stripe-step-icon"><Icon size={15} /></span>
+                </div>
+                <h3>{st.title}</h3>
+                <p>{st.desc}</p>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Right column: Sticky morphing visual stage */}
+        <div className="stripe-stage-col">
+          <div className="stripe-sticky-stage">
+            <div className="stripe-stage-chrome">
+              <div className="stripe-chrome-dots">
+                <span /><span /><span />
+              </div>
+              <div className="stripe-chrome-url">
+                <Sparkles size={12} />
+                <span>gd-admissions.engine / {STEPS[activeStep].id}</span>
+              </div>
+              <span className="stripe-chrome-badge">LIVE</span>
+            </div>
+
+            <div className="stripe-stage-body">
+              {/* Stage 0: Rank Precision */}
+              <div className={`stripe-stage-pane ${activeStep === 0 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 0}>
+                <div className="stripe-stage-kicker">考生坐标映射 · 2024 一分一段表</div>
+                <div className="stripe-stage-kpi-grid">
+                  <div className="stripe-stage-kpi">
+                    <span>当前科类</span>
+                    <strong>{subjectLabels[subject]}</strong>
+                  </div>
+                  <div className="stripe-stage-kpi">
+                    <span>高考分数</span>
+                    <strong><RollingNumber value={score || 0} /> 分</strong>
+                  </div>
+                  <div className="stripe-stage-kpi highlight">
+                    <span>全省等效排位</span>
+                    <strong><RollingNumber value={Number(rank || 0)} formatter={formatNumber} /></strong>
+                  </div>
+                </div>
+                <div className="stripe-stage-rank-bar">
+                  <div className="stripe-stage-rank-labels">
+                    <span>全省顶尖 1%</span>
+                    <span>当前位次锚点</span>
+                    <span>本科线参考</span>
+                  </div>
+                  <div className="stripe-rank-track">
+                    <div
+                      className="stripe-rank-marker"
+                      style={{
+                        left: `${Math.max(6, Math.min(92, (Number(rank || 50000) / (subject === 'physics' ? 220000 : 120000)) * 100))}%`
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Stage 1: Multi-Axis Filter Matrix */}
+              <div className={`stripe-stage-pane ${activeStep === 1 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 1}>
+                <div className="stripe-stage-kicker">当前生效约束矩阵 ({activeFilters.length} 项)</div>
+                <div className="stripe-stage-chip-cloud">
+                  {activeFilters.map((f) => (
+                    <span key={f} className="stripe-stage-chip">
+                      <CheckCircle2 size={13} />
+                      {f}
+                    </span>
+                  ))}
+                </div>
+                <div className="stripe-stage-funnel">
+                  <div className="stripe-funnel-row">
+                    <span>过滤后匹配专业组</span>
+                    <strong className="tabular-nums">{totalMatches} 所院校</strong>
+                  </div>
+                  <div className="stripe-funnel-bars">
+                    <div className="stripe-funnel-seg chong" style={{ flex: Math.max(1, grouped.冲.length) }} />
+                    <div className="stripe-funnel-seg wen" style={{ flex: Math.max(1, grouped.稳.length) }} />
+                    <div className="stripe-funnel-seg bao" style={{ flex: Math.max(1, grouped.保.length) }} />
+                  </div>
+                  <div className="stripe-funnel-legend">
+                    <span>冲 {grouped.冲.length}</span>
+                    <span>稳 {grouped.稳.length}</span>
+                    <span>保 {grouped.保.length}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stage 2: Probabilistic Tiering Preview */}
+              <div className={`stripe-stage-pane ${activeStep === 2 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 2}>
+                <div className="stripe-stage-kicker">实时冲稳保标杆预览（点击查看趋势图）</div>
+                <div className="stripe-stage-tiers">
+                  {[
+                    { key: '冲', label: '略有挑战', item: sampleChong, fallback: { school: '华南理工大学', major: '计算机科学与技术', predictedRank: 32000, probability: 28 } },
+                    { key: '稳', label: '核心稳妥', item: sampleWen, fallback: { school: '广东工业大学', major: '软件工程', predictedRank: 54800, probability: 56 } },
+                    { key: '保', label: '安全保底', item: sampleBao, fallback: { school: '广州大学', major: '电子信息工程', predictedRank: 71500, probability: 86 } }
+                  ].map(({ key, label, item, fallback }) => {
+                    const data = item || fallback
+                    return (
+                      <div
+                        key={key}
+                        className="stripe-stage-tier-row"
+                        onClick={() => onSelectSchool(data.school)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(data.school) }}
+                      >
+                        <span className={`badge ${key}`}>{key}</span>
+                        <div className="stripe-stage-tier-info">
+                          <strong>{data.school}</strong>
+                          <span>{data.major} · {label}</span>
+                        </div>
+                        <div className="stripe-stage-tier-metric tabular-nums">
+                          <strong>{formatNumber(data.predictedRank)}</strong>
+                          <span>概率 {data.probability ?? 50}%</span>
+                        </div>
+                        <HoverArrow size={0.85} />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Stage 3: Draft Orchestration */}
+              <div className={`stripe-stage-pane ${activeStep === 3 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 3}>
+                <div className="stripe-stage-kicker">我的云端志愿草案队列</div>
+                {favorites.length === 0 ? (
+                  <div className="stripe-stage-empty">
+                    <p>当前尚未收藏院校。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
+                    <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
+                      <span>浏览推荐院校</span>
+                      <HoverArrow />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="stripe-stage-draft-list">
+                      {favorites.slice(0, 4).map((f, idx) => (
+                        <div key={`${f.school}-${f.major}-${idx}`} className="stripe-stage-draft-item">
+                          <span className="stripe-draft-num">{idx + 1}</span>
+                          <span className={`badge ${f.level || '稳'}`}>{f.level || '稳'}</span>
+                          <span className="stripe-draft-name">{f.school}</span>
+                          <span className="stripe-draft-major">{f.major || '综合专业组'}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onOpenFavorites}>
+                      <span>打开完整志愿清单 ({favorites.length})</span>
+                      <HoverArrow />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,12 +1,14 @@
 import { formatNumber, computeTrend } from '../utils/predict'
+import { HoverArrow } from './StripePrimitives'
 
 function SchoolTags({ item }) {
   return (
     <div className="school-tags">
-      {item.is985 && <span>985</span>}
-      {item.is211 && <span>211</span>}
-      {item.isDoubleFirstClass && <span>双一流</span>}
-      {item.dataYears?.length > 0 && <span>{item.dataYears.join('/')} 数据</span>}
+      {item.is985 && <span className="tag-tier-985">985</span>}
+      {item.is211 && <span className="tag-tier-211">211</span>}
+      {item.isDoubleFirstClass && <span className="tag-tier-df">双一流</span>}
+      {item.city && <span className="tag-city">{item.city}</span>}
+      {item.dataYears?.length > 0 && <span className="tag-years">{item.dataYears.join('/')}</span>}
     </div>
   )
 }
@@ -16,22 +18,59 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
   var trend = item.ranks ? computeTrend(item.ranks, item.dataYears) : null
+  var prob = Math.max(5, Math.min(98, Number(item.probability || 50)))
+
   return (
-    <article className="result-card" onClick={function () { onSelectSchool(item.school) }}>
+    <article
+      className={`result-card tier-${item.level}`}
+      onClick={function () { onSelectSchool(item.school) }}
+    >
       <div className="result-head">
         <span className={`badge ${item.level}`}>{item.level}</span>
-        {onFavorite && (
-          <button className={'fav-btn-sm' + (favorited ? ' favorited' : '')} onClick={function (e) { e.stopPropagation(); onFavorite(item) }} title={favorited ? '取消收藏' : '加入自选'}>{favorited ? '★' : '☆'}</button>
-        )}
+        <div className="result-head-right">
+          {onFavorite && (
+            <button
+              type="button"
+              className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
+              onClick={function (e) { e.stopPropagation(); onFavorite(item) }}
+              title={favorited ? '取消收藏' : '加入自选'}
+              aria-label={favorited ? '取消收藏' : '加入自选'}
+            >
+              {favorited ? '★' : '☆'}
+            </button>
+          )}
+        </div>
       </div>
-      <h3>{item.school}</h3>
+
+      <h3 className="result-school-heading">
+        <span>{item.school}</span>
+        <HoverArrow size={0.85} className="result-card-arrow" />
+      </h3>
+
       <SchoolTags item={item} />
-      <p className="major-line">{item.group} · {item.major}</p>
+      <p className="major-line">{item.group ? `${item.group} 组 · ` : ''}{item.major}</p>
+
       <div className="rank-grid">
-        <div><span>{latestYear != null ? latestYear + ' 排位' : '往年排位'}</span><strong>{formatNumber(latestRank)}</strong></div>
-        <div><span>预测排位</span><strong>{formatNumber(item.predictedRank)}</strong></div>
+        <div>
+          <span>{latestYear != null ? latestYear + ' 排位' : '往年排位'}</span>
+          <strong className="tabular-nums">{formatNumber(latestRank)}</strong>
+        </div>
+        <div>
+          <span>2025 预测</span>
+          <strong className="tabular-nums">{formatNumber(item.predictedRank)}</strong>
+        </div>
       </div>
-      <div className={`probability-line prob-${item.level}`}>录取概率 <strong>{item.probability}%</strong></div>
+
+      <div className={`probability-line prob-${item.level}`}>
+        <div className="probability-meta">
+          <span>录取概率</span>
+          <strong className="tabular-nums">{item.probability}%</strong>
+        </div>
+        <div className="probability-bar-track" aria-hidden="true">
+          <div className={`probability-bar-fill fill-${item.level}`} style={{ width: `${prob}%` }} />
+        </div>
+      </div>
+
       {trend && <p className={'trend-line trend-' + trend.direction}>{trend.label}</p>}
     </article>
   )
