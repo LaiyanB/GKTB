@@ -1815,6 +1815,13 @@ input:focus, select:focus {
   background: var(--emerald-soft);
   border: 1px solid rgba(5, 150, 105, 0.26);
 }
+/* 超出冲稳保推荐范围：险 = 几乎不可能录取；垫 = 分数浪费严重 */
+.badge.险,
+.badge.垫 {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.1);
+  border: 1px dashed rgba(100, 116, 139, 0.35);
+}
 
 /* Desktop 3-Column Bento Matrix */
 .result-grid {

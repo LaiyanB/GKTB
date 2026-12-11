@@ -53,6 +53,22 @@ export function simplifyMajor(raw) {
   return s.trim()
 }
 
+/**
+ * 识别有报考资格限制或特殊收费的招生项目（基于原始专业名）。
+ * 这些项目的录取位次通常明显低于普通类，不能代表普通考生的录取难度。
+ * @returns {string} 项目标签；普通类返回空字符串
+ */
+export function detectSpecialProgram(raw) {
+  const s = String(raw || '')
+  if (/中外合作|合作办学/.test(s)) return '中外合作'
+  if (/预科/.test(s)) return '预科'
+  if (/专项/.test(s)) return '专项计划'
+  if (/民族班|招生特征少数民族|只招.{0,30}少数民族/.test(s)) return '少数民族'
+  if (/(^|[^非])定向/.test(s)) return '定向'
+  if (/边防|港澳台|华侨/.test(s)) return '特殊类型'
+  return ''
+}
+
 export function adaptAdmissions(rawRows) {
   if (!Array.isArray(rawRows) || rawRows.length === 0) return []
 
@@ -62,21 +78,29 @@ export function adaptAdmissions(rawRows) {
     if (!row || !row.year || !row.subject || !row.school || !row.min_rank) continue
     if (row.subject !== 'physics' && row.subject !== 'history') continue
 
-    const key = [row.subject, row.school, simplifyMajor(row.major || '')].join('::')
+    const specialProgram = detectSpecialProgram(row.major)
+    const simplified = simplifyMajor(row.major || '')
+    // 特殊项目单独成组，避免与同名普通专业合并后互相覆盖位次
+    const key = [row.subject, row.school, simplified, specialProgram].join('::')
 
     if (!groups.has(key)) {
+      let majorLabel = simplified || '未标注专业'
+      if (specialProgram && !majorLabel.includes(specialProgram.slice(0, 2))) {
+        majorLabel += '（' + specialProgram + '）'
+      }
       groups.set(key, {
         id: key,
         subject: row.subject,
         school: row.school,
         rawSchool: row.raw_school || row.school,
         group: row.major_group || '未标注专业组',
-        major: simplifyMajor(row.major || '') || '未标注专业',
+        major: majorLabel,
+        specialProgram,
         direction: row.direction || '其他',
         province: row.province || '',
         city: row.city || '待补充',
         type: row.school_type || '待补充',
-        coop: String(row.school_type || '').includes('中外') || String(row.admission_type || '').includes('中外'),
+        coop: specialProgram === '中外合作' || String(row.school_type || '').includes('中外') || String(row.admission_type || '').includes('中外'),
         is985: Boolean(row.is_985),
         is211: Boolean(row.is_211),
         isDoubleFirstClass: Boolean(row.is_double_first_class),
