@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search, SlidersHorizontal, BarChart3, ClipboardList, Lightbulb } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, Sparkles } from 'lucide-react'
 
-import { records as mockRecords, subjectLabels } from './data'
+import { records as mockRecords, candidateCounts, subjectLabels } from './data'
 import { classifyRecord, forecastRecord, formatNumber } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
@@ -12,6 +12,11 @@ import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
+import StripeTopNav from './components/StripeTopNav'
+import StripeGradientCanvas from './components/StripeGradientCanvas'
+import StripeShowcaseSection from './components/StripeShowcaseSection'
+import StripeDataViz3D from './components/StripeDataViz3D'
+import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
 
 export default function App() {
@@ -37,6 +42,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('冲')
   const detailRef = useRef(null)
   const resultGridRef = useRef(null)
+  const mobileTabsRef = useRef(null)
   const rankManuallyEdited = useRef(false)
   const prevRank = useRef(rank)
 
@@ -50,7 +56,6 @@ export default function App() {
       if (fav.data && fav.data.length > 0) {
         setFavorites(fav.data)
       } else {
-        // 尝试从 localStorage 恢复
         try {
           var saved = localStorage.getItem('favorites')
           if (saved) {
@@ -71,7 +76,6 @@ export default function App() {
   }
 
   async function syncFavoritesToSupabase(uid, items) {
-    // 删除旧的，插入新的
     await supabase.from('favorites').delete().eq('user_id', uid)
     if (items.length > 0) {
       var rows = items.map(function (f) { return {
@@ -85,7 +89,6 @@ export default function App() {
     }
   }
 
-  // 收藏变动时保存到 localStorage + Supabase
   useEffect(function () {
     localStorage.setItem('favorites', JSON.stringify(favorites))
     if (user) {
@@ -112,6 +115,23 @@ export default function App() {
     return function () {
       if (listener && listener.subscription) listener.subscription.unsubscribe()
     }
+  }, [])
+
+  // '/' shortcut focuses school search bar like Stripe docs
+  useEffect(function bindSearchShortcut() {
+    function onKeyDown(e) {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      var tag = (e.target && e.target.tagName) || ''
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      var el = document.getElementById('school-search-input')
+      if (el) {
+        e.preventDefault()
+        el.focus()
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return function () { window.removeEventListener('keydown', onKeyDown) }
   }, [])
 
   const offline = useOfflineAdmissions()
@@ -167,20 +187,18 @@ export default function App() {
       .sort((a, b) => a.predictedRank - b.predictedRank)
   }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank])
 
-  // 按学校去重：同一所学校合并所有专业的 ranks（每年取最小排位），确保数据年份完整
   const deduped = useMemo(function () {
-    var schoolMap = new Map()
+    var dedupeMap = new Map()
     rows.forEach(function (item) {
-      var existing = schoolMap.get(item.school)
+      var existing = dedupeMap.get(item.school)
       if (!existing) {
-        schoolMap.set(item.school, {
+        dedupeMap.set(item.school, {
           item: item,
           mergedRanks: { ...(item.ranks || {}) },
           mergedScores: { ...(item.scores || {}) }
         })
         return
       }
-      // 合并 ranks：每年取最小排位
       var years = Object.keys(item.ranks || {})
       years.forEach(function (y) {
         var yr = Number(y)
@@ -196,36 +214,55 @@ export default function App() {
           existing.mergedScores[yr] = item.scores[yr]
         }
       })
-      // 保留预测排位最好的
       if (item.predictedRank < existing.item.predictedRank) {
         existing.item = item
       }
     })
-    // 用合并后的 ranks 重建 dataYears 并重新预测
     var results = []
-    schoolMap.forEach(function (entry) {
+    dedupeMap.forEach(function (entry) {
       var merged = { ...entry.item, ranks: entry.mergedRanks, scores: entry.mergedScores }
       var forecast = forecastRecord(merged)
       results.push({ ...merged, ...forecast })
     })
-    // 重新分类
     results = results.map(function (item) { return { ...item, ...classifyRecord(rank, item.predictedRank) } })
     return results.sort(function (a, b) {
       return a.predictedRank - b.predictedRank
     })
-  }, [rows])
+  }, [rows, rank])
 
-  const grouped = {
+  const grouped = useMemo(() => ({
     冲: deduped.filter((item) => item.level === '冲'),
     稳: deduped.filter((item) => item.level === '稳'),
     保: deduped.filter((item) => item.level === '保')
-  }
+  }), [deduped])
+
+  const counts = useMemo(() => ({
+    total: deduped.length,
+    chong: grouped.冲.length,
+    wen: grouped.稳.length,
+    bao: grouped.保.length
+  }), [deduped.length, grouped])
+
+  const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
   function toggleFavorite(item) {
     setFavorites(function (current) {
       var exists = current.some(function (entry) { return entry.school === item.school && entry.major === item.major })
       if (exists) return current.filter(function (entry) { return !(entry.school === item.school && entry.major === item.major) })
-      return [...current, { school: item.school, major: item.major || '', level: item.level, note: item.note }]
+      return [...current, {
+        school: item.school,
+        major: item.major || '',
+        group: item.group || '',
+        city: item.city || '',
+        level: item.level,
+        note: item.note,
+        is985: item.is985,
+        is211: item.is211,
+        isDoubleFirstClass: item.isDoubleFirstClass,
+        dataYears: item.dataYears,
+        ranks: item.ranks,
+        predictedRank: item.predictedRank
+      }]
     })
   }
 
@@ -269,7 +306,6 @@ export default function App() {
 
   function isFavorited(schoolName, majorName) {
     if (majorName !== undefined) return favoritedSet.has(schoolName + '|' + majorName)
-    // 无 major 参数时，检查该校是否有任意专业被收藏
     for (var entry of favoritedSet) {
       if (entry.startsWith(schoolName + '|')) return true
     }
@@ -278,10 +314,110 @@ export default function App() {
 
   function handleSelectSchool(schoolName) {
     var school = schoolMap[schoolName]
-    if (school) setDetailSchool({ ...school, _name: schoolName })
+    setShowFavorites(false)
+    if (school) {
+      setDetailSchool({ ...school, _name: schoolName })
+    } else {
+      // Fallback when offline summary hasn't loaded a mock record
+      var matched = sourceRecords.find(function (r) { return r.school === schoolName })
+      if (matched) {
+        setDetailSchool({
+          school: matched.school,
+          _name: matched.school,
+          province: '广东',
+          city: matched.city || '',
+          is_985: matched.is985,
+          is_211: matched.is211,
+          is_double_first_class: matched.isDoubleFirstClass,
+          subjects: {
+            [matched.subject]: Object.keys(matched.ranks || {}).reduce(function (acc, yr) {
+              acc[yr] = { min_rank: matched.ranks[yr], min_score: matched.scores && matched.scores[yr] }
+              return acc
+            }, {})
+          }
+        })
+      }
+    }
   }
 
-  // 当前查看院校的各专业历年数据（按专业组+专业分组）
+  const handleGoHome = useCallback(() => {
+    if (!showFavorites && !detailSchool) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setExiting(true)
+    setTimeout(() => {
+      setShowFavorites(false)
+      setDetailSchool(null)
+      setExiting(false)
+    }, 160)
+  }, [showFavorites, detailSchool])
+
+  const handleJumpToSection = useCallback((section, tier) => {
+    setShowFavorites(false)
+    setDetailSchool(null)
+    if (tier) setActiveTab(tier)
+    setTimeout(() => {
+      if (section === 'results' && resultGridRef.current) {
+        resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (section === 'showcase') {
+        document.getElementById('stripe-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (section === 'dataviz') {
+        document.getElementById('stripe-dataviz')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 40)
+  }, [])
+
+  const handleApplyPreset = useCallback((preset) => {
+    setShowFavorites(false)
+    setDetailSchool(null)
+    if (preset === '985_211') {
+      setOnly211(true)
+      setOnlyDoubleFirstClass(false)
+      setOnly985(false)
+      setCity('不限')
+      setMajor('')
+    } else if (preset === 'guangzhou') {
+      setCity('广州')
+      setPublicOnly(true)
+      setNoCoop(true)
+      setOnly985(false)
+      setOnly211(false)
+      setOnlyDoubleFirstClass(false)
+    } else if (preset === 'shenzhen') {
+      setCity('深圳')
+      setOnly985(false)
+      setOnly211(false)
+      setOnlyDoubleFirstClass(false)
+    } else if (preset === 'cs_ai') {
+      setMajor('计算机')
+    } else if (preset === 'reset') {
+      setCity('不限')
+      setMajor('')
+      setPublicOnly(false)
+      setNoCoop(true)
+      setOnly985(false)
+      setOnly211(false)
+      setOnlyDoubleFirstClass(false)
+      setElectives([])
+    }
+    setTimeout(() => {
+      resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }, [])
+
+  const handleFocusSearch = useCallback(() => {
+    setShowFavorites(false)
+    setDetailSchool(null)
+    setTimeout(() => {
+      var el = document.getElementById('school-search-input')
+      if (el) {
+        el.focus()
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }, 40)
+  }, [])
+
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
@@ -311,12 +447,19 @@ export default function App() {
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
+  const rankPercentile = (() => {
+    const total = candidateCounts[subject]?.[2025] || 440208
+    const r = Number(rank || 0)
+    if (!r || !total) return '—'
+    return `${Math.min(99.99, (r / total) * 100).toFixed(2)}%`
+  })()
+
   return (
     <div className="app-shell">
       <Sidebar
         favorites={favorites}
         onRemoveFavorite={removeFavorite}
-        onOpenFavorites={function () { setShowFavorites(true) }}
+        onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
         subject={subject}
         setSubject={setSubject}
@@ -346,199 +489,251 @@ export default function App() {
         onCloseSidebar={function () { setShowSidebar(false) }}
       />
 
-      <main className="workspace">
-        <button className="hamburger-btn" onClick={function () { setShowSidebar(function (v) { return !v }) }} aria-label="展开筛选面板">
-          ☰
-        </button>
-        <button
-          className={'workspace-back' + (showFavorites || detailSchool ? ' visible' : '') + (exiting ? ' exiting' : '')}
-          onClick={function () {
-            setExiting(true)
-            setTimeout(function () {
-              setShowFavorites(false)
-              setDetailSchool(null)
-              setExiting(false)
-            }, 160)
-          }}
-          title="返回"
-          disabled={!(showFavorites || detailSchool) || exiting}
-        >←</button>
+      <div className="workspace-shell">
+        <StripeTopNav
+          favoritesCount={favorites.length}
+          counts={counts}
+          subject={subject}
+          score={score}
+          rank={rank}
+          onOpenFavorites={function () { setShowFavorites(true); setDetailSchool(null) }}
+          onGoHome={handleGoHome}
+          onSelectSchool={handleSelectSchool}
+          onJumpToSection={handleJumpToSection}
+          onApplyPreset={handleApplyPreset}
+          onFocusSearch={handleFocusSearch}
+          onToggleSidebar={function () { setShowSidebar(function (v) { return !v }) }}
+          isSubView={Boolean(showFavorites || detailSchool)}
+        />
 
-        <div key={showFavorites ? 'fav' : (detailSchool ? 'detail' : 'main')} className={'workspace-content' + (exiting ? ' exiting' : '')}>
-          {showFavorites ? (
-            <FavoritesPage
-              favorites={favorites}
-              onRemove={removeFavorite}
-              onReorder={reorderFavorites}
-              onClear={clearFavorites}
-              onSort={sortFavorites}
-              onSelectSchool={handleSelectSchool}
-              onFavorite={toggleFavorite}
-              isFavorited={isFavorited}
-            />
-          ) : (
-            <>
-              <SchoolSearch onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }} onFavorite={toggleFavorite} isFavorited={isFavorited} />
+        <main className="workspace">
+          {/* Architectural vertical guide rails inspired by stripe.com */}
+          <div className="stripe-guide-rails" aria-hidden="true">
+            <span /><span /><span /><span />
+          </div>
 
-              {detailSchool ? (
+          {(showFavorites || detailSchool) && (
+            <div className="stripe-subview-bar">
+              <button
+                type="button"
+                className="stripe-back-pill"
+                onClick={handleGoHome}
+                disabled={exiting}
+              >
+                <ArrowLeft size={14} />
+                <span>返回推荐工作台</span>
+              </button>
+              <span className="stripe-subview-crumb">
+                {showFavorites ? '自选志愿清单' : `院校详情 · ${detailSchool?.school || ''}`}
+              </span>
+            </div>
+          )}
+
+          <div
+            key={showFavorites ? 'fav' : (detailSchool ? 'detail' : 'main')}
+            className={'workspace-content' + (exiting ? ' exiting' : '')}
+          >
+            {showFavorites ? (
+              <FavoritesPage
+                favorites={favorites}
+                onRemove={removeFavorite}
+                onReorder={reorderFavorites}
+                onClear={clearFavorites}
+                onSort={sortFavorites}
+                onSelectSchool={handleSelectSchool}
+                onFavorite={toggleFavorite}
+                isFavorited={isFavorited}
+              />
+            ) : detailSchool ? (
+              <>
+                <SchoolSearch
+                  onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
+                  onFavorite={toggleFavorite}
+                  isFavorited={isFavorited}
+                />
                 <section className="detail-card" ref={detailRef}>
                   <div className="detail-card-head">
-                    <h2>院校详情</h2>
+                    <div>
+                      <p className="stripe-eyebrow">Admissions Telemetry</p>
+                      <h2>院校历年投档与预测分析</h2>
+                    </div>
                   </div>
                   <SchoolDetail school={detailSchool} majors={detailMajors} onClose={function () { setDetailSchool(null) }} />
                 </section>
-              ) : (
-                <>
-                  {/* 引导卡片 */}
-                  <section className="guide-card">
-                    <div className="guide-card-icon"><Lightbulb size={22} /></div>
-                    <div className="guide-card-body">
-                      <p className="eyebrow">Quick Start</p>
-                      <h2>开始使用 — 四步搞定志愿方案</h2>
-                      <p>填写考生信息 → 筛选目标院校 → 查看冲稳保推荐 → 生成志愿草案</p>
+              </>
+            ) : (
+              <>
+                {/* Stripe Flowing WebGL Mesh Gradient Hero Banner */}
+                <section className="stripe-hero-banner">
+                  <div className="stripe-hero-bg" aria-hidden="true">
+                    <div className="stripe-hero-wave-clip">
+                      <StripeGradientCanvas variant="hero" />
                     </div>
-                    <div className="guide-steps">
-                      <div className="guide-step">
-                        <div className="guide-step-icon"><Search size={18} /></div>
-                        <div className="guide-step-text">
-                          <strong>填写信息</strong>
-                          <span>科类、分数、排位</span>
-                        </div>
-                      </div>
-                      <div className="guide-step-arrow">→</div>
-                      <div className="guide-step">
-                        <div className="guide-step-icon"><SlidersHorizontal size={18} /></div>
-                        <div className="guide-step-text">
-                          <strong>筛选院校</strong>
-                          <span>城市、专业、标签</span>
-                        </div>
-                      </div>
-                      <div className="guide-step-arrow">→</div>
-                      <div className="guide-step">
-                        <div className="guide-step-icon"><BarChart3 size={18} /></div>
-                        <div className="guide-step-text">
-                          <strong>冲稳保分析</strong>
-                          <span>自动计算推荐</span>
-                        </div>
-                      </div>
-                      <div className="guide-step-arrow">→</div>
-                      <div className="guide-step">
-                        <div className="guide-step-icon"><ClipboardList size={18} /></div>
-                        <div className="guide-step-text">
-                          <strong>生成草案</strong>
-                          <span>收藏 · 排序 · 导出</span>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                    <div className="stripe-hero-hairline stripe-hero-hairline--top" />
+                    <div className="stripe-hero-hairline stripe-hero-hairline--bottom" />
+                  </div>
 
-                  {/* 示例预览 */}
-                  <section className="preview-card">
-                    <p className="eyebrow">Example Preview</p>
-                    <h2>推荐结果预览</h2>
-                    <p>下方为系统根据您的排位自动推荐的冲稳保院校样式示意：</p>
-                    <div className="preview-grid">
-                      <div className="preview-col">
-                        <div className="preview-col-head">
-                          <span className="badge 冲">冲</span>
-                          <span className="preview-col-label">略有挑战</span>
-                        </div>
-                        <div className="preview-item" onClick={function () { handleSelectSchool('华南理工大学') }}>
-                          <div className="preview-item-top">
-                            <span className="preview-school">华南理工大学</span>
-                            <span className="preview-tag">211</span>
-                          </div>
-                          <p className="preview-major">计算机科学与技术 · 广州市</p>
-                          <div className="preview-metrics">
-                            <span>预测排位 <strong>32,000</strong></span>
-                            <span>排位占比 4.2%</span>
-                          </div>
-                        </div>
+                  <div className="stripe-hero-grid">
+                    <div className="stripe-hero-copy">
+                      <div className="stripe-hero-eyebrow-pill">
+                        <Sparkles size={12} />
+                        <span>全省排位前</span>
+                        <strong className="tabular-nums">{rankPercentile}</strong>
+                        <span className="stripe-pill-dot" />
+                        <span>{subjectLabels[subject]} {formatNumber(candidateCounts[subject][2025])} 考生</span>
                       </div>
-                      <div className="preview-col">
-                        <div className="preview-col-head">
-                          <span className="badge 稳">稳</span>
-                          <span className="preview-col-label">比较稳妥</span>
-                        </div>
-                        <div className="preview-item" onClick={function () { handleSelectSchool('广东工业大学') }}>
-                          <div className="preview-item-top">
-                            <span className="preview-school">广东工业大学</span>
-                            <span className="preview-tag">公办</span>
-                          </div>
-                          <p className="preview-major">软件工程 · 广州市</p>
-                          <div className="preview-metrics">
-                            <span>预测排位 <strong>48,000</strong></span>
-                            <span>排位占比 3.1%</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="preview-col">
-                        <div className="preview-col-head">
-                          <span className="badge 保">保</span>
-                          <span className="preview-col-label">稳妥保底</span>
-                        </div>
-                        <div className="preview-item" onClick={function () { handleSelectSchool('广州大学') }}>
-                          <div className="preview-item-top">
-                            <span className="preview-school">广州大学</span>
-                            <span className="preview-tag">公办</span>
-                          </div>
-                          <p className="preview-major">电子信息工程 · 广州市</p>
-                          <div className="preview-metrics">
-                            <span>预测排位 <strong>62,000</strong></span>
-                            <span>排位占比 2.3%</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
 
-                  <section className="result-grid" ref={resultGridRef}>
-                    {/* 手机端标签页导航 */}
-                    <div className="mobile-tabs">
-                      <button 
-                        className={`mobile-tab ${activeTab === '冲' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('冲')}
-                      >
-                        <span className="badge 冲">冲</span>
-                        <span className="mobile-tab-count">{grouped.冲.length}</span>
-                      </button>
-                      <button 
-                        className={`mobile-tab ${activeTab === '稳' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('稳')}
-                      >
-                        <span className="badge 稳">稳</span>
-                        <span className="mobile-tab-count">{grouped.稳.length}</span>
-                      </button>
-                      <button 
-                        className={`mobile-tab ${activeTab === '保' ? 'active' : ''}`}
-                        onClick={() => setActiveTab('保')}
-                      >
-                        <span className="badge 保">保</span>
-                        <span className="mobile-tab-count">{grouped.保.length}</span>
-                      </button>
+                      {/* Stripe Dual-Layer Title Architecture (background solid + foreground blend) */}
+                      <div className="stripe-dual-title-wrap">
+                        <h1 className="stripe-hero-title stripe-hero-title--bg">
+                          广东省高考志愿<br />智能推演基础设施
+                        </h1>
+                        <h1 className="stripe-hero-title stripe-hero-title--fg" aria-hidden="true">
+                          广东省高考志愿<br />智能推演基础设施
+                        </h1>
+                      </div>
+
+                      <p className="stripe-hero-lead">
+                        融合 2021–2024 历年投档位次与一分一段等效换算，用可视化概率分层帮你在几分钟内构建稳健的「冲 · 稳 · 保」志愿组合。
+                      </p>
+
+                      <div className="stripe-hero-actions">
+                        <button
+                          type="button"
+                          className="stripe-cta-primary"
+                          onClick={() => handleJumpToSection('results')}
+                        >
+                          <span>查看智能推荐</span>
+                          <HoverArrow />
+                        </button>
+                        <button
+                          type="button"
+                          className="stripe-cta-secondary"
+                          onClick={() => handleJumpToSection('dataviz')}
+                        >
+                          <span>探索 3D 录取态势</span>
+                          <HoverArrow />
+                        </button>
+                      </div>
                     </div>
-                    
-                    {/* 桌面端三列布局 */}
+
+                    {/* Floating Stripe Live Telemetry Glass Card */}
+                    <div className="stripe-hero-telemetry-card">
+                      <div className="stripe-telemetry-head">
+                        <span className="stripe-telemetry-label">实时匹配引擎</span>
+                        <span className="stripe-telemetry-status">
+                          <span className="stripe-live-dot" />
+                          实时响应
+                        </span>
+                      </div>
+                      <div className="stripe-telemetry-main">
+                        <span className="stripe-telemetry-caption">当前全省等效排位</span>
+                        <div className="stripe-telemetry-big">
+                          <RollingNumber value={Number(rank || 0)} formatter={formatNumber} />
+                        </div>
+                      </div>
+                      <div className="stripe-telemetry-tiers">
+                        <button type="button" className="stripe-mini-tier chong" onClick={() => handleJumpToSection('results', '冲')}>
+                          <span>冲刺 · 冲</span>
+                          <strong><RollingNumber value={counts.chong} /></strong>
+                        </button>
+                        <button type="button" className="stripe-mini-tier wen" onClick={() => handleJumpToSection('results', '稳')}>
+                          <span>稳妥 · 稳</span>
+                          <strong><RollingNumber value={counts.wen} /></strong>
+                        </button>
+                        <button type="button" className="stripe-mini-tier bao" onClick={() => handleJumpToSection('results', '保')}>
+                          <span>保底 · 保</span>
+                          <strong><RollingNumber value={counts.bao} /></strong>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Quick Command-style School Search */}
+                <SchoolSearch
+                  onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
+                  onFavorite={toggleFavorite}
+                  isFavorited={isFavorited}
+                />
+
+                {/* Core 3-Column Recommendation Results (Primary Functional Surface) */}
+                <section className="result-section" ref={resultGridRef}>
+                  <div className="stripe-section-header compact">
+                    <div>
+                      <p className="stripe-eyebrow">Recommendation Matrix</p>
+                      <h2 className="stripe-section-title">
+                        冲稳保智能推荐清单
+                        <span className="stripe-title-count tabular-nums">{counts.total} 所匹配院校</span>
+                      </h2>
+                    </div>
+                    <p className="stripe-section-hint">点击任意院校卡片查看 4 年排位趋势与 2025 预测曲线</p>
+                  </div>
+
+                  {/* Mobile Sliding Indicator Tabs */}
+                  <div className="mobile-tabs" ref={mobileTabsRef}>
+                    <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
+                    {['冲', '稳', '保'].map((tier) => (
+                      <button
+                        key={tier}
+                        type="button"
+                        data-active={activeTab === tier ? 'true' : 'false'}
+                        className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
+                        onClick={() => setActiveTab(tier)}
+                      >
+                        <span className={`badge ${tier}`}>{tier}</span>
+                        <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                     </div>
-                    
-                    {/* 手机端单列布局 */}
+
                     <div className="mobile-column">
                       {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                       {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                       {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                     </div>
-                  </section>
-                </>
-              )}
-            </>
-          )}
-        </div>
+                  </div>
+                </section>
 
-      </main>
+                {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
+                <StripeShowcaseSection
+                  subject={subject}
+                  score={score}
+                  rank={rank}
+                  city={city}
+                  major={major}
+                  electives={electives}
+                  publicOnly={publicOnly}
+                  noCoop={noCoop}
+                  only985={only985}
+                  only211={only211}
+                  onlyDoubleFirstClass={onlyDoubleFirstClass}
+                  grouped={grouped}
+                  favorites={favorites}
+                  onSelectSchool={handleSelectSchool}
+                  onOpenFavorites={() => setShowFavorites(true)}
+                  onJumpToResults={() => handleJumpToSection('results')}
+                />
+
+                {/* Pillar 4B: Interactive Draggable 3D Globe & Telemetry Band */}
+                <StripeDataViz3D
+                  counts={counts}
+                  rank={rank}
+                  subject={subject}
+                  onJumpToTier={(tier) => handleJumpToSection('results', tier)}
+                />
+              </>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
