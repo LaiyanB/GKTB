@@ -15,6 +15,10 @@ function localizeError(err) {
   if (lower.includes('email rate limit') || lower.includes('rate limit exceeded') || lower.includes('over_email_send_rate_limit')) {
     return '发送过于频繁，请稍后再试'
   }
+  if (lower.includes('for security purposes') || lower.includes('only request this after')) {
+    const m = raw.match(/(\d+)\s*seconds?/i)
+    return m ? `请求过于频繁，请 ${m[1]} 秒后再试` : '请求过于频繁，请稍后再试'
+  }
   if (lower.includes('email not confirmed') || lower.includes('email_not_confirmed')) {
     return '邮箱未验证，请先在邮箱中点击验证链接'
   }
