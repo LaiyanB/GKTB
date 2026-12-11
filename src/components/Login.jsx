@@ -106,6 +106,145 @@ function useEscapeClose(active, onClose) {
   }, [active, onClose])
 }
 
+/* ========= 六格验证码输入 ========= */
+function toOtpDigits(value) {
+  const chars = String(value || '').replace(/\D/g, '').slice(0, 6).split('')
+  while (chars.length < 6) chars.push('')
+  return chars
+}
+
+function OtpInput({ id, value, onChange, autoFocus = false, hasError = false }) {
+  const [digits, setDigits] = useState(function () { return toOtpDigits(value) })
+  const inputsRef = useRef([])
+  const lastEmittedRef = useRef(String(value || ''))
+
+  // 外部清空（例如重新发送验证码）时同步并聚焦第一格
+  useEffect(function () {
+    const nextValue = String(value || '')
+    if (nextValue === lastEmittedRef.current) return
+    setDigits(toOtpDigits(nextValue))
+    lastEmittedRef.current = nextValue
+    if (!nextValue && inputsRef.current[0]) inputsRef.current[0].focus()
+  }, [value])
+
+  // 首次挂载自动聚焦到第一个空格
+  useEffect(function () {
+    if (!autoFocus) return
+    const idx = Math.min(String(value || '').length, 5)
+    const el = inputsRef.current[idx] || inputsRef.current[0]
+    if (el) requestAnimationFrame(function () { el.focus() })
+  }, [])
+
+  function focusAt(index) {
+    const el = inputsRef.current[index]
+    if (el) { el.focus(); el.select() }
+  }
+
+  function emit(next, focusIndex) {
+    setDigits(next)
+    const code = next.join('')
+    lastEmittedRef.current = code
+    onChange(code)
+    if (typeof focusIndex === 'number') focusAt(focusIndex)
+  }
+
+  function handleInput(index, e) {
+    const raw = e.target.value.replace(/\D/g, '')
+    const next = digits.slice()
+
+    if (!raw) {
+      next[index] = ''
+      emit(next, index)
+      return
+    }
+
+    // 系统自动填充或极快输入可能一次带进多位
+    if (raw.length > 1) {
+      for (let k = 0; k < raw.length && index + k < 6; k++) next[index + k] = raw[k]
+      const empty = next.indexOf('')
+      emit(next, empty === -1 ? 5 : empty)
+      return
+    }
+
+    next[index] = raw
+    emit(next, index < 5 ? index + 1 : index)
+  }
+
+  function handleKeyDown(index, e) {
+    if (e.key === 'Backspace') {
+      e.preventDefault()
+      const next = digits.slice()
+      if (next[index]) {
+        next[index] = ''
+        emit(next, index)
+      } else if (index > 0) {
+        next[index - 1] = ''
+        emit(next, index - 1)
+      }
+      return
+    }
+    if (e.key === 'Delete') {
+      e.preventDefault()
+      const next = digits.slice()
+      next[index] = ''
+      emit(next, index)
+      return
+    }
+    if (e.key === 'ArrowLeft' && index > 0) {
+      e.preventDefault()
+      focusAt(index - 1)
+      return
+    }
+    if (e.key === 'ArrowRight' && index < 5) {
+      e.preventDefault()
+      focusAt(index + 1)
+      return
+    }
+    if (e.key === 'Home') { e.preventDefault(); focusAt(0); return }
+    if (e.key === 'End') { e.preventDefault(); focusAt(5) }
+  }
+
+  function handlePaste(index, e) {
+    const text = (e.clipboardData || window.clipboardData).getData('text') || ''
+    const raw = text.replace(/\D/g, '').slice(0, 6)
+    if (!raw) return
+    e.preventDefault()
+    const next = digits.slice()
+    const start = raw.length === 6 ? 0 : index
+    for (let k = 0; k < raw.length && start + k < 6; k++) next[start + k] = raw[k]
+    const empty = next.indexOf('')
+    emit(next, empty === -1 ? 5 : empty)
+  }
+
+  return (
+    <div className={hasError ? 'otp-box-row has-error' : 'otp-box-row'} role="group" aria-label="6 位数字验证码">
+      {digits.map(function (digit, i) {
+        return (
+          <input
+            key={i}
+            ref={function (el) { inputsRef.current[i] = el }}
+            id={i === 0 ? id : undefined}
+            className="otp-box"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength="1"
+            autoComplete={i === 0 ? 'one-time-code' : 'off'}
+            aria-label={'验证码第 ' + (i + 1) + ' 位，共 6 位'}
+            aria-invalid={hasError ? 'true' : 'false'}
+            value={digit}
+            onChange={function (e) { handleInput(i, e) }}
+            onKeyDown={function (e) { handleKeyDown(i, e) }}
+            onPaste={function (e) { handlePaste(i, e) }}
+            onFocus={function (e) { e.target.select() }}
+            onClick={function (e) { e.target.select() }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
 export default function Login({ onLogin }) {
   const [tab, setTab] = useState('otp')
   const [email, setEmail] = useState('')
@@ -187,11 +326,11 @@ export default function Login({ onLogin }) {
   }
 
   // 输满 6 位即自动验证，无需再点「验证登录」
-  function handleOtpChange(e) {
-    const next = e.target.value.replace(/\D/g, '').slice(0, 6)
-    setOtpCode(next)
+  function handleOtpChange(next) {
+    const code = String(next || '').replace(/\D/g, '').slice(0, 6)
+    setOtpCode(code)
     if (error) setError('')
-    if (next.length === 6) handleVerifyOtp(null, next)
+    if (code.length === 6) handleVerifyOtp(null, code)
   }
 
   async function handleResendOtp() {
@@ -300,11 +439,11 @@ export default function Login({ onLogin }) {
   }
 
   // 短信验证码输满 6 位即自动验证
-  function handlePhoneCodeChange(e) {
-    const next = e.target.value.replace(/\D/g, '').slice(0, 6)
-    setPhoneCode(next)
+  function handlePhoneCodeChange(next) {
+    const code = String(next || '').replace(/\D/g, '').slice(0, 6)
+    setPhoneCode(code)
     if (error) setError('')
-    if (next.length === 6) handleVerifyPhoneOtp(null, next)
+    if (code.length === 6) handleVerifyPhoneOtp(null, code)
   }
 
   function openAgreement(type) {
@@ -419,10 +558,7 @@ export default function Login({ onLogin }) {
               <p className="login-sent-text">验证码已发送至手机 <strong>{phone}</strong></p>
 
               <label htmlFor="phone-code">短信验证码</label>
-              <input id="phone-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
-                placeholder="请输入短信验证码" value={phoneCode}
-                onChange={handlePhoneCodeChange}
-                onInvalid={function (e) { e.preventDefault(); setError('请输入短信验证码') }} required autoFocus />
+              <OtpInput id="phone-code" value={phoneCode} onChange={handlePhoneCodeChange} hasError={!!error} autoFocus />
 
               {error && <p className="login-error" role="alert">{error}</p>}
 
@@ -487,10 +623,7 @@ export default function Login({ onLogin }) {
             <p className="login-sent-text">验证码已发送至 <strong>{email}</strong></p>
 
             <label htmlFor="otp-code">验证码</label>
-            <input id="otp-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
-              placeholder="请输入 6 位验证码" value={otpCode}
-              onChange={handleOtpChange}
-              onInvalid={function (e) { e.preventDefault(); setError('请输入 6 位数字验证码') }} required autoFocus />
+            <OtpInput id="otp-code" value={otpCode} onChange={handleOtpChange} hasError={!!error} autoFocus />
 
             {error && <p className="login-error" role="alert">{error}</p>}
 
