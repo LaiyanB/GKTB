@@ -731,7 +731,7 @@ input:focus, select:focus {
   color: var(--ink);
 }
 
-.panel label {
+.panel label:not(.elective-check) {
   display: block;
   margin: 8px 0 4px;
   font-size: 11px;
@@ -793,7 +793,7 @@ input:focus, select:focus {
   gap: 5px;
 }
 
-.elective-check {
+.elective-checks .elective-check {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -802,6 +802,7 @@ input:focus, select:focus {
   border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 600;
+  text-align: center;
   color: var(--ink-2);
   background: var(--surface);
   cursor: pointer;
