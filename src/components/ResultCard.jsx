@@ -13,10 +13,22 @@ function SchoolTags({ item }) {
   )
 }
 
+function latestFromMap(map) {
+  if (!map) return null
+  var years = Object.keys(map)
+    .map(Number)
+    .filter(function (y) { return y && map[y] != null && map[y] !== '' })
+    .sort(function (a, b) { return b - a })
+  if (years.length === 0) return null
+  return { year: years[0], value: map[years[0]] }
+}
+
 export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorited }) {
   var favorited = isFavorited ? isFavorited(item.school, item.major) : false
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
+  var latestPlan = latestFromMap(item.planCounts)
+  var latestTuition = item.tuition || (latestFromMap(item.tuitions)?.value ?? '')
   var trend = item.ranks ? computeTrend(item.ranks, item.dataYears) : null
   var prob = Math.max(5, Math.min(98, Number(item.probability || 50)))
 
@@ -49,6 +61,21 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
 
       <SchoolTags item={item} />
       <p className="major-line">{item.group ? `${item.group} 组 · ` : ''}{item.major}</p>
+
+      {(latestPlan || latestTuition) && (
+        <div className="card-meta-strip">
+          {latestPlan && (
+            <span className="meta-chip tabular-nums">
+              {latestPlan.year} 计划 <strong>{latestPlan.value}人</strong>
+            </span>
+          )}
+          {latestTuition && (
+            <span className="meta-chip tabular-nums">
+              学费 <strong>{latestTuition}</strong>
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="rank-grid">
         <div>

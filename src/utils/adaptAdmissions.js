@@ -108,6 +108,8 @@ export function adaptAdmissions(rawRows) {
         ranks: {},
         scores: {},
         planCounts: {},
+        tuitions: {},
+        tuition: '',
         note: '来自离线 Excel 数据。部分字段仍会继续清洗。'
       })
     }
@@ -116,8 +118,16 @@ export function adaptAdmissions(rawRows) {
     item.ranks[row.year] = row.min_rank
     if (row.min_score) item.scores[row.year] = row.min_score
     if (row.plan_count) item.planCounts[row.year] = row.plan_count
+    if (row.tuition && String(row.tuition).trim()) {
+      item.tuitions[row.year] = String(row.tuition).trim()
+    }
   }
 
   return [...groups.values()]
     .filter((item) => Object.keys(item.ranks).length > 0)
+    .map((item) => {
+      const tYears = Object.keys(item.tuitions).map(Number).filter(Boolean).sort((a, b) => b - a)
+      if (tYears.length > 0) item.tuition = item.tuitions[tYears[0]]
+      return item
+    })
 }

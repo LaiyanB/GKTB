@@ -14,6 +14,16 @@ function latestRank(item) {
   return year != null ? { year: year, rank: item.ranks[year] } : { year: null, rank: null }
 }
 
+function latestPlanText(item) {
+  if (!item.planCounts) return '-'
+  var years = Object.keys(item.planCounts)
+    .map(Number)
+    .filter(function (y) { return y && item.planCounts[y] != null })
+    .sort(function (a, b) { return b - a })
+  if (years.length === 0) return '-'
+  return `${item.planCounts[years[0]]}人`
+}
+
 export default function ResultTable({ rows, onSelectSchool }) {
   const { visibleItems, hiddenCount } = getVisibleItems(rows, RESULT_TABLE_LIMIT)
 
@@ -33,6 +43,8 @@ export default function ResultTable({ rows, onSelectSchool }) {
               <th>专业组</th>
               <th>专业</th>
               <th>城市</th>
+              <th>招生人数</th>
+              <th>学费</th>
               <th>数据年份</th>
               <th>最新排位</th>
               <th>预测排位</th>
@@ -49,6 +61,8 @@ export default function ResultTable({ rows, onSelectSchool }) {
                   <td>{item.group}</td>
                   <td>{item.major}</td>
                   <td>{item.city}</td>
+                  <td className="tabular-nums">{latestPlanText(item)}</td>
+                  <td className="tabular-nums">{item.tuition || '-'}</td>
                   <td>{item.dataYears?.join('/') || '-'}</td>
                   <td>{formatNumber(lr.rank)}</td>
                   <td>{formatNumber(item.predictedRank)}</td>
