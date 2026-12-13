@@ -20,12 +20,6 @@ function localizeError(err) {
   if (lower.includes('email not confirmed') || lower.includes('email_not_confirmed')) {
     return '邮箱未验证，请先在邮箱中点击验证链接'
   }
-  if (lower.includes('sms rate limit') || lower.includes('over_sms_send_rate_limit')) {
-    return '短信发送过于频繁，请稍后再试'
-  }
-  if (lower.includes('phone') && (lower.includes('not confirmed') || lower.includes('not_confirmed'))) {
-    return '手机号未验证，请先完成短信验证'
-  }
   if (lower.includes('otp') && (lower.includes('expired') || lower.includes('invalid'))) {
     return '验证码无效或已过期，请重新获取'
   }
@@ -40,9 +34,6 @@ function localizeError(err) {
   }
   if (lower.includes('email') && lower.includes('invalid')) {
     return '邮箱格式不正确'
-  }
-  if (lower.includes('phone') && (lower.includes('invalid') || lower.includes('format'))) {
-    return '手机号格式不正确'
   }
   if (lower.includes('password') && (lower.includes('short') || lower.includes('at least'))) {
     return '密码长度不足（至少 6 位）'
@@ -59,15 +50,6 @@ function localizeError(err) {
   if (lower.includes('error sending') && lower.includes('email')) {
     return '邮件发送失败，请稍后重试或联系管理员'
   }
-  if (lower.includes('error sending') && lower.includes('sms')) {
-    return '短信发送失败，请稍后重试或检查手机号'
-  }
-  if (lower.includes('sms') && lower.includes('disabled')) {
-    return '短信服务未开通，请使用邮箱登录'
-  }
-  if (lower.includes('phone') && (lower.includes('disabled') || lower.includes('unsupported'))) {
-    return '手机号登录未开通，请使用邮箱登录'
-  }
   return raw ? `操作失败：${raw}` : '操作失败，请重试'
 }
 
@@ -79,11 +61,9 @@ const SHOW_GUEST_LOGIN = import.meta.env.DEV || import.meta.env.VITE_SHOW_GUEST 
 
 /* ========= 校验工具 ========= */
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-const PHONE_RE = /^1[3-9]\d{9}$/
 const AGREEMENT_KEY = 'gd-admissions-agreement-accepted-v1'
 
 function isValidEmail(s) { return EMAIL_RE.test(String(s).trim()) }
-function isValidPhone(p) { return PHONE_RE.test(String(p).trim()) }
 
 /* ========= 倒计时 hook ========= */
 function useCountdown(initial = 0) {
@@ -115,10 +95,8 @@ function useEscapeClose(active, onClose) {
 export default function Login({ onLogin }) {
   const [tab, setTab] = useState('otp')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [otpCode, setOtpCode] = useState('')
-  const [phoneCode, setPhoneCode] = useState('')
   const [step, setStep] = useState('email')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -134,7 +112,6 @@ export default function Login({ onLogin }) {
   const [agreementType, setAgreementType] = useState('terms')
 
   const emailCountdown = useCountdown(0)
-  const phoneCountdown = useCountdown(0)
   const tabsRef = useRef(null)
   const tabIndicatorStyle = useSlidingIndicator(tabsRef, tab)
 
@@ -267,52 +244,6 @@ export default function Login({ onLogin }) {
     if (resetMsg) setPassword('')
   }
 
-  async function handleSendPhoneOtp(e) {
-    e?.preventDefault?.()
-    setError(''); setMessage('')
-    if (!isValidPhone(phone)) { setError('请输入有效的 11 位手机号'); return }
-    setLoading(true)
-    try {
-      const { error } = await supabase.auth.signInWithOtp({ phone })
-      if (error) throw error
-      setMessage('验证码已发送，请检查手机短信')
-      setStep('phone-sent')
-      phoneCountdown.start(60)
-    } catch (err) {
-      setError(localizeError(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function handleVerifyPhoneOtp(e, codeInput) {
-    e?.preventDefault?.()
-    const code = typeof codeInput === 'string' ? codeInput : phoneCode
-    setError('')
-    if (!code || code.length < 4) { setError('请输入短信验证码'); return }
-    if (verifyLockRef.current) return
-    verifyLockRef.current = true
-    setLoading(true)
-    try {
-      const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
-      if (error) throw error
-      onLogin()
-    } catch (err) {
-      setError(localizeError(err))
-    } finally {
-      verifyLockRef.current = false
-      setLoading(false)
-    }
-  }
-
-  // 短信验证码输满 6 位即自动验证
-  function handlePhoneCodeChange(e) {
-    const next = e.target.value.replace(/\D/g, '').slice(0, 6)
-    setPhoneCode(next)
-    if (error) setError('')
-    if (next.length === 6) handleVerifyPhoneOtp(null, next)
-  }
-
   function openAgreement(type) {
     setAgreementType(type)
     setShowAgreement(true)
@@ -324,7 +255,7 @@ export default function Login({ onLogin }) {
   }
 
   function resetOtp() {
-    setStep('email'); setOtpCode(''); setPhoneCode('')
+    setStep('email'); setOtpCode('')
     setError(''); setMessage('')
     emailCountdown.stop()
   }
@@ -334,7 +265,6 @@ export default function Login({ onLogin }) {
   }
 
   const emailHint = email && !isValidEmail(email) ? '邮箱格式不正确' : ''
-  const phoneHint = phone && phone.length >= 11 && !isValidPhone(phone) ? '手机号格式不正确' : ''
   const errorId = 'login-error-region'
 
   return (
@@ -376,14 +306,6 @@ export default function Login({ onLogin }) {
             className={tab === 'password' ? 'login-tab active' : 'login-tab'}
             onClick={function () { switchTab('password') }}
           >密码登录</button>
-          <button
-            type="button"
-            role="tab"
-            data-active={tab === 'phone' ? 'true' : 'false'}
-            aria-selected={tab === 'phone'}
-            className={tab === 'phone' ? 'login-tab active' : 'login-tab'}
-            onClick={function () { switchTab('phone') }}
-          >手机登录</button>
         </div>
 
         <div id={errorId} aria-live="polite" className="sr-only">
@@ -418,54 +340,6 @@ export default function Login({ onLogin }) {
               首次使用？通过「邮箱登录」自动创建账号
             </p>
           </form>
-        ) : tab === 'phone' ? (
-          step === 'phone-sent' ? (
-            <form onSubmit={handleVerifyPhoneOtp} noValidate className="login-form-pane">
-              {message && <p className="login-success">{message}</p>}
-              <p className="login-sent-text">验证码已发送至手机 <strong>{phone}</strong></p>
-
-              <label htmlFor="phone-code">短信验证码</label>
-              <input id="phone-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
-                placeholder="请输入短信验证码" value={phoneCode}
-                onChange={handlePhoneCodeChange}
-                onInvalid={function (e) { e.preventDefault(); setError('请输入短信验证码') }} required autoFocus />
-
-              {error && <p className="login-error" role="alert">{error}</p>}
-
-              <button type="submit" disabled={loading || phoneCode.length < 4} className="login-submit-btn stripe-cta-primary">
-                {loading ? <><span className="spinner" aria-hidden="true" /> 验证中…</> : <><span>验证登录</span><HoverArrow /></>}
-              </button>
-              <p className="login-hint">
-                <button type="button" className="link-btn" onClick={resetOtp}>更换手机号</button>
-                <span className="dot">·</span>
-                {phoneCountdown.seconds > 0
-                  ? <span className="countdown">{phoneCountdown.seconds} 秒后可重新发送</span>
-                  : <button type="button" className="link-btn" onClick={handleSendPhoneOtp} disabled={loading}>重新发送</button>}
-              </p>
-            </form>
-          ) : (
-            <form onSubmit={handleSendPhoneOtp} noValidate className="login-form-pane">
-              <label htmlFor="login-phone">手机号</label>
-              <input id="login-phone" ref={firstInputRef} type="tel" inputMode="numeric" pattern="1[3-9][0-9]{9}"
-                maxLength="11" placeholder="请输入 11 位手机号" value={phone}
-                onChange={function (e) { setPhone(e.target.value.replace(/\D/g, '')); if (error) setError('') }}
-                aria-invalid={!!phoneHint || (error && /手机号/.test(error))}
-                aria-describedby={phoneHint ? 'phone-hint' : undefined}
-                onInvalid={function (e) { e.preventDefault(); setError('请输入有效的 11 位手机号') }} required />
-              {phoneHint && <p id="phone-hint" className="login-hint warn">{phoneHint}</p>}
-
-              {error && <p className="login-error" role="alert">{error}</p>}
-
-              <button type="submit" disabled={loading || phoneCountdown.seconds > 0} className="login-submit-btn stripe-cta-primary">
-                {loading
-                  ? <><span className="spinner" aria-hidden="true" /> 发送中…</>
-                  : phoneCountdown.seconds > 0
-                    ? <>{phoneCountdown.seconds} 秒后可重新发送</>
-                    : <><span>获取短信验证码</span><HoverArrow /></>}
-              </button>
-              <p className="login-hint">支持中国大陆 11 位手机号，未注册将自动创建账号</p>
-            </form>
-          )
         ) : step === 'email' ? (
           <form onSubmit={handleSendOtp} noValidate className="login-form-pane">
             <label htmlFor="login-otp-email">邮箱</label>
@@ -586,7 +460,7 @@ export default function Login({ onLogin }) {
               ) : (
                 <>
                   <p>我们非常重视您的隐私。本协议说明我们如何收集、使用和保护您的个人信息：</p>
-                  <p><strong>1. 收集信息</strong>：仅在注册时收集您提供的邮箱或手机号，用于身份验证和收藏同步。</p>
+                  <p><strong>1. 收集信息</strong>：仅在注册时收集您提供的邮箱，用于身份验证和收藏同步。</p>
                   <p><strong>2. 使用方式</strong>：所收集信息仅用于为您提供志愿填报相关服务，不会用于商业广告或转售给第三方。</p>
                   <p><strong>3. 数据存储</strong>：账号与收藏数据存储于 Supabase 云服务（境外服务器），采用业界标准的加密传输与访问控制。</p>
                   <p><strong>4. 您的权利</strong>：您可随时通过注销账号要求删除所有个人数据。</p>
