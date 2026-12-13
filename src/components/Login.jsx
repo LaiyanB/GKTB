@@ -71,6 +71,12 @@ function localizeError(err) {
   return raw ? `操作失败：${raw}` : '操作失败，请重试'
 }
 
+/* ========= 游客入口开关 ========= */
+// 仅在本地开发（npm run dev / 启动应用.bat）时显示「游客体验本地演示」，
+// 线上生产构建自动隐藏。若需在本地预览生产构建时也显示，
+// 可在本地 .env.local（已被 gitignore）中设置 VITE_SHOW_GUEST=true。
+const SHOW_GUEST_LOGIN = import.meta.env.DEV || import.meta.env.VITE_SHOW_GUEST === 'true'
+
 /* ========= 校验工具 ========= */
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PHONE_RE = /^1[3-9]\d{9}$/
@@ -509,14 +515,18 @@ export default function Login({ onLogin }) {
           </form>
         )}
 
-        <div className="login-divider">
-          <span>或</span>
-        </div>
+        {SHOW_GUEST_LOGIN && (
+          <>
+            <div className="login-divider">
+              <span>或</span>
+            </div>
 
-        <button type="button" className="login-demo-btn stripe-cta-secondary" onClick={onLogin}>
-          <span>游客体验本地演示</span>
-          <HoverArrow />
-        </button>
+            <button type="button" className="login-demo-btn stripe-cta-secondary" onClick={onLogin}>
+              <span>游客体验本地演示</span>
+              <HoverArrow />
+            </button>
+          </>
+        )}
 
         <p className="login-agreement">
           登录即代表您已阅读并同意
