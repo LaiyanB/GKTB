@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 
 import { records as mockRecords, candidateCounts, subjectLabels } from './data'
-import { classifyRecord, forecastRecord, formatNumber } from './utils/predict'
+import { classifyRecord, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
@@ -135,7 +135,13 @@ export default function App() {
   }, [])
 
   const offline = useOfflineAdmissions()
-  const { lookupRank, status: segStatus } = useScoreSegments()
+  const { lookupRank, lookupScore, status: segStatus } = useScoreSegments()
+
+  // 位次 → 等效分换算（一分一段表未就绪时为 null，分档自动退回位次相对差规则）
+  const rankToScoreFor = useCallback(function (subj) {
+    if (segStatus !== 'ready') return null
+    return function (r) { return lookupScore(subj, r) }
+  }, [segStatus, lookupScore])
 
   useEffect(function autoFillRank() {
     if (rankManuallyEdited.current) return
@@ -172,6 +178,7 @@ export default function App() {
   }, [offline.records])
 
   const rows = useMemo(() => {
+    const toScore = rankToScoreFor(subject)
     return sourceRecords
       .filter((item) => item.subject === subject)
       .filter((item) => city === '不限' || item.city === city)
@@ -183,65 +190,44 @@ export default function App() {
       .filter((item) => !only211 || item.is211)
       .filter((item) => !onlyDoubleFirstClass || item.isDoubleFirstClass)
       .map((item) => ({ ...item, ...forecastRecord(item) }))
-      .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank) }))
+      .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => a.predictedRank - b.predictedRank)
-  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank])
+  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
-    var dedupeMap = new Map()
+    // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
+    // 使用该专业自身的历年位次与分档结果，不跨专业拼接数据。
+    var bySchool = new Map()
     rows.forEach(function (item) {
-      var existing = dedupeMap.get(item.school)
-      if (!existing) {
-        dedupeMap.set(item.school, {
-          item: item,
-          mergedRanks: { ...(item.ranks || {}) },
-          mergedScores: { ...(item.scores || {}) }
-        })
-        return
+      var list = bySchool.get(item.school)
+      if (!list) {
+        list = []
+        bySchool.set(item.school, list)
       }
-      var years = Object.keys(item.ranks || {})
-      years.forEach(function (y) {
-        var yr = Number(y)
-        var cur = Number(item.ranks[yr])
-        var best = Number(existing.mergedRanks[yr])
-        if (cur > 0 && (!best || cur < best)) {
-          existing.mergedRanks[yr] = item.ranks[yr]
-        }
-      })
-      years.forEach(function (y) {
-        var yr = Number(y)
-        if (item.scores && item.scores[yr] && !existing.mergedScores[yr]) {
-          existing.mergedScores[yr] = item.scores[yr]
-        }
-      })
-      if (item.predictedRank < existing.item.predictedRank) {
-        existing.item = item
-      }
+      list.push(item)
     })
     var results = []
-    dedupeMap.forEach(function (entry) {
-      var merged = { ...entry.item, ranks: entry.mergedRanks, scores: entry.mergedScores }
-      var forecast = forecastRecord(merged)
-      results.push({ ...merged, ...forecast })
+    bySchool.forEach(function (list) {
+      var representative = pickSchoolRepresentative(list)
+      if (representative) results.push(representative)
     })
-    results = results.map(function (item) { return { ...item, ...classifyRecord(rank, item.predictedRank) } })
     return results.sort(function (a, b) {
       return a.predictedRank - b.predictedRank
     })
-  }, [rows, rank])
+  }, [rows])
 
   const grouped = useMemo(() => ({
-    冲: deduped.filter((item) => item.level === '冲'),
-    稳: deduped.filter((item) => item.level === '稳'),
-    保: deduped.filter((item) => item.level === '保')
+    冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
+    稳: sortTier(deduped.filter((item) => item.level === '稳'), '稳'),
+    保: sortTier(deduped.filter((item) => item.level === '保'), '保')
   }), [deduped])
 
   const counts = useMemo(() => ({
-    total: deduped.length,
+    total: grouped.冲.length + grouped.稳.length + grouped.保.length,
     chong: grouped.冲.length,
     wen: grouped.稳.length,
     bao: grouped.保.length
-  }), [deduped.length, grouped])
+  }), [grouped])
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
@@ -426,7 +412,7 @@ export default function App() {
       var r = sourceRecords[i]
       if (r.school !== name) continue
       var f = forecastRecord(r)
-      var c = classifyRecord(rank, f.predictedRank)
+      var c = classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject))
       out.push({
         subject: r.subject,
         group: r.group,
@@ -443,7 +429,7 @@ export default function App() {
       if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
       return (a.predictedRank || 999999) - (b.predictedRank || 999999)
     })
-  }, [detailSchool, sourceRecords, rank])
+  }, [detailSchool, sourceRecords, rank, rankToScoreFor])
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 

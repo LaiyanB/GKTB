@@ -354,7 +354,7 @@ function SchoolDetail({ school, majors }) {
                         return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
                       })}
                       <td className="tabular-nums"><strong>{m.predictedRank ? formatNumber(m.predictedRank) : '-'}</strong></td>
-                      <td><span className={'badge ' + (m.level || '稳')}>{m.level || '-'}</span></td>
+                      <td><span className={'badge ' + (m.level || '稳')} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level || '-'}</span></td>
                     </tr>
                     {isExpanded && (
                       <tr className="major-chart-row">

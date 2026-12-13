@@ -771,7 +771,7 @@ input:focus, select:focus {
   color: var(--ink);
 }
 
-.panel label {
+.panel label:not(.elective-check) {
   display: block;
   margin: 8px 0 4px;
   font-size: 11px;
@@ -833,7 +833,7 @@ input:focus, select:focus {
   gap: 5px;
 }
 
-.elective-check {
+.elective-checks .elective-check {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -842,6 +842,7 @@ input:focus, select:focus {
   border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 600;
+  text-align: center;
   color: var(--ink-2);
   background: var(--surface);
   cursor: pointer;
@@ -1853,6 +1854,13 @@ input:focus, select:focus {
   color: #047857;
   background: var(--emerald-soft);
   border: 1px solid rgba(5, 150, 105, 0.26);
+}
+/* 超出冲稳保推荐范围：险 = 几乎不可能录取；垫 = 分数浪费严重 */
+.badge.险,
+.badge.垫 {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.1);
+  border: 1px dashed rgba(100, 116, 139, 0.35);
 }
 
 /* Desktop 3-Column Bento Matrix */
