@@ -1981,8 +1981,30 @@ input:focus, select:focus {
 .major-line {
   font-size: 12.5px;
   color: var(--muted);
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   line-height: 1.45;
+}
+
+.card-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.card-meta-strip .meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.card-meta-strip .meta-chip strong {
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .rank-grid {
