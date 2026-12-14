@@ -15,6 +15,7 @@ import {
   writeStoredFavorites
 } from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
+import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
@@ -30,9 +31,8 @@ import { supabase } from './supabase'
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
-  const [subject, setSubject] = useState('physics')
-  const [score, setScore] = useState('580')
-  const [rank, setRank] = useState('56000')
+  const [candidate, setCandidate] = useState(initialCandidate)
+  const { subject, score } = candidate
   const [city, setCity] = useState('不限')
   const [major, setMajor] = useState('')
   const [publicOnly, setPublicOnly] = useState(false)
@@ -52,8 +52,7 @@ export default function App() {
   const detailRef = useRef(null)
   const resultGridRef = useRef(null)
   const mobileTabsRef = useRef(null)
-  const rankManuallyEdited = useRef(false)
-  const prevRank = useRef(rank)
+  const prevRank = useRef(null)
   const hydratedUserIdRef = useRef(null)
   const favoritesDirtyRef = useRef(false)
   const favoritesLoadSeqRef = useRef(0)
@@ -189,27 +188,14 @@ export default function App() {
 
   const targetYear = DEFAULT_TARGET_YEAR
   const offline = useOfflineAdmissions()
-  const { lookupRank, lookupScore, hasExactTable, status: segStatus } = useScoreSegments(targetYear, 'undergraduate')
-  const hasExactScoreTable = hasExactTable(subject)
-
-  // 位次 → 等效分换算（仅当存在目标年精确匹配的一分一段表时启用，否则退回位次相对差规则）
-  const rankToScoreFor = useCallback(function (subj) {
-    if (segStatus !== 'ready' || !hasExactTable(subj)) return null
-    return function (r) { return lookupScore(subj, r) }
-  }, [segStatus, hasExactTable, lookupScore])
-
-  useEffect(function autoFillRank() {
-    if (rankManuallyEdited.current) return
-    if (segStatus === 'ready' && hasExactTable(subject) && lookupRank) {
-      var rankFromScore = lookupRank(subject, score)
-      if (rankFromScore !== null) {
-        setRank(String(rankFromScore))
-      }
-    }
-  }, [subject, score, lookupRank, hasExactTable, segStatus])
+  const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
+  const updateCandidate = patch => setCandidate(state => editCandidate(state, patch, reference.exact))
+  const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
+  const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
+    [subject, reference])
 
   useEffect(function scrollToResultsOnRankChange() {
-    if (prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current) {
+    if (rank && prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current) {
       resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
     prevRank.current = rank
@@ -234,6 +220,7 @@ export default function App() {
   }, [offline.status, offline.records])
 
   const rows = useMemo(() => {
+    if (!rank) return []
     const toScore = rankToScoreFor(subject)
     return sourceRecords
       .filter((item) => item.isCurrentActive !== false)
@@ -375,7 +362,7 @@ export default function App() {
     } else {
       // Fallback when offline summary hasn't loaded a record
       var matched = sourceRecords.find(function (r) {
-        return (r.displaySchool || r.school) === schoolName || r.school === schoolName
+        return (r.displaySchool || r.school) === schoolName
       })
       if (matched) {
         var displayName = matched.displaySchool || matched.school
@@ -479,18 +466,17 @@ export default function App() {
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
-    var exactMatched = sourceRecords.filter(function (r) { return (r.displaySchool || r.school) === name })
-    var matchedPool = exactMatched.length > 0
-      ? exactMatched
-      : sourceRecords.filter(function (r) { return r.school === name })
-    var activePool = matchedPool.filter(function (r) { return r.isCurrentActive !== false })
-    var finalPool = activePool.length > 0 ? activePool : matchedPool
+    var finalPool = sourceRecords.filter(r => (r.displaySchool || r.school) === name)
     var out = []
     for (var i = 0; i < finalPool.length; i++) {
       var r = finalPool[i]
       var f = forecastRecord(r, targetYear)
-      var c = classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject))
+      var eligible = r.isCurrentActive && r.subject === subject && matchesElectives(r.requirement, electives)
+      var c = eligible ? classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject)) : { level: null }
       out.push({
+        id: r.id,
+        isCurrentActive: r.isCurrentActive,
+        latestYear: r.latestYear,
         subject: r.subject,
         campus: r.campus || '',
         group: r.group,
@@ -509,7 +495,7 @@ export default function App() {
       if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [detailSchool, sourceRecords, rank, rankToScoreFor])
+  }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
@@ -535,13 +521,11 @@ export default function App() {
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
         subject={subject}
-        setSubject={setSubject}
+        setSubject={subject => updateCandidate({ subject })}
         score={score}
-        setScore={setScore}
-        rank={rank}
-        setRank={setRank}
-        onRankManualEdit={function () { rankManuallyEdited.current = true }}
-        onScoreResetRank={function () { rankManuallyEdited.current = false }}
+        setScore={score => updateCandidate({ score })}
+        rank={input}
+        setRank={manualRank => updateCandidate({ manualRank })}
         city={city}
         setCity={setCity}
         major={major}
@@ -559,7 +543,7 @@ export default function App() {
         electives={electives}
         setElectives={setElectives}
         targetYear={targetYear}
-        hasExactScoreTable={hasExactScoreTable}
+        rankHint={hint}
         showSidebar={showSidebar}
         onCloseSidebar={function () { setShowSidebar(false) }}
       />
@@ -635,6 +619,7 @@ export default function App() {
                       <h2>院校历年投档与预测分析</h2>
                     </div>
                   </div>
+                  <p className="rank-auto-hint">{hint}</p>
                   <SchoolDetail school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
                 </section>
               </>
@@ -708,9 +693,9 @@ export default function App() {
                         </span>
                       </div>
                       <div className="stripe-telemetry-main">
-                        <span className="stripe-telemetry-caption">当前全省等效排位</span>
+                        <span className="stripe-telemetry-caption">当前全省排位</span>
                         <div className="stripe-telemetry-big">
-                          <RollingNumber value={Number(rank || 0)} formatter={formatNumber} />
+                          {rank ? <RollingNumber value={rank} formatter={formatNumber} /> : '—'}
                         </div>
                       </div>
                       <div className="stripe-telemetry-tiers">
@@ -778,7 +763,8 @@ export default function App() {
                     </div>
                   )}
 
-                  <div className="result-grid">
+                  <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
+                  {rank && offline.status === 'ready' && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
@@ -790,11 +776,12 @@ export default function App() {
                       {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                       {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                     </div>
-                  </div>
+                  </div>}
                 </section>
 
                 {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
                 <StripeShowcaseSection
+                  reference={reference}
                   subject={subject}
                   score={score}
                   rank={rank}

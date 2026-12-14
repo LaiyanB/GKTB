@@ -121,10 +121,7 @@ export default function Sidebar(props) {
                 min="0"
                 max="750"
                 value={props.score}
-                onChange={(event) => {
-                  if (props.onScoreResetRank) props.onScoreResetRank()
-                  props.setScore(event.target.value)
-                }}
+                onChange={event => props.setScore(event.target.value)}
               />
             </div>
             <div>
@@ -132,20 +129,14 @@ export default function Sidebar(props) {
               <input
                 type="number"
                 inputMode="numeric"
-                pattern="[0-9]*"
+                min="1"
+                step="1"
                 value={props.rank}
-                onChange={(event) => {
-                  if (props.onRankManualEdit) props.onRankManualEdit()
-                  props.setRank(event.target.value)
-                }}
+                onChange={event => props.setRank(event.target.value)}
               />
             </div>
           </div>
-          <p className="rank-auto-hint">
-            {props.hasExactScoreTable
-              ? `已匹配 ${props.targetYear || DEFAULT_TARGET_YEAR} 一分一段表，支持手动覆盖`
-              : `暂无 ${props.targetYear || DEFAULT_TARGET_YEAR} 一分一段表，已暂停自动换算，请手填官方位次`}
-          </p>
+          <p className="rank-auto-hint" role="status">{props.rankHint}</p>
 
           {(() => {
             const ty = props.targetYear || DEFAULT_TARGET_YEAR

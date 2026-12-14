@@ -186,7 +186,7 @@ export default function StripeTopNav({
               <span className="stripe-live-dot" />
               <span>{subject === 'physics' ? '物理' : '历史'} · {score || '—'}分</span>
               <span className="stripe-nav-telemetry-sep">/</span>
-              <strong className="tabular-nums">{Number(rank || 0).toLocaleString('zh-CN')} 名</strong>
+              <strong className="tabular-nums">{rank ? rank.toLocaleString('zh-CN') + ' 名' : '—'}</strong>
             </div>
 
             <button

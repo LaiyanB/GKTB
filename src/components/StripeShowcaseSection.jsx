@@ -10,7 +10,7 @@ const STEPS = [
     num: '01',
     eyebrow: 'Rank Precision',
     title: '精准定位全省排位',
-    desc: '输入科类、再选科目与高考分数，系统自动匹配广东省一分一段表，将分数换算为跨年份可比的等效位次。',
+    desc: '请填写官方位次。目标年有对应科类的一分一段表时，也可通过单分段分数换算。',
     icon: Search,
     accent: 'indigo'
   },
@@ -50,6 +50,7 @@ const STEPS = [
  */
 export default function StripeShowcaseSection({
   subject,
+  reference,
   score,
   rank,
   city,
@@ -190,7 +191,7 @@ export default function StripeShowcaseSection({
             <div className="stripe-stage-body">
               {/* Stage 0: Rank Precision */}
               <div className={`stripe-stage-pane ${activeStep === 0 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 0}>
-                <div className="stripe-stage-kicker">考生坐标映射 · 2024 一分一段表</div>
+                <div className="stripe-stage-kicker">{reference.year ? '分档参考 ' + reference.year + ' 年一分一段表' : '暂无分档参考表'}</div>
                 <div className="stripe-stage-kpi-grid">
                   <div className="stripe-stage-kpi">
                     <span>当前科类</span>
@@ -198,28 +199,28 @@ export default function StripeShowcaseSection({
                   </div>
                   <div className="stripe-stage-kpi">
                     <span>高考分数</span>
-                    <strong><RollingNumber value={score || 0} /> 分</strong>
+                    <strong>{score ? <RollingNumber value={score} /> : '—'} 分</strong>
                   </div>
                   <div className="stripe-stage-kpi highlight">
-                    <span>全省等效排位</span>
-                    <strong><RollingNumber value={Number(rank || 0)} formatter={formatNumber} /></strong>
+                    <span>全省排位</span>
+                    <strong>{rank ? <RollingNumber value={rank} formatter={formatNumber} /> : '—'}</strong>
                   </div>
                 </div>
-                <div className="stripe-stage-rank-bar">
+                {rank && <div className="stripe-stage-rank-bar">
                   <div className="stripe-stage-rank-labels">
-                    <span>全省顶尖 1%</span>
+                    <span>第 1 名</span>
                     <span>当前位次锚点</span>
-                    <span>本科线参考</span>
+                    <span>第 {formatNumber(reference.maxRank)} 名</span>
                   </div>
                   <div className="stripe-rank-track">
                     <div
                       className="stripe-rank-marker"
                       style={{
-                        left: `${Math.max(6, Math.min(92, (Number(rank || 50000) / (subject === 'physics' ? 220000 : 120000)) * 100))}%`
+                        left: `${Math.max(6, Math.min(92, (rank / reference.maxRank) * 100))}%`
                       }}
                     />
                   </div>
-                </div>
+                </div>}
               </div>
 
               {/* Stage 1: Multi-Axis Filter Matrix */}
@@ -253,26 +254,27 @@ export default function StripeShowcaseSection({
 
               {/* Stage 2: Probabilistic Tiering Preview */}
               <div className={`stripe-stage-pane ${activeStep === 2 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 2}>
-                <div className="stripe-stage-kicker">实时冲稳保标杆预览（点击查看趋势图）</div>
+                <div className="stripe-stage-kicker">{totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果'}</div>
                 <div className="stripe-stage-tiers">
                   {[
-                    { key: '冲', label: '略有挑战', item: sampleChong, fallback: { school: '华南理工大学', major: '计算机科学与技术', predictedRank: 32000, probability: 28 } },
-                    { key: '稳', label: '核心稳妥', item: sampleWen, fallback: { school: '广东工业大学', major: '软件工程', predictedRank: 54800, probability: 56 } },
-                    { key: '保', label: '安全保底', item: sampleBao, fallback: { school: '广州大学', major: '电子信息工程', predictedRank: 71500, probability: 86 } }
-                  ].map(({ key, label, item, fallback }) => {
-                    const data = item || fallback
+                    { key: '冲', label: '略有挑战', item: sampleChong },
+                    { key: '稳', label: '核心稳妥', item: sampleWen },
+                    { key: '保', label: '安全保底', item: sampleBao }
+                  ].map(({ key, label, item: data }) => {
+                    if (!data) return null
+                    const school = data.displaySchool || data.school
                     return (
                       <div
                         key={key}
                         className="stripe-stage-tier-row"
-                        onClick={() => onSelectSchool(data.school)}
+                        onClick={() => onSelectSchool(school)}
                         role="button"
                         tabIndex={0}
-                        onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(data.school) }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(school) }}
                       >
                         <span className={`badge ${key}`}>{key}</span>
                         <div className="stripe-stage-tier-info">
-                          <strong>{data.school}</strong>
+                          <strong>{school}</strong>
                           <span>{data.major} · {label}</span>
                         </div>
                         <div className="stripe-stage-tier-metric tabular-nums">

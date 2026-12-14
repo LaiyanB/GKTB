@@ -1,4 +1,4 @@
-import { candidateCounts } from '../data'
+import { candidateCounts } from '../data.js'
 
 export const DEFAULT_TARGET_YEAR = 2026
 
@@ -52,7 +52,7 @@ export function forecastRecord(record, targetYear = DEFAULT_TARGET_YEAR) {
   const trendWeights = [0.8, 0.15, 0.05]
   const target = Number(targetYear) || DEFAULT_TARGET_YEAR
 
-  const availableYears = Object.keys(record?.ranks || {})
+  const availableYears = Object.keys(record?.isCurrentActive === false ? {} : record?.ranks || {})
     .map(Number)
     .filter((year) => Number.isFinite(year) && year < target && Number(record.ranks[year]) > 0)
     .sort((a, b) => b - a)
@@ -117,17 +117,6 @@ export const SCORE_TIER_THRESHOLDS = {
   floorMin: -30  // 保 下限：院校线比考生低 30 分以上即为「垫」
 }
 
-/**
- * 兜底规则（无目标年一分一段表时），按位次相对差。
- * diffRate = (考生位次 - 院校预测位次) / 院校预测位次
- */
-export const TIER_THRESHOLDS = {
-  reachMax: 0.6,   // 冲 上限：超过即为「险」
-  stableMax: 0.25, // 稳 / 冲 分界
-  safeMin: -0.25,  // 稳 / 保 分界
-  floorMin: -0.5   // 保 下限：低于即为「垫」（院校预测位次超过考生位次 2 倍）
-}
-
 /** 进入冲稳保推荐清单的档位 */
 export const RECOMMENDED_LEVELS = ['冲', '稳', '保']
 
@@ -145,26 +134,19 @@ function levelOf(diff, t) {
  * @param {(rank: number) => number|null} [rankToScore] 位次 → 等效分换算函数
  */
 export function classifyRecord(userRank, predictedRank, rankToScore) {
-  const rank = Number(userRank || 0)
-  const pred = predictedRank == null ? NaN : Number(predictedRank)
-  if (!(rank > 0) || !Number.isFinite(pred) || !(pred > 0) || pred >= 999999) {
-    return { level: null, risk: '无预测', diffRate: null, scoreDiff: null, probability: null }
-  }
+  const rank = Number(userRank)
+  const pred = Number(predictedRank)
+  const unclassified = { level: null, risk: '未分档', diffRate: null, scoreDiff: null, probability: null }
+  if (![userRank, predictedRank].every(value => /^\d+$/.test(String(value)) &&
+    Number.isSafeInteger(Number(value)) && Number(value) > 0) || typeof rankToScore !== 'function') return unclassified
 
-  const minP = 0.05, maxP = 0.95
-  const diffRate = (rank - pred) / Math.max(pred, 1)
+  const userScore = rankToScore(rank)
+  const schoolScore = rankToScore(pred)
+  if (!Number.isFinite(userScore) || !Number.isFinite(schoolScore)) return unclassified
 
-  const userScore = typeof rankToScore === 'function' ? rankToScore(rank) : null
-  const schoolScore = typeof rankToScore === 'function' ? rankToScore(pred) : null
-
-  if (userScore != null && schoolScore != null) {
-    const scoreDiff = schoolScore - userScore
-    const prob = minP + (maxP - minP) / (1 + Math.exp(scoreDiff / 4))
-    return { ...levelOf(scoreDiff, SCORE_TIER_THRESHOLDS), diffRate, scoreDiff, probability: Math.round(prob * 100) }
-  }
-
-  const prob = minP + (maxP - minP) / (1 + Math.exp(3 * diffRate))
-  return { ...levelOf(diffRate, TIER_THRESHOLDS), diffRate, scoreDiff: null, probability: Math.round(prob * 100) }
+  const scoreDiff = schoolScore - userScore
+  const probability = Math.round(5 + 90 / (1 + Math.exp(scoreDiff / 4)))
+  return { ...levelOf(scoreDiff, SCORE_TIER_THRESHOLDS), diffRate: (rank - pred) / pred, scoreDiff, probability }
 }
 
 /**
@@ -174,7 +156,7 @@ export function classifyRecord(userRank, predictedRank, rankToScore) {
 export function pickSchoolRepresentative(items) {
   if (!Array.isArray(items) || items.length === 0) return null
 
-  const valid = items.filter((item) => item.predictedRank != null && item.predictedRank > 0 && item.predictedRank < 999999)
+  const valid = items.filter((item) => item.isCurrentActive !== false && item.predictedRank != null && item.predictedRank > 0 && item.predictedRank < 999999)
   if (valid.length === 0) return null
 
   let pool = valid

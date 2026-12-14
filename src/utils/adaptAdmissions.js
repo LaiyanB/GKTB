@@ -1,3 +1,5 @@
+import { isUndergraduateMajor } from './admissionsPool.js'
+
 // 清洗专业名：去掉括号中的课程代码、办学地点、招生类型、住宿费、
 // 专业含列表、外语要求、学费、分校信息等冗余内容
 // 保留有意义的后缀如 （八年制）（师范）（创新班）
@@ -69,93 +71,8 @@ export function detectSpecialProgram(raw, admissionType = '') {
   return ''
 }
 
-const OVERSEAS_CAMPUS_RE = /大学.{0,12}分校|学院.{0,12}分校|马来西亚/
-
-const BRANCH_CAMPUS_LOCATIONS = {
-  '深圳': { province: '广东', city: '深圳' },
-  '威海': { province: '山东', city: '威海' },
-  '珠海校区': { province: '广东', city: '珠海' },
-  '苏州校区': { province: '江苏', city: '苏州' },
-  '北京': { province: '北京', city: '北京' },
-  '武汉': { province: '湖北', city: '武汉' },
-  '华东': { province: '山东', city: '青岛' },
-  '东莞': { province: '广东', city: '东莞' },
-  '马来西亚分校': { province: '马来西亚', city: '雪兰莪' }
-}
-
-function isCleanCampusLabel(text) {
-  if (!text) return false
-  const s = String(text).trim()
-  if (!s || s.length > 14) return false
-  if (/[，,；;。、（）()]|住宿费|学费|全英文|培养/.test(s)) return false
-  if (OVERSEAS_CAMPUS_RE.test(s) && s !== '马来西亚分校') return false
-  return true
-}
-
-/**
- * 提取独立招生分校/异地校区标识（如哈工大深圳/威海、山大威海、北师大珠海校区、中地大北京/武汉等）。
- * 仅此类独立分校会拆分院校推荐卡与详情页；校内普通办学点不会拆分院校。
- */
-export function extractBranchCampus(row) {
-  if (!row) return ''
-  if (row.branch_campus && isCleanCampusLabel(row.branch_campus)) {
-    return String(row.branch_campus).trim()
-  }
-
-  const rawSchool = String(row.raw_school || '').replace(/（/g, '(').replace(/）/g, ')').trim()
-  const parenMatch = rawSchool.match(/\(([^()]+)\)/)
-  if (parenMatch) {
-    const inner = parenMatch[1].trim()
-    if (!/中外合作|联合培养|协同培养|地方专项|少数民族|高收费|艺术|体育/.test(inner)) {
-      if (rawSchool.includes('克拉玛依校区')) return ''
-      return inner
-    }
-  }
-
-  const rawMajor = String(row.major || '')
-  if (rawSchool === '北京师范大学' && /珠海校区/.test(rawMajor)) return '珠海校区'
-  if (rawSchool === '厦门大学' && /马来西亚/.test(rawMajor)) return '马来西亚分校'
-
-  return ''
-}
-
-/**
- * 提取干净的办学校区名称（兼容「办学地点：XX校区」及 2022 无前缀括号后缀「（XX校区）」）。
- * 截断至「校区/分校」，排除住宿费、培养说明与海外合作分校干扰。
- */
-export function extractCampus(row) {
-  if (!row) return ''
-  const branch = extractBranchCampus(row)
-  if (branch) return branch
-
-  if (row.campus && isCleanCampusLabel(row.campus)) {
-    return String(row.campus).trim()
-  }
-
-  const rawMajor = String(row.major || '')
-  const locMatch = rawMajor.match(/办学地点[：:]\s*([^\s；;，,。、（）()]*?(?:校区|分校))/)
-  if (locMatch && !OVERSEAS_CAMPUS_RE.test(locMatch[1])) {
-    const cleaned = locMatch[1].replace(/^第一[、,至二三四\d]*学年/, '').trim()
-    if (cleaned && cleaned.length <= 14 && /(?:校区|分校)$/.test(cleaned)) {
-      return cleaned
-    }
-  }
-
-  const parens = [...rawMajor.matchAll(/[（(]([^（）()]+)[）)]/g)]
-  for (let i = parens.length - 1; i >= 0; i -= 1) {
-    const inner = parens[i][1].trim()
-    if (OVERSEAS_CAMPUS_RE.test(inner)) continue
-    if (/^[\u4e00-\u9fa5A-Za-z0-9·]{1,12}(?:校区|分校)$/.test(inner)) {
-      return inner
-    }
-    const sub = inner.match(/(?:^|[；;，,。、]|学年)([\u4e00-\u9fa5A-Za-z0-9·]{1,10}(?:校区|分校))/)
-    if (sub && !OVERSEAS_CAMPUS_RE.test(sub[1])) {
-      return sub[1]
-    }
-  }
-
-  return ''
-}
+import { resolveAdmissionUnit } from './admissionUnits.js'
+export { extractCampus, extractBranchCampus, formatSchoolWithCampus } from './admissionUnits.js'
 
 export function normalizeGroupCode(rawGroup) {
   const s = String(rawGroup || '')
@@ -165,10 +82,49 @@ export function normalizeGroupCode(rawGroup) {
   return s || '未标注专业组'
 }
 
-export function formatSchoolWithCampus(school, branchCampus) {
-  if (!branchCampus) return school
-  if (String(school || '').includes(branchCampus)) return school
-  return `${school}（${branchCampus}）`
+// 从原始专业名提取培养方向。简化后的展示名、组号、位次均不足以识别方向。
+// 保留课程、双学位、试点班等标记，将不同年份夹带的费用、地点、选科说明剥离。
+function trackName(row) {
+  const raw = String(row.major || '').replace(/\s/g, '').replaceAll('(', '（').replaceAll(')', '）')
+  const [base, ...notes] = raw.split(/[（）]/)
+  const labels = new Set()
+  for (const note of notes) {
+    const part = note.split(/[；;]|[，,](?=住宿|学费|含|第|办学|不招|外语|成绩|特征|具体培养|请查看|专业课)/)[0]
+    if (!part || /^(非定向|定向|中外合作办学|[四五六\d]年)$/.test(part)) continue
+    if (/^(含|学费|住宿|外语|成绩|不招|办学|特征|备注|因用人单位|培养地点|只招|只录取|[0-9]{4,}\.)/.test(part)) continue
+    if (/^(?:[^，,]+)?(?:校区|分校)$/.test(part)) continue
+    const name = part.replace(/双学士：/g, '双学士')
+      .replace(/^培养(.+双学士学位)复合型人才$/, '$1').replace(/^培养(.+)人才$/, '$1')
+      .replace(/[“”"\s]/g, '').replace(/^中外合作办学，/, '')
+    if (name) labels.add(name)
+  }
+  return (base || simplifyMajor(raw)) + [...labels].map(s => '（' + s + '）').join('')
+}
+
+function groupBy(rows, keyFor) {
+  const groups = new Map()
+  for (const row of rows) {
+    const key = keyFor(row)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(row)
+  }
+  return groups
+}
+
+// 仅串联各年方向唯一、校区不冲突的候选。只要某年出现
+// 多个候选，该年逐条保留为独立记录，绝不复用到另一方向或按排位猜测。
+function* splitTracks(samples) {
+  const campuses = new Set(samples.map(r => r.campus).filter(Boolean))
+  const multiple = new Set(samples.map(r => r.year)).size !== samples.length
+  const byCampus = groupBy(samples, r => campuses.size > 1 || multiple ? r.campus : '')
+  for (const rows of byCampus.values()) {
+    const singletons = []
+    for (const sameYear of groupBy(rows, r => Number(r.year)).values()) {
+      if (sameYear.length === 1) singletons.push(sameYear[0])
+      else for (const row of sameYear) yield [row]
+    }
+    if (singletons.length) yield singletons.sort((a, b) => b.year - a.year)
+  }
 }
 
 function attachHistoricalSample(item, year, row) {
@@ -192,186 +148,80 @@ export function adaptAdmissions(rawRows) {
   const latestMajorYearBySubject = {}
 
   for (const row of rawRows) {
-    if (!row || !row.year || !row.subject || !row.school || !row.min_rank) continue
-    if (row.subject !== 'physics' && row.subject !== 'history') continue
+    if (!isUndergraduateMajor(row)) continue
 
     const year = Number(row.year)
-    const minRank = Number(row.min_rank)
-    if (!Number.isFinite(year) || year <= 0 || !Number.isFinite(minRank) || minRank <= 0) continue
-
-    const rawMajorText = String(row.major || '').trim()
-    const isGroupPlaceholder = /^专业组\d*$/.test(rawMajorText)
-    if (!isGroupPlaceholder) {
-      if (!latestMajorYearBySubject[row.subject] || year > latestMajorYearBySubject[row.subject]) {
-        latestMajorYearBySubject[row.subject] = year
-      }
-    }
+    latestMajorYearBySubject[row.subject] = Math.max(latestMajorYearBySubject[row.subject] || 0, year)
 
     const specialProgram = detectSpecialProgram(row.major, row.admission_type)
-    const simplified = simplifyMajor(row.major || '')
-    const branchCampus = extractBranchCampus(row)
-    const displaySchool = row.display_school || formatSchoolWithCampus(row.school, branchCampus)
-    const batch = String(row.batch || '').trim()
-    const round = String(row.round || '').trim()
-    const majorFamilyKey = String(row.major_code || '').trim() || simplified || '未标注专业'
-
-    const seriesKey = [
-      row.subject,
-      batch,
-      round,
-      displaySchool,
-      majorFamilyKey,
-      specialProgram
+    const unit = resolveAdmissionUnit(row)
+    const name = trackName(row)
+    const key = [
+      row.subject, row.batch, row.round || '', unit.display_school,
+      row.major_code || '', name, specialProgram, row.direction || ''
     ].join('::')
-
-    if (!families.has(seriesKey)) {
-      families.set(seriesKey, {
-        seriesKey,
-        subject: row.subject,
-        batch,
-        round,
-        school: row.school,
-        displaySchool,
-        branchCampus,
-        simplified,
-        majorFamilyKey,
-        specialProgram,
-        byYear: new Map()
-      })
-    }
-
-    const family = families.get(seriesKey)
-    if (!family.byYear.has(year)) family.byYear.set(year, [])
-    family.byYear.get(year).push(row)
+    if (!families.has(key)) families.set(key, new Map())
+    const signature = JSON.stringify([
+      year, row.major_group, row.major, unit.campus, row.requirement, row.admission_type,
+      row.min_score, row.min_rank, row.plan_count, row.tuition, row.direction
+    ])
+    families.get(key).set(signature, { ...row, ...unit, name, specialProgram })
   }
 
-  // 第二阶段：以每个专业族的最新年份记录为资格锚点（最新专业组、最新选科要求、最新校区与城市），
-  // 保留同一年内的不同专业组与不同培养方向，并向前回溯拼接 2021–2024 完整历史位次曲线。
   const results = []
-
-  for (const family of families.values()) {
-    const yearsDesc = [...family.byYear.keys()].sort((a, b) => b - a)
-    if (yearsDesc.length === 0) continue
-
-    const anchorYear = yearsDesc[0]
-    const activeTargetYear = latestMajorYearBySubject[family.subject] || anchorYear
-    const isCurrentActive = anchorYear >= activeTargetYear
-
-    const anchorRows = family.byYear.get(anchorYear)
-    const byGroup = new Map()
-    for (const r of anchorRows) {
-      const gc = normalizeGroupCode(r.major_group)
-      if (!byGroup.has(gc)) byGroup.set(gc, [])
-      byGroup.get(gc).push(r)
-    }
-
-    const multiGroupAtAnchor = byGroup.size > 1
-
-    for (const [groupCode, groupRows] of byGroup.entries()) {
-      const sortedRows = groupRows.slice().sort((a, b) => Number(a.min_rank) - Number(b.min_rank))
-      const uniqueTracks = []
-      for (const r of sortedRows) {
-        const dup = uniqueTracks.some(
-          (t) => Number(t.min_rank) === Number(r.min_rank) && String(t.requirement || '') === String(r.requirement || '')
-        )
-        if (!dup) uniqueTracks.push(r)
+  for (const [seriesKey, samples] of families) {
+    for (const track of splitTracks([...samples.values()])) {
+      const anchor = track[0]
+      const { subject, school, name, specialProgram } = anchor
+      const latestYear = Number(anchor.year)
+      const groupCode = normalizeGroupCode(anchor.major_group)
+      const admissionType = String(anchor.admission_type || '').trim()
+      const major = specialProgram && !name.includes(specialProgram.slice(0, 2))
+        ? name + '（' + specialProgram + '）' : name
+      const item = {
+        id: [seriesKey, groupCode, latestYear, anchor.id ?? results.length].join('::'),
+        seriesKey,
+        subject,
+        school,
+        displaySchool: anchor.display_school,
+        branchCampus: anchor.branch_campus,
+        campus: anchor.campus,
+        rawSchool: anchor.raw_school || anchor.display_school,
+        batch: anchor.batch,
+        round: anchor.round || '',
+        admissionType,
+        group: anchor.major_group || groupCode,
+        groupCode,
+        majorCode: String(anchor.major_code || '').trim(),
+        major,
+        specialProgram,
+        direction: anchor.direction || '其他',
+        province: anchor.province || '',
+        city: anchor.city || '待补充',
+        type: track.find(r => r.school_type)?.school_type || '待补充',
+        coop: specialProgram === '中外合作' || String(anchor.school_type || '').includes('中外') || admissionType.includes('中外'),
+        is985: Boolean(anchor.is_985),
+        is211: Boolean(anchor.is_211),
+        isDoubleFirstClass: Boolean(anchor.is_double_first_class),
+        requirement: String(anchor.requirement || '').trim(),
+        latestYear,
+        isCurrentActive: latestYear === latestMajorYearBySubject[subject],
+        requirementsByYear: {},
+        ranks: {},
+        scores: {},
+        planCounts: {},
+        tuitions: {},
+        tuition: '',
+        conflicts: [],
+        hasConflict: false,
+        note: '按同一招生单位和培养方向关联历年排位，选科与专业组以最新记录为准。'
       }
-
-      const multiTrack = uniqueTracks.length > 1
-
-      uniqueTracks.forEach((anchor, trackIdx) => {
-        let majorLabel = family.simplified || '未标注专业'
-        if (family.specialProgram && !majorLabel.includes(family.specialProgram.slice(0, 2))) {
-          majorLabel += '（' + family.specialProgram + '）'
-        }
-
-        const baseId = [
-          family.subject,
-          family.batch,
-          family.round,
-          family.displaySchool,
-          groupCode,
-          family.majorFamilyKey,
-          family.specialProgram
-        ].join('::')
-        const id = multiTrack ? `${baseId}::#${trackIdx + 1}` : baseId
-
-        const branchLoc = family.branchCampus ? BRANCH_CAMPUS_LOCATIONS[family.branchCampus] : null
-        const campus = extractCampus(anchor)
-        const planType = String(anchor.admission_type || '').trim()
-
-        const item = {
-          id,
-          seriesKey: family.seriesKey,
-          subject: family.subject,
-          school: family.school,
-          displaySchool: family.displaySchool,
-          branchCampus: family.branchCampus,
-          campus,
-          rawSchool: anchor.raw_school || family.displaySchool,
-          batch: family.batch,
-          round: family.round,
-          admissionType: planType,
-          group: anchor.major_group || groupCode,
-          groupCode,
-          majorCode: String(anchor.major_code || '').trim(),
-          major: majorLabel,
-          specialProgram: family.specialProgram,
-          direction: anchor.direction || '其他',
-          province: (branchLoc && branchLoc.province) || anchor.province || '',
-          city: (branchLoc && branchLoc.city) || anchor.city || '待补充',
-          type: anchor.school_type || '待补充',
-          coop: family.specialProgram === '中外合作' || String(anchor.school_type || '').includes('中外') || planType.includes('中外'),
-          is985: Boolean(anchor.is_985),
-          is211: Boolean(anchor.is_211),
-          isDoubleFirstClass: Boolean(anchor.is_double_first_class),
-          requirement: String(anchor.requirement || '').trim(),
-          latestYear: anchorYear,
-          isCurrentActive,
-          requirementsByYear: {},
-          ranks: {},
-          scores: {},
-          planCounts: {},
-          tuitions: {},
-          tuition: '',
-          conflicts: [],
-          hasConflict: false,
-          note: '来自离线录取数据。按最新年份选科与专业组锚定，并自动关联历年同专业排位。'
-        }
-
-        attachHistoricalSample(item, anchorYear, anchor)
-
-        // 向前回溯拼接历史年份（优先同专业组；若最新年仅单一专业组，跨年组号调整时自动衔接）
-        for (const prevYear of yearsDesc.slice(1)) {
-          const prevRows = family.byYear.get(prevYear)
-          if (!prevRows || prevRows.length === 0) continue
-
-          const sameGroup = prevRows.filter((r) => normalizeGroupCode(r.major_group) === groupCode)
-          let chosen = null
-
-          if (sameGroup.length === 1) {
-            chosen = sameGroup[0]
-          } else if (sameGroup.length > 1) {
-            const ordered = sameGroup.slice().sort((a, b) => Number(a.min_rank) - Number(b.min_rank))
-            chosen = ordered[Math.min(trackIdx, ordered.length - 1)]
-          } else if (!multiGroupAtAnchor) {
-            const ordered = prevRows.slice().sort((a, b) => Number(a.min_rank) - Number(b.min_rank))
-            chosen = ordered[Math.min(trackIdx, ordered.length - 1)]
-          }
-
-          if (chosen) {
-            attachHistoricalSample(item, prevYear, chosen)
-            if (item.type === '待补充' && chosen.school_type) item.type = chosen.school_type
-          }
-        }
-
-        const tYears = Object.keys(item.tuitions).map(Number).filter(Boolean).sort((a, b) => b - a)
-        if (tYears.length > 0) item.tuition = item.tuitions[tYears[0]]
-
-        results.push(item)
-      })
+      for (const row of track) {
+        attachHistoricalSample(item, Number(row.year), row)
+        if (!item.tuition && item.tuitions[row.year]) item.tuition = item.tuitions[row.year]
+      }
+      results.push(item)
     }
   }
-
-  return results.filter((item) => Object.keys(item.ranks).length > 0)
+  return results
 }

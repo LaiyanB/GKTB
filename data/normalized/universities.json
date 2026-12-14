@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T14:43:29.754Z",
-  "total": 1578,
+  "generated_at": "2026-12-14T15:15:09.291Z",
+  "total": 1581,
   "records": [
     {
       "school": "安徽财经大学",
@@ -515,6 +515,19 @@
       "aliases": [],
       "province": "北京",
       "city": "北京",
+      "is_985": false,
+      "is_211": true,
+      "is_double_first_class": true
+    },
+    {
+      "school": "北京交通大学（威海校区）",
+      "base_school": "北京交通大学",
+      "branch_campus": "威海校区",
+      "aliases": [
+        "北京交通大学"
+      ],
+      "province": "山东",
+      "city": "威海",
       "is_985": false,
       "is_211": true,
       "is_double_first_class": true
@@ -1692,6 +1705,19 @@
       "base_school": "电子科技大学",
       "branch_campus": "",
       "aliases": [],
+      "province": "四川",
+      "city": "成都",
+      "is_985": true,
+      "is_211": true,
+      "is_double_first_class": true
+    },
+    {
+      "school": "电子科技大学（沙河校区）",
+      "base_school": "电子科技大学",
+      "branch_campus": "沙河校区",
+      "aliases": [
+        "电子科技大学"
+      ],
       "province": "四川",
       "city": "成都",
       "is_985": true,
@@ -14575,6 +14601,19 @@
       "base_school": "西南大学",
       "branch_campus": "",
       "aliases": [],
+      "province": "重庆",
+      "city": "重庆",
+      "is_985": false,
+      "is_211": true,
+      "is_double_first_class": true
+    },
+    {
+      "school": "西南大学（荣昌校区）",
+      "base_school": "西南大学",
+      "branch_campus": "荣昌校区",
+      "aliases": [
+        "西南大学"
+      ],
       "province": "重庆",
       "city": "重庆",
       "is_985": false,
