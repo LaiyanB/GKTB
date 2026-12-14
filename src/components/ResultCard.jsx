@@ -31,6 +31,12 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
   var latestTuition = item.tuition || (latestFromMap(item.tuitions)?.value ?? '')
   var trend = item.ranks ? computeTrend(item.ranks, item.dataYears) : null
   var prob = Math.max(5, Math.min(98, Number(item.probability || 50)))
+  var matchedMajorCount = Number(item.matchedMajorCount)
+  var guideText = matchedMajorCount > 1
+    ? '该校共匹配 ' + matchedMajorCount + ' 个专业 · 点击查看全部 →'
+    : matchedMajorCount === 1
+      ? '点击查看历年趋势与专业详情 →'
+      : null
 
   return (
     <article
@@ -99,6 +105,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
       </div>
 
       {trend && <p className={'trend-line trend-' + trend.direction}>{trend.label}</p>}
+      {guideText && <p className="result-card-guide">{guideText}</p>}
     </article>
   )
 }
