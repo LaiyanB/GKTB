@@ -8,7 +8,8 @@ export function formatNumber(value) {
 }
 
 export function formatPercent(value) {
-  return `${(Number(value || 0) * 100).toFixed(2)}%`
+  if (value == null || !Number.isFinite(Number(value))) return '—'
+  return `${(Number(value) * 100).toFixed(2)}%`
 }
 
 /**

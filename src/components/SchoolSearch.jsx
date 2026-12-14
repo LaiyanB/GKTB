@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
-import { formatNumber, forecastSchool } from '../utils/predict'
+import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
 
 const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
@@ -19,8 +19,8 @@ function SchoolBadges({ school }) {
 }
 
 /* ── Stripe-styled animated SVG rank chart ── */
-function SchoolRankChart({ subjectData, subject }) {
-  const prediction = useMemo(() => forecastSchool(subjectData, subject), [subjectData, subject])
+function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEAR }) {
+  const prediction = useMemo(() => forecastSchool(subjectData, subject, targetYear), [subjectData, subject, targetYear])
   const [step, setStep] = useState(0)
   const [showPrediction, setShowPrediction] = useState(false)
   const gradId = useRef(`stripe-chart-area-${Math.random().toString(36).slice(2, 8)}`)
@@ -45,6 +45,7 @@ function SchoolRankChart({ subjectData, subject }) {
   }
 
   const { years, ranks, predictedRank, residuals } = prediction
+  const predYear = prediction.targetYear || targetYear
   if (years.length === 0) {
     return <p className="sch-empty">暂无排位数据，无法生成图表</p>
   }
@@ -55,8 +56,15 @@ function SchoolRankChart({ subjectData, subject }) {
   const Y_OFFSET = VIEW.T
   const INNER_PAD = 34
 
-  const ALL_X = [2021, 2022, 2023, 2024, 2025].map((_, i) =>
-    X_OFFSET + INNER_PAD + (i / 4) * (PLOT.W - INNER_PAD * 2)
+  // 动态按真实年份间隔构造横轴（缺失年份如 2025 保留真实时间间隔，不把 2026 误标成 2025）
+  const minYear = Math.min(...years, predYear - 1)
+  const YEAR_SLOTS = []
+  for (let y = minYear; y <= predYear; y += 1) {
+    YEAR_SLOTS.push(y)
+  }
+  const slotSpan = Math.max(YEAR_SLOTS.length - 1, 1)
+  const ALL_X = YEAR_SLOTS.map((_, i) =>
+    X_OFFSET + INNER_PAD + (i / slotSpan) * (PLOT.W - INNER_PAD * 2)
   )
 
   const allRanks = [...ranks, predictedRank]
@@ -69,10 +77,9 @@ function SchoolRankChart({ subjectData, subject }) {
 
   const toY = (r) => Y_OFFSET + (1 - (r - paddedMin) / range) * PLOT.H
 
-  const YEAR_SLOTS = [2021, 2022, 2023, 2024, 2025]
   const dots = years.map((y, idx) => {
-    const rank = ranks[years.indexOf(y)]
-    const residual = residuals[years.indexOf(y)]
+    const rank = ranks[idx]
+    const residual = residuals[idx]
     const slotIndex = YEAR_SLOTS.indexOf(y)
     const visible = step >= idx * 2 + 1
     return {
@@ -85,7 +92,7 @@ function SchoolRankChart({ subjectData, subject }) {
     }
   })
 
-  const predX = ALL_X[4]
+  const predX = ALL_X[YEAR_SLOTS.length - 1]
   const predY = toY(predictedRank)
 
   const yTickCount = 5
@@ -146,7 +153,7 @@ function SchoolRankChart({ subjectData, subject }) {
         {/* X labels */}
         {YEAR_SLOTS.map((year, i) => {
           const x = ALL_X[i]
-          const isPred = i === 4
+          const isPred = year === predYear
           return (
             <text key={year} x={x} y={Y_OFFSET + PLOT.H + 22} textAnchor="middle" className={'chart-year-label' + (isPred ? ' pred' : '')}>
               {year}{isPred ? ' 预测' : ''}
@@ -234,7 +241,7 @@ function SchoolRankChart({ subjectData, subject }) {
             </tr>
           </thead>
           <tbody>
-            {[2024, 2023, 2022, 2021].map(y => {
+            {years.slice().reverse().map(y => {
               var d = subjectData[String(y)]
               return (
                 <tr key={y}>
@@ -245,7 +252,7 @@ function SchoolRankChart({ subjectData, subject }) {
               )
             })}
             <tr className="pred-row">
-              <td>2025 (预测)</td>
+              <td>{predYear} (预测)</td>
               <td>-</td>
               <td className="tabular-nums"><strong>{formatNumber(predictedRank)}</strong></td>
             </tr>
@@ -257,7 +264,7 @@ function SchoolRankChart({ subjectData, subject }) {
 }
 
 /* ── school detail panel ── */
-function SchoolDetail({ school, majors }) {
+function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
   var majorList = majors || []
 
   var availableSubjects = useMemo(function () {
@@ -282,7 +289,16 @@ function SchoolDetail({ school, majors }) {
     return majorList.filter(function (m) { return m.subject === activeSubject })
   }, [majorList, activeSubject])
 
-  var years = ['2024', '2023', '2022', '2021']
+  var years = useMemo(function () {
+    var yearSet = new Set()
+    filteredMajors.forEach(function (m) {
+      Object.keys(m.ranks || {}).forEach(function (y) {
+        if (Number(y) < targetYear) yearSet.add(Number(y))
+      })
+    })
+    var list = [...yearSet].filter(Boolean).sort(function (a, b) { return b - a }).slice(0, 4).map(String)
+    return list.length > 0 ? list : ['2024', '2023', '2022', '2021']
+  }, [filteredMajors, targetYear])
   var [expandedMajor, setExpandedMajor] = useState(null)
 
   return (
@@ -317,7 +333,7 @@ function SchoolDetail({ school, majors }) {
       )}
 
       {school.subjects && school.subjects[activeSubject] && (
-        <SchoolRankChart subjectData={school.subjects[activeSubject]} subject={activeSubject} />
+        <SchoolRankChart subjectData={school.subjects[activeSubject]} subject={activeSubject} targetYear={targetYear} />
       )}
 
       {filteredMajors.length === 0 && (
@@ -326,13 +342,13 @@ function SchoolDetail({ school, majors }) {
 
       {filteredMajors.length > 0 && (
         <div className="sch-majors-table-wrap">
-          <p className="sch-section-label">各专业历年投档排位（点击行可展开该专业趋势图）</p>
+          <p className="sch-section-label">各专业历年投档排位（点击行可展开该专业趋势图，预测基于现有历史数据估算）</p>
           <table className="sch-table sch-majors-table">
             <thead>
               <tr>
                 <th>专业</th>
                 {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
-                <th>2025 预测</th>
+                <th>{targetYear} 预测</th>
                 <th>分层</th>
               </tr>
             </thead>
@@ -364,8 +380,8 @@ function SchoolDetail({ school, majors }) {
                     </tr>
                     {isExpanded && (
                       <tr className="major-chart-row">
-                        <td colSpan={7} style={{ padding: 0 }}>
-                          <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} />
+                        <td colSpan={years.length + 3} style={{ padding: 0 }}>
+                          <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} targetYear={targetYear} />
                         </td>
                       </tr>
                     )}
@@ -382,14 +398,20 @@ function SchoolDetail({ school, majors }) {
 
 export { SchoolBadges, SchoolDetail }
 
+function latestSubjectLine(subjectObj) {
+  if (!subjectObj) return null
+  var years = Object.keys(subjectObj).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
+  if (years.length === 0) return null
+  return subjectObj[String(years[0])]
+}
+
 function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
   var favorited = isFavorited ? isFavorited(school.school) : false
   var subjKeys = Object.keys(school.subjects || {})
   var hasPhy = subjKeys.indexOf('physics') !== -1
   var hasHis = subjKeys.indexOf('history') !== -1
-  var latestYear = '2024'
-  var physicsData = hasPhy && school.subjects.physics[latestYear]
-  var historyData = hasHis && school.subjects.history[latestYear]
+  var physicsData = hasPhy && latestSubjectLine(school.subjects.physics)
+  var historyData = hasHis && latestSubjectLine(school.subjects.history)
 
   return (
     <div className="sch-result-item" onClick={function () { onSelect(school) }}>

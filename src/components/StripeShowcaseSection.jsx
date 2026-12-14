@@ -28,7 +28,7 @@ const STEPS = [
     num: '03',
     eyebrow: 'Probabilistic Tiering',
     title: '加权趋势与冲稳保分层',
-    desc: '基于 2021–2024 历年排位加权基线与一阶趋势斜率预测 2025 录取位次，自动给出 Sigmoid 录取概率。',
+    desc: '基于 2021–2024 历年排位加权基线与一阶趋势斜率估算目标年录取位次，辅助生成冲稳保分层参考。',
     icon: BarChart3,
     accent: 'coral'
   },
