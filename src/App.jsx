@@ -5,7 +5,15 @@ import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
-import { readStoredFavorites, syncFavoritesIncrementally, writeStoredFavorites } from './utils/favoritesSync'
+import {
+  buildFavoriteKey,
+  isSameFavorite,
+  normalizeFavoriteEntry,
+  normalizeFavoritesList,
+  readStoredFavorites,
+  syncFavoritesIncrementally,
+  writeStoredFavorites
+} from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
@@ -82,8 +90,9 @@ export default function App() {
       }
 
       if (Array.isArray(fav.data) && fav.data.length > 0) {
-        setFavorites(fav.data)
-        writeStoredFavorites(localStorage, uid, fav.data)
+        var normalizedServer = normalizeFavoritesList(fav.data, { targetYear })
+        setFavorites(normalizedServer)
+        writeStoredFavorites(localStorage, uid, normalizedServer)
         hydratedUserIdRef.current = uid
         return
       }
@@ -91,10 +100,11 @@ export default function App() {
       // 云端确认成功且为空时，才检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
       var cached = readStoredFavorites(localStorage, uid)
       if (cached.items.length > 0) {
-        setFavorites(cached.items)
-        writeStoredFavorites(localStorage, uid, cached.items)
+        var normalizedCached = normalizeFavoritesList(cached.items, { targetYear })
+        setFavorites(normalizedCached)
+        writeStoredFavorites(localStorage, uid, normalizedCached)
         hydratedUserIdRef.current = uid
-        queueFavoritesSync(uid, cached.items)
+        queueFavoritesSync(uid, normalizedCached)
       } else {
         setFavorites([])
         hydratedUserIdRef.current = uid
@@ -267,32 +277,28 @@ export default function App() {
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
   function toggleFavorite(item) {
+    var normalized = normalizeFavoriteEntry(item, { targetYear })
+    if (!normalized) return
     favoritesDirtyRef.current = true
     setFavorites(function (current) {
-      var exists = current.some(function (entry) { return entry.school === item.school && entry.major === item.major })
-      if (exists) return current.filter(function (entry) { return !(entry.school === item.school && entry.major === item.major) })
-      return [...current, {
-        school: item.school,
-        major: item.major || '',
-        group: item.group || '',
-        city: item.city || '',
-        level: item.level,
-        note: item.note,
-        is985: item.is985,
-        is211: item.is211,
-        isDoubleFirstClass: item.isDoubleFirstClass,
-        dataYears: item.dataYears,
-        ranks: item.ranks,
-        predictedRank: item.predictedRank
-      }]
+      var exists = current.some(function (entry) { return isSameFavorite(entry, normalized) })
+      if (exists) return current.filter(function (entry) { return !isSameFavorite(entry, normalized) })
+      return [...current, normalized]
     })
   }
 
-  function removeFavorite(schoolName, majorName) {
+  function removeFavorite(target, majorName) {
     favoritesDirtyRef.current = true
     setFavorites((current) => current.filter(function (item) {
-      if (majorName !== undefined) return !(item.school === schoolName && item.major === majorName)
-      return item.school !== schoolName
+      if (target && typeof target === 'object') {
+        return !isSameFavorite(item, target)
+      }
+      if (typeof target === 'string' && majorName === undefined) {
+        if (item.favoriteKey === target) return false
+        return item.school !== target && item.displaySchool !== target
+      }
+      var display = item.displaySchool || item.school
+      return !((display === target || item.school === target) && (item.major || '') === (majorName || ''))
     }))
   }
 
@@ -326,14 +332,24 @@ export default function App() {
     setFavorites([])
   }
 
-  var favoritedSet = useMemo(function () {
-    return new Set(favorites.map(function (f) { return f.school + '|' + (f.major || '') }))
+  var favoritedKeySet = useMemo(function () {
+    return new Set(favorites.map(function (f) { return buildFavoriteKey(f) }).filter(Boolean))
   }, [favorites])
 
-  function isFavorited(schoolName, majorName) {
-    if (majorName !== undefined) return favoritedSet.has(schoolName + '|' + majorName)
-    for (var entry of favoritedSet) {
-      if (entry.startsWith(schoolName + '|')) return true
+  function isFavorited(target, majorName) {
+    if (target && typeof target === 'object') {
+      var key = buildFavoriteKey(target)
+      if (key && favoritedKeySet.has(key)) return true
+      return favorites.some(function (entry) { return isSameFavorite(entry, target) })
+    }
+    if (typeof target === 'string') {
+      if (majorName !== undefined) {
+        return favorites.some(function (entry) {
+          var display = entry.displaySchool || entry.school
+          return entry.kind !== 'school' && (display === target || entry.school === target) && (entry.major || '') === (majorName || '')
+        })
+      }
+      return favoritedKeySet.has(`school::${target}`)
     }
     return false
   }

@@ -33,7 +33,9 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
 
   const copyList = useCallback(() => {
     const text = favorites.map(function (f, i) {
-      return (i + 1) + '. ' + f.school + (f.major ? ' · ' + f.major : '') + (f.city ? '  ' + f.city : '')
+      const name = f.displaySchool || f.school
+      const detail = f.kind === 'school' ? '院校收藏' : (f.major ? (f.group ? `${f.group}组 · ${f.major}` : f.major) : '')
+      return (i + 1) + '. ' + name + (detail ? ' · ' + detail : '') + (f.city ? '  ' + f.city : '')
     }).join('\n')
     navigator.clipboard.writeText(text).then(
       function () { showToast(`已复制 ${favorites.length} 个志愿名单到剪贴板`) },
@@ -124,13 +126,14 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
 
       <div className="fav-grid">
         {favorites.map(function (item, index) {
-          var favorited = isFavorited ? isFavorited(item.school, item.major) : false
+          var displayName = item.displaySchool || item.school
+          var favorited = isFavorited ? isFavorited(item) : false
           var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
           var latestRank = latestYear != null && item.ranks ? item.ranks[latestYear] : null
 
           return (
             <div
-              key={`${item.school}-${item.major || ''}-${index}`}
+              key={item.favoriteKey || `${displayName}-${item.group || ''}-${item.major || ''}-${index}`}
               className={'fav-card' + (dragIndex === index ? ' dragging' : '') + (overIndex === index && dragIndex !== index ? ' drag-over' : '')}
               draggable
               onDragStart={function (e) { handleDragStart(e, index) }}
@@ -142,7 +145,9 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
                 <span className="fav-drag-handle" aria-hidden="true"><GripVertical size={14} /></span>
                 <span className="fav-card-index tabular-nums">{index + 1}</span>
                 <div className="fav-card-badges">
-                  <span className={'badge ' + (item.level || '稳')}>{item.level || '?'}</span>
+                  {item.kind === 'school'
+                    ? <span className="badge 稳">院校</span>
+                    : <span className={'badge ' + (item.level || '稳')}>{item.level || '?'}</span>}
                   {item.is985 && <span className="tag-985">985</span>}
                   {item.is211 && <span className="tag-211">211</span>}
                   {item.isDoubleFirstClass && <span className="tag-df">双一流</span>}
@@ -159,21 +164,23 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
                 <button
                   type="button"
                   className="fav-card-remove"
-                  onClick={function (e) { e.stopPropagation(); onRemove(item.school, item.major) }}
+                  onClick={function (e) { e.stopPropagation(); onRemove(item) }}
                   title="移出清单"
                 >×</button>
               </div>
 
               <h3
                 className="fav-card-school"
-                onClick={function () { if (onSelectSchool) onSelectSchool(item.school) }}
+                onClick={function () { if (onSelectSchool) onSelectSchool(displayName) }}
               >
-                <span>{item.school}</span>
+                <span>{displayName}</span>
                 <HoverArrow size={0.85} />
               </h3>
 
               <p className="fav-card-major">
-                {item.group ? `${item.group} 组 · ` : ''}{item.major || '综合专业组'}
+                {item.kind === 'school'
+                  ? '院校收藏'
+                  : `${item.group ? `${item.group} 组 · ` : ''}${item.major || '综合专业组'}`}
                 {item.city ? ` · ${item.city}` : ''}
               </p>
 
