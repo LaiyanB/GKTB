@@ -495,7 +495,7 @@ export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier })
             全维度排位引力与录取流向引擎
           </h2>
           <p className="stripe-dataviz-sub">
-            当前以 <strong>{subject === 'physics' ? '物理类' : '历史类'} · 第 {formatNumber(rank)} 名</strong> 为基准，实时映射广东省投档梯度拓扑。
+            {rank ? <>{subject === 'physics' ? '物理类' : '历史类'} · 第 {formatNumber(rank)} 名</> : '填写有效位次后查看分档。'}
           </p>
         </div>
 
