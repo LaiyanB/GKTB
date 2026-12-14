@@ -404,7 +404,7 @@ export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier })
       const dy = e.clientY - lastY
       lastX = e.clientX
       lastY = e.clientY
-      velY = dx * 0.008
+      velY = -dx * 0.008
       velX = dy * 0.006
       rotY += velY
       rotX = Math.max(-0.95, Math.min(0.95, rotX + velX))
