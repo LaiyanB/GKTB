@@ -1,4 +1,4 @@
-import { candidateCounts } from '../data'
+import { candidateCounts } from '../data.js'
 
 export const DEFAULT_TARGET_YEAR = 2026
 
@@ -52,7 +52,7 @@ export function forecastRecord(record, targetYear = DEFAULT_TARGET_YEAR) {
   const trendWeights = [0.8, 0.15, 0.05]
   const target = Number(targetYear) || DEFAULT_TARGET_YEAR
 
-  const availableYears = Object.keys(record?.ranks || {})
+  const availableYears = Object.keys(record?.isCurrentActive === false ? {} : record?.ranks || {})
     .map(Number)
     .filter((year) => Number.isFinite(year) && year < target && Number(record.ranks[year]) > 0)
     .sort((a, b) => b - a)
@@ -174,7 +174,7 @@ export function classifyRecord(userRank, predictedRank, rankToScore) {
 export function pickSchoolRepresentative(items) {
   if (!Array.isArray(items) || items.length === 0) return null
 
-  const valid = items.filter((item) => item.predictedRank != null && item.predictedRank > 0 && item.predictedRank < 999999)
+  const valid = items.filter((item) => item.isCurrentActive !== false && item.predictedRank != null && item.predictedRank > 0 && item.predictedRank < 999999)
   if (valid.length === 0) return null
 
   let pool = valid

@@ -359,7 +359,7 @@ export default function App() {
     } else {
       // Fallback when offline summary hasn't loaded a record
       var matched = sourceRecords.find(function (r) {
-        return (r.displaySchool || r.school) === schoolName || r.school === schoolName
+        return (r.displaySchool || r.school) === schoolName
       })
       if (matched) {
         var displayName = matched.displaySchool || matched.school
@@ -463,18 +463,17 @@ export default function App() {
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
-    var exactMatched = sourceRecords.filter(function (r) { return (r.displaySchool || r.school) === name })
-    var matchedPool = exactMatched.length > 0
-      ? exactMatched
-      : sourceRecords.filter(function (r) { return r.school === name })
-    var activePool = matchedPool.filter(function (r) { return r.isCurrentActive !== false })
-    var finalPool = activePool.length > 0 ? activePool : matchedPool
+    var finalPool = sourceRecords.filter(r => (r.displaySchool || r.school) === name)
     var out = []
     for (var i = 0; i < finalPool.length; i++) {
       var r = finalPool[i]
       var f = forecastRecord(r, targetYear)
-      var c = classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject))
+      var eligible = r.isCurrentActive && r.subject === subject && matchesElectives(r.requirement, electives)
+      var c = eligible ? classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject)) : { level: null }
       out.push({
+        id: r.id,
+        isCurrentActive: r.isCurrentActive,
+        latestYear: r.latestYear,
         subject: r.subject,
         campus: r.campus || '',
         group: r.group,
@@ -493,7 +492,7 @@ export default function App() {
       if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [detailSchool, sourceRecords, rank, rankToScoreFor])
+  }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
