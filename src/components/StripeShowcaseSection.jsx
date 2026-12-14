@@ -53,6 +53,7 @@ export default function StripeShowcaseSection({
   reference,
   score,
   rank,
+  province = '不限',
   city,
   major,
   electives,
@@ -112,8 +113,12 @@ export default function StripeShowcaseSection({
   const sampleWen = grouped.稳[0]
   const sampleBao = grouped.保[0]
 
+  const regionLabel = province !== '不限' && city !== '不限' && province !== city
+    ? `${province} · ${city}`
+    : (province !== '不限' ? province : (city !== '不限' ? city : null))
+
   const activeFilters = [
-    city !== '不限' ? `城市：${city}` : null,
+    regionLabel ? `地域：${regionLabel}` : null,
     major ? `专业：${major}` : null,
     electives.length ? `再选：${electives.join(' + ')}` : '再选：不限',
     publicOnly ? '只看公办' : null,
