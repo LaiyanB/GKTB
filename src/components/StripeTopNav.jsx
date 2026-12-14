@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   Compass,
   SlidersHorizontal,
-  Sparkles,
   GraduationCap,
   ShieldCheck,
   TrendingUp,
@@ -10,9 +9,9 @@ import {
   Search,
   Building2,
   MapPin,
-  Layers,
   Award,
-  Menu
+  Menu,
+  RotateCcw
 } from 'lucide-react'
 import { HoverArrow, MorphChevron } from './StripePrimitives'
 import { DEFAULT_TARGET_YEAR } from '../utils/predict'
@@ -288,15 +287,15 @@ export default function StripeTopNav({
                 <button
                   type="button"
                   className="stripe-nav-card accent-indigo"
-                  onClick={() => handleAction(() => onJumpToSection('dataviz'))}
+                  onClick={() => handleAction(() => onJumpToSection('locator'))}
                 >
-                  <div className="stripe-nav-card-icon"><Sparkles size={16} /></div>
+                  <div className="stripe-nav-card-icon"><SlidersHorizontal size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      3D 录取态势全景
+                      快速选科与排位定位
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>交互式 3D 球体与梯度流向可视化</p>
+                    <p>直达首屏快速定位条，秒切科类与全省排位</p>
                   </div>
                 </button>
               </div>
@@ -387,17 +386,6 @@ export default function StripeTopNav({
               <div className="stripe-nav-list">
                 <button
                   type="button"
-                  className="stripe-nav-card accent-indigo"
-                  onClick={() => handleAction(() => onJumpToSection('showcase'))}
-                >
-                  <div className="stripe-nav-card-icon"><Layers size={16} /></div>
-                  <div>
-                    <div className="stripe-nav-card-title">四步滚动式交互推演<HoverArrow size={0.9} /></div>
-                    <p>实时联动考生排位、选科约束、概率分层与草案队列</p>
-                  </div>
-                </button>
-                <button
-                  type="button"
                   className="stripe-nav-card accent-bao"
                   onClick={() => handleAction(onOpenFavorites)}
                 >
@@ -408,6 +396,28 @@ export default function StripeTopNav({
                       <HoverArrow size={0.9} />
                     </div>
                     <p>支持拖拽重排、一键冲→稳→保排序与复制导出</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  className="stripe-nav-card accent-indigo"
+                  onClick={() => handleAction(() => onJumpToSection('locator'))}
+                >
+                  <div className="stripe-nav-card-icon"><Compass size={16} /></div>
+                  <div>
+                    <div className="stripe-nav-card-title">快速定位科类与排位<HoverArrow size={0.9} /></div>
+                    <p>直接聚焦排位输入框，快速切换 3+1+2 选科组合</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  className="stripe-nav-card accent-chong"
+                  onClick={() => handleAction(() => onApplyPreset('reset'))}
+                >
+                  <div className="stripe-nav-card-icon"><RotateCcw size={16} /></div>
+                  <div>
+                    <div className="stripe-nav-card-title">重置全部筛选条件<HoverArrow size={0.9} /></div>
+                    <p>清空城市、专业方向与院校层次限制，恢复完整推荐池</p>
                   </div>
                 </button>
               </div>

@@ -1,29 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { ArrowLeft, Compass, Sparkles } from 'lucide-react'
 
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import { readStoredFavorites, syncFavoritesIncrementally, writeStoredFavorites } from './utils/favoritesSync'
+import { DEMO_PROFILES, readStoredProfile, writeStoredProfile } from './utils/profileStorage'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
-import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
+import { candidateResult, editCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
+import QuickLocatorBar from './components/QuickLocatorBar'
 import ResultColumn from './components/ResultColumn'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
 import StripeTopNav from './components/StripeTopNav'
 import StripeGradientCanvas from './components/StripeGradientCanvas'
-import StripeShowcaseSection from './components/StripeShowcaseSection'
-import StripeDataViz3D from './components/StripeDataViz3D'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
 
 export default function App() {
+  const initialProfileRef = useRef(null)
+  if (!initialProfileRef.current) {
+    initialProfileRef.current = readStoredProfile(typeof window !== 'undefined' ? window.localStorage : null)
+  }
+
   const [loggedIn, setLoggedIn] = useState(false)
-  const [candidate, setCandidate] = useState(initialCandidate)
+  const [candidate, setCandidate] = useState(() => ({
+    subject: initialProfileRef.current.subject,
+    score: initialProfileRef.current.score,
+    manualRank: initialProfileRef.current.manualRank
+  }))
   const { subject, score } = candidate
   const [city, setCity] = useState('不限')
   const [major, setMajor] = useState('')
@@ -32,7 +41,8 @@ export default function App() {
   const [only985, setOnly985] = useState(false)
   const [only211, setOnly211] = useState(false)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
-  const [electives, setElectives] = useState([])
+  const [electives, setElectives] = useState(() => initialProfileRef.current.electives)
+  const [isDemoProfile, setIsDemoProfile] = useState(false)
   const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
   const [showFavorites, setShowFavorites] = useState(false)
@@ -43,8 +53,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('冲')
   const detailRef = useRef(null)
   const resultGridRef = useRef(null)
+  const quickRankInputRef = useRef(null)
   const mobileTabsRef = useRef(null)
   const prevRank = useRef(null)
+  const profileDirtyRef = useRef(false)
   const hydratedUserIdRef = useRef(null)
   const favoritesDirtyRef = useRef(false)
   const favoritesLoadSeqRef = useRef(0)
@@ -179,13 +191,45 @@ export default function App() {
   const targetYear = DEFAULT_TARGET_YEAR
   const offline = useOfflineAdmissions()
   const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
-  const updateCandidate = patch => setCandidate(state => editCandidate(state, patch, reference.exact))
+  const updateCandidate = useCallback((patch) => {
+    profileDirtyRef.current = true
+    setIsDemoProfile(false)
+    setCandidate((state) => editCandidate(state, patch, reference.exact))
+  }, [reference.exact])
+  const updateElectives = useCallback((nextElectives) => {
+    profileDirtyRef.current = true
+    setIsDemoProfile(false)
+    setElectives(nextElectives)
+  }, [])
+  const handleApplyDemo = useCallback((demo) => {
+    profileDirtyRef.current = false
+    setIsDemoProfile(true)
+    setCandidate({ subject: demo.subject, score: '', manualRank: demo.manualRank })
+    setElectives([...demo.electives])
+  }, [])
+  const handleClearDemo = useCallback(() => {
+    profileDirtyRef.current = false
+    setIsDemoProfile(false)
+    setCandidate((state) => ({ ...state, score: '', manualRank: null }))
+  }, [])
+
+  useEffect(function persistUserProfile() {
+    if (!profileDirtyRef.current || isDemoProfile) return
+    writeStoredProfile(typeof window !== 'undefined' ? window.localStorage : null, {
+      subject: candidate.subject,
+      electives,
+      score: candidate.score,
+      manualRank: candidate.manualRank
+    }, { isDemo: isDemoProfile })
+  }, [candidate, electives, isDemoProfile])
+
   const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
   const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
     [subject, reference])
 
   useEffect(function scrollToResultsOnRankChange() {
-    if (rank && prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current) {
+    const typingInQuickBar = typeof document !== 'undefined' && document.activeElement?.id === 'quick-locator-rank-input'
+    if (rank && prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current && !typingInQuickBar) {
       resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
     prevRank.current = rank
@@ -389,10 +433,9 @@ export default function App() {
     setTimeout(() => {
       if (section === 'results' && resultGridRef.current) {
         resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      } else if (section === 'showcase') {
-        document.getElementById('stripe-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      } else if (section === 'dataviz') {
-        document.getElementById('stripe-dataviz')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (section === 'locator') {
+        document.getElementById('quick-locator-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        quickRankInputRef.current?.focus({ preventScroll: true })
       }
     }, 40)
   }, [])
@@ -525,7 +568,7 @@ export default function App() {
         onlyDoubleFirstClass={onlyDoubleFirstClass}
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
         electives={electives}
-        setElectives={setElectives}
+        setElectives={updateElectives}
         targetYear={targetYear}
         rankHint={hint}
         showSidebar={showSidebar}
@@ -636,32 +679,24 @@ export default function App() {
                       {/* Stripe Dual-Layer Title Architecture (background solid + foreground blend) */}
                       <div className="stripe-dual-title-wrap">
                         <h1 className="stripe-hero-title stripe-hero-title--bg">
-                          广东省高考志愿<br />智能推演基础设施
+                          让每一分，都去到更合适的大学
                         </h1>
                         <h1 className="stripe-hero-title stripe-hero-title--fg" aria-hidden="true">
-                          广东省高考志愿<br />智能推演基础设施
+                          让每一分，都去到更合适的大学
                         </h1>
                       </div>
 
                       <p className="stripe-hero-lead">
-                        融合 2021–2024 历年投档位次与一分一段等效换算，用可视化概率分层帮你在几分钟内构建稳健的「冲 · 稳 · 保」志愿组合。
+                        广东高考专业级位次参考，帮你在几分钟内理清冲、稳、保梯队。
                       </p>
 
                       <div className="stripe-hero-actions">
                         <button
                           type="button"
-                          className="stripe-cta-primary"
-                          onClick={() => handleJumpToSection('results')}
+                          className="stripe-cta-primary stripe-cta-sm"
+                          onClick={() => handleJumpToSection(rank ? 'results' : 'locator')}
                         >
-                          <span>查看智能推荐</span>
-                          <HoverArrow />
-                        </button>
-                        <button
-                          type="button"
-                          className="stripe-cta-secondary"
-                          onClick={() => handleJumpToSection('dataviz')}
-                        >
-                          <span>探索 3D 录取态势</span>
+                          <span>{rank ? '查看智能推荐' : '立即输入排位'}</span>
                           <HoverArrow />
                         </button>
                       </div>
@@ -673,7 +708,7 @@ export default function App() {
                         <span className="stripe-telemetry-label">实时匹配引擎</span>
                         <span className="stripe-telemetry-status">
                           <span className="stripe-live-dot" />
-                          实时响应
+                          {isDemoProfile ? '示例预览中' : '实时响应'}
                         </span>
                       </div>
                       <div className="stripe-telemetry-main">
@@ -707,6 +742,19 @@ export default function App() {
                   isFavorited={isFavorited}
                 />
 
+                {/* Always-visible Quick Subject / Electives / Rank Locator Bar */}
+                <QuickLocatorBar
+                  subject={subject}
+                  onSubjectChange={(nextSubject) => updateCandidate({ subject: nextSubject })}
+                  electives={electives}
+                  onElectivesChange={updateElectives}
+                  rank={input}
+                  onRankChange={(manualRank) => updateCandidate({ manualRank })}
+                  isDemoProfile={isDemoProfile}
+                  onOpenSidebar={() => setShowSidebar(true)}
+                  rankInputRef={quickRankInputRef}
+                />
+
                 {/* Core 3-Column Recommendation Results (Primary Functional Surface) */}
                 <section className="result-section" ref={resultGridRef}>
                   <div className="stripe-section-header compact">
@@ -720,22 +768,36 @@ export default function App() {
                     <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
 
-                  {/* Mobile Sliding Indicator Tabs */}
-                  <div className="mobile-tabs" ref={mobileTabsRef}>
-                    <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
-                    {['冲', '稳', '保'].map((tier) => (
-                      <button
-                        key={tier}
-                        type="button"
-                        data-active={activeTab === tier ? 'true' : 'false'}
-                        className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
-                        onClick={() => setActiveTab(tier)}
-                      >
-                        <span className={`badge ${tier}`}>{tier}</span>
-                        <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
+                  {isDemoProfile && offline.status === 'ready' && (
+                    <div className="demo-preview-banner" role="status">
+                      <div className="demo-preview-text">
+                        <Sparkles size={15} />
+                        <span>当前正在预览示例排位，直接修改上方排位即可查看你的真实匹配结果</span>
+                      </div>
+                      <button type="button" className="demo-clear-btn" onClick={handleClearDemo}>
+                        清空示例
                       </button>
-                    ))}
-                  </div>
+                    </div>
+                  )}
+
+                  {/* Mobile Sliding Indicator Tabs */}
+                  {rank && offline.status === 'ready' && (
+                    <div className="mobile-tabs" ref={mobileTabsRef}>
+                      <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
+                      {['冲', '稳', '保'].map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          data-active={activeTab === tier ? 'true' : 'false'}
+                          className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
+                          onClick={() => setActiveTab(tier)}
+                        >
+                          <span className={`badge ${tier}`}>{tier}</span>
+                          <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   {offline.status !== 'ready' && (
                     <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
@@ -747,50 +809,60 @@ export default function App() {
                     </div>
                   )}
 
-                  <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
-                  {rank && offline.status === 'ready' && <div className="result-grid">
-                    <div className="desktop-columns">
-                      <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
-                    </div>
+                  {!rank && offline.status === 'ready' ? (
+                    <div className="onboarding-empty-card" role="region" aria-label="新手快速体验引导">
+                      <div className="onboarding-empty-head">
+                        <div className="onboarding-empty-icon" aria-hidden="true">
+                          <Compass size={20} />
+                        </div>
+                        <div>
+                          <h3 className="onboarding-empty-title">在上方填写全省排位，立刻生成你的「冲 · 稳 · 保」院校梯队</h3>
+                          <p className="onboarding-empty-desc">
+                            还没查好排位？点下方任意真实位次示例，1 秒预览真实录取数据推荐效果（不会覆盖你保存的个人档案）：
+                          </p>
+                        </div>
+                      </div>
 
-                    <div className="mobile-column">
-                      {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
+                      <div className="demo-preset-grid">
+                        {DEMO_PROFILES.map((demo) => (
+                          <button
+                            key={demo.id}
+                            type="button"
+                            className="demo-preset-btn"
+                            onClick={() => handleApplyDemo(demo)}
+                          >
+                            <span className="demo-preset-label">
+                              <span>{demo.label}</span>
+                              <HoverArrow size={0.85} />
+                            </span>
+                            <span className="demo-preset-desc">{demo.desc}</span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {hint && (
+                        <p className="rank-auto-hint onboarding-hint" role="status">{hint}</p>
+                      )}
                     </div>
-                  </div>}
+                  ) : (
+                    <>
+                      <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
+                      {rank && offline.status === 'ready' && <div className="result-grid">
+                        <div className="desktop-columns">
+                          <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
+                          <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
+                          <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
+                        </div>
+
+                        <div className="mobile-column">
+                          {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
+                          {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
+                          {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
+                        </div>
+                      </div>}
+                    </>
+                  )}
                 </section>
-
-                {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
-                <StripeShowcaseSection
-                  reference={reference}
-                  subject={subject}
-                  score={score}
-                  rank={rank}
-                  city={city}
-                  major={major}
-                  electives={electives}
-                  publicOnly={publicOnly}
-                  noCoop={noCoop}
-                  only985={only985}
-                  only211={only211}
-                  onlyDoubleFirstClass={onlyDoubleFirstClass}
-                  grouped={grouped}
-                  favorites={favorites}
-                  onSelectSchool={handleSelectSchool}
-                  onOpenFavorites={() => setShowFavorites(true)}
-                  onJumpToResults={() => handleJumpToSection('results')}
-                />
-
-                {/* Pillar 4B: Interactive Draggable 3D Globe & Telemetry Band */}
-                <StripeDataViz3D
-                  counts={counts}
-                  rank={rank}
-                  subject={subject}
-                  onJumpToTier={(tier) => handleJumpToSection('results', tier)}
-                />
               </>
             )}
           </div>
