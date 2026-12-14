@@ -406,7 +406,8 @@ function latestSubjectLine(subjectObj) {
 }
 
 function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
-  var favorited = isFavorited ? isFavorited(school.school) : false
+  var schoolFavPayload = { ...school, kind: 'school', displaySchool: school.school }
+  var favorited = isFavorited ? isFavorited(schoolFavPayload) : false
   var subjKeys = Object.keys(school.subjects || {})
   var hasPhy = subjKeys.indexOf('physics') !== -1
   var hasHis = subjKeys.indexOf('history') !== -1
@@ -425,7 +426,7 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
             <button
               type="button"
               className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
-              onClick={function (e) { e.stopPropagation(); onFavorite(school) }}
+              onClick={function (e) { e.stopPropagation(); onFavorite(schoolFavPayload) }}
               title={favorited ? '已加入自选院校' : '加入自选院校'}
             >
               {favorited ? '★' : '☆'}

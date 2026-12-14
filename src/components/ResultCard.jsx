@@ -24,7 +24,7 @@ function latestFromMap(map) {
 }
 
 export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorited }) {
-  var favorited = isFavorited ? isFavorited(item.school, item.major) : false
+  var favorited = isFavorited ? isFavorited(item) : false
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
   var latestPlan = latestFromMap(item.planCounts)
