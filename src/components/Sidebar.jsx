@@ -141,7 +141,11 @@ export default function Sidebar(props) {
               />
             </div>
           </div>
-          <p className="rank-auto-hint">自动映射 2024 一分一段表，支持手动覆盖</p>
+          <p className="rank-auto-hint">
+            {props.hasExactScoreTable
+              ? `已匹配 ${props.targetYear || 2026} 一分一段表，支持手动覆盖`
+              : `暂无 ${props.targetYear || 2026} 一分一段表，已暂停自动换算，请手填官方位次`}
+          </p>
 
           <div className="mini-metric">
             <span>2025 {subjectLabels[props.subject]}基数</span>
