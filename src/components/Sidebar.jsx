@@ -1,6 +1,6 @@
 import { useRef, useCallback } from 'react'
 import { Bookmark, X } from 'lucide-react'
-import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
+import { candidateCounts, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
 
@@ -163,9 +163,32 @@ export default function Sidebar(props) {
         <section className="panel">
           <div className="panel-title"><span>02</span><h2>多维筛选</h2></div>
 
-          <label>目标城市</label>
-          <select value={props.city} onChange={(event) => props.setCity(event.target.value)}>
-            {cityOptions.map((item) => <option key={item}>{item}</option>)}
+          <label htmlFor="filter-province">目标省份</label>
+          <select
+            id="filter-province"
+            value={props.province}
+            onChange={(event) => props.setProvince(event.target.value)}
+          >
+            {(props.provinceOptions || ['不限']).map((item) => (
+              <option key={item} value={item}>
+                {item === '不限' ? '不限（全国）' : item}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="filter-city">目标城市</label>
+          <select
+            id="filter-city"
+            value={props.city}
+            onChange={(event) => props.setCity(event.target.value)}
+          >
+            {(props.cityOptions || ['不限']).map((item) => (
+              <option key={item} value={item}>
+                {item === '不限'
+                  ? (props.province && props.province !== '不限' ? `不限（${props.province}全部城市）` : '不限（全部城市）')
+                  : item}
+              </option>
+            ))}
           </select>
 
           <label>专业方向</label>

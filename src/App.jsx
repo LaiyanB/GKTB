@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowLeft, RotateCcw, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 
 import { candidateCounts, subjectLabels } from './data'
-import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
+import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
+import { buildRegionIndex } from './utils/regionOptions'
+import {
+  computeFilterRecovery,
+  DEFAULT_FILTERS,
+  evaluateRecommendations,
+  formatRegionText,
+  prepareSubjectRecords
+} from './utils/filterRecovery'
 import {
   buildFavoriteKey,
   isSameFavorite,
@@ -33,6 +41,7 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [candidate, setCandidate] = useState(initialCandidate)
   const { subject, score } = candidate
+  const [province, setProvince] = useState('不限')
   const [city, setCity] = useState('不限')
   const [major, setMajor] = useState('')
   const [publicOnly, setPublicOnly] = useState(false)
@@ -219,60 +228,75 @@ export default function App() {
     return adaptAdmissions(offline.records)
   }, [offline.status, offline.records])
 
-  const rows = useMemo(() => {
-    if (!rank) return []
+  const regionIndex = useMemo(
+    () => buildRegionIndex(sourceRecords, subject),
+    [sourceRecords, subject]
+  )
+  const provinceOptions = regionIndex.provinceOptions
+  const cityOptions = useMemo(
+    () => regionIndex.getCityOptions(province),
+    [regionIndex, province]
+  )
+
+  useEffect(() => {
+    if (sourceRecords.length === 0) return
+    if (province !== '不限' && !provinceOptions.includes(province)) {
+      setProvince('不限')
+      setCity('不限')
+      return
+    }
+    if (city !== '不限' && !cityOptions.includes(city)) {
+      setCity('不限')
+    }
+  }, [sourceRecords.length, provinceOptions, cityOptions, province, city])
+
+  const handleProvinceChange = useCallback((nextProvince) => {
+    setProvince(nextProvince)
+    setCity('不限')
+  }, [])
+
+  const filters = useMemo(() => ({
+    province,
+    city,
+    major,
+    publicOnly,
+    noCoop,
+    only985,
+    only211,
+    onlyDoubleFirstClass
+  }), [province, city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+
+  const preparedRecords = useMemo(() => {
     const toScore = rankToScoreFor(subject)
-    return sourceRecords
-      .filter((item) => item.isCurrentActive !== false)
-      .filter((item) => item.subject === subject)
-      .filter((item) => city === '不限' || item.city === city)
-      .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
-      .filter((item) => matchesElectives(item.requirement, electives))
-      .filter((item) => !publicOnly || item.type === '公办')
-      .filter((item) => !noCoop || !item.coop)
-      .filter((item) => !only985 || item.is985)
-      .filter((item) => !only211 || item.is211)
-      .filter((item) => !onlyDoubleFirstClass || item.isDoubleFirstClass)
-      .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
-      .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
-      .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
-
-  const deduped = useMemo(function () {
-    // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
-    // 使用该专业自身的历年位次与分档结果，不跨专业拼接数据。
-    var bySchool = new Map()
-    rows.forEach(function (item) {
-      var schoolKey = item.displaySchool || item.school
-      var list = bySchool.get(schoolKey)
-      if (!list) {
-        list = []
-        bySchool.set(schoolKey, list)
-      }
-      list.push(item)
+    return prepareSubjectRecords({
+      records: sourceRecords,
+      subject,
+      rank,
+      targetYear,
+      rankToScore: toScore,
+      electives
     })
-    var results = []
-    bySchool.forEach(function (list) {
-      var representative = pickSchoolRepresentative(list)
-      if (representative) results.push(representative)
-    })
-    return results.sort(function (a, b) {
-      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
-    })
-  }, [rows])
+  }, [sourceRecords, subject, rank, targetYear, rankToScoreFor, electives])
 
-  const grouped = useMemo(() => ({
-    冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
-    稳: sortTier(deduped.filter((item) => item.level === '稳'), '稳'),
-    保: sortTier(deduped.filter((item) => item.level === '保'), '保')
-  }), [deduped])
+  const { grouped, counts } = useMemo(
+    () => evaluateRecommendations(preparedRecords, filters),
+    [preparedRecords, filters]
+  )
 
-  const counts = useMemo(() => ({
-    total: grouped.冲.length + grouped.稳.length + grouped.保.length,
-    chong: grouped.冲.length,
-    wen: grouped.稳.length,
-    bao: grouped.保.length
-  }), [grouped])
+  const recovery = useMemo(() => {
+    if (!rank || offline.status !== 'ready' || counts.total > 0) {
+      return { tier: 'none', currentCount: counts.total, suggestions: [] }
+    }
+    return computeFilterRecovery({
+      preparedRecords,
+      subject,
+      rank,
+      targetYear,
+      rankToScore: rankToScoreFor(subject),
+      electives,
+      filters
+    })
+  }, [rank, offline.status, counts.total, preparedRecords, subject, targetYear, rankToScoreFor, electives, filters])
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
@@ -413,6 +437,30 @@ export default function App() {
     }, 40)
   }, [])
 
+  const applyFilterState = useCallback((nextFilters) => {
+    setProvince(nextFilters.province)
+    setCity(nextFilters.city)
+    setMajor(nextFilters.major)
+    setPublicOnly(nextFilters.publicOnly)
+    setNoCoop(nextFilters.noCoop)
+    setOnly985(nextFilters.only985)
+    setOnly211(nextFilters.only211)
+    setOnlyDoubleFirstClass(nextFilters.onlyDoubleFirstClass)
+  }, [])
+
+  const resetOptionalFilters = useCallback(() => {
+    applyFilterState(DEFAULT_FILTERS)
+  }, [applyFilterState])
+
+  const handleApplyRecovery = useCallback((suggestion) => {
+    applyFilterState(suggestion.nextFilters)
+    if (suggestion.counts) {
+      if (suggestion.counts.chong > 0) setActiveTab('冲')
+      else if (suggestion.counts.wen > 0) setActiveTab('稳')
+      else if (suggestion.counts.bao > 0) setActiveTab('保')
+    }
+  }, [applyFilterState])
+
   const handleApplyPreset = useCallback((preset) => {
     setShowFavorites(false)
     setDetailSchool(null)
@@ -420,9 +468,11 @@ export default function App() {
       setOnly211(true)
       setOnlyDoubleFirstClass(false)
       setOnly985(false)
+      setProvince('不限')
       setCity('不限')
       setMajor('')
     } else if (preset === 'guangzhou') {
+      setProvince('广东')
       setCity('广州')
       setPublicOnly(true)
       setNoCoop(true)
@@ -430,6 +480,7 @@ export default function App() {
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
     } else if (preset === 'shenzhen') {
+      setProvince('广东')
       setCity('深圳')
       setOnly985(false)
       setOnly211(false)
@@ -437,19 +488,13 @@ export default function App() {
     } else if (preset === 'cs_ai') {
       setMajor('计算机')
     } else if (preset === 'reset') {
-      setCity('不限')
-      setMajor('')
-      setPublicOnly(false)
-      setNoCoop(true)
-      setOnly985(false)
-      setOnly211(false)
-      setOnlyDoubleFirstClass(false)
+      applyFilterState(DEFAULT_FILTERS)
       setElectives([])
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
-  }, [])
+  }, [applyFilterState])
 
   const handleFocusSearch = useCallback(() => {
     setShowFavorites(false)
@@ -513,6 +558,45 @@ export default function App() {
     return `${Math.min(99.99, (r / targetCandidateCount) * 100).toFixed(2)}%`
   })()
 
+  const regionText = formatRegionText(province, city)
+  const majorTrimmed = major.trim()
+  const activeFilterChips = [
+    regionText
+      ? {
+          key: 'region',
+          label: regionText,
+          isDefault: false,
+          onClear: () => { setProvince('不限'); setCity('不限') }
+        }
+      : null,
+    majorTrimmed
+      ? {
+          key: 'major',
+          label: `专业：${majorTrimmed}`,
+          isDefault: false,
+          onClear: () => setMajor('')
+        }
+      : null,
+    publicOnly
+      ? { key: 'publicOnly', label: '只看公办', isDefault: false, onClear: () => setPublicOnly(false) }
+      : null,
+    only985
+      ? { key: 'only985', label: '只看 985', isDefault: false, onClear: () => setOnly985(false) }
+      : null,
+    only211
+      ? { key: 'only211', label: '只看 211', isDefault: false, onClear: () => setOnly211(false) }
+      : null,
+    onlyDoubleFirstClass
+      ? { key: 'onlyDoubleFirstClass', label: '只看双一流', isDefault: false, onClear: () => setOnlyDoubleFirstClass(false) }
+      : null,
+    noCoop
+      ? { key: 'noCoop', label: '已排除中外合作', isDefault: true, onClear: () => setNoCoop(false) }
+      : null
+  ].filter(Boolean)
+  const hasExtraFilters = Boolean(
+    regionText || majorTrimmed || publicOnly || only985 || only211 || onlyDoubleFirstClass
+  )
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -526,8 +610,12 @@ export default function App() {
         setScore={score => updateCandidate({ score })}
         rank={input}
         setRank={manualRank => updateCandidate({ manualRank })}
+        province={province}
+        setProvince={handleProvinceChange}
+        provinceOptions={provinceOptions}
         city={city}
         setCity={setCity}
+        cityOptions={cityOptions}
         major={major}
         setMajor={setMajor}
         publicOnly={publicOnly}
@@ -736,22 +824,59 @@ export default function App() {
                     <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
 
+                  {activeFilterChips.length > 0 && (
+                    <div className="active-filter-bar" role="region" aria-label="当前生效筛选条件">
+                      <span className="active-filter-label">生效条件</span>
+                      <div className="active-filter-chips">
+                        {activeFilterChips.map((chip) => (
+                          <span
+                            key={chip.key}
+                            className={`active-filter-chip ${chip.isDefault ? 'is-default' : 'is-active'}`}
+                          >
+                            <span>{chip.label}</span>
+                            <button
+                              type="button"
+                              className="active-filter-chip-close"
+                              onClick={chip.onClear}
+                              aria-label={`取消${chip.label}`}
+                              title={`取消${chip.label}`}
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))}
+                        {hasExtraFilters && (
+                          <button
+                            type="button"
+                            className="active-filter-reset"
+                            onClick={resetOptionalFilters}
+                          >
+                            <RotateCcw size={12} />
+                            <span>重置全部</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Mobile Sliding Indicator Tabs */}
-                  <div className="mobile-tabs" ref={mobileTabsRef}>
-                    <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
-                    {['冲', '稳', '保'].map((tier) => (
-                      <button
-                        key={tier}
-                        type="button"
-                        data-active={activeTab === tier ? 'true' : 'false'}
-                        className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
-                        onClick={() => setActiveTab(tier)}
-                      >
-                        <span className={`badge ${tier}`}>{tier}</span>
-                        <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
-                      </button>
-                    ))}
-                  </div>
+                  {(!rank || offline.status !== 'ready' || counts.total > 0) && (
+                    <div className="mobile-tabs" ref={mobileTabsRef}>
+                      <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
+                      {['冲', '稳', '保'].map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          data-active={activeTab === tier ? 'true' : 'false'}
+                          className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
+                          onClick={() => setActiveTab(tier)}
+                        >
+                          <span className={`badge ${tier}`}>{tier}</span>
+                          <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   {offline.status !== 'ready' && (
                     <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
@@ -764,7 +889,47 @@ export default function App() {
                   )}
 
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
-                  {rank && offline.status === 'ready' && <div className="result-grid">
+                  {rank && offline.status === 'ready' && counts.total === 0 && (
+                    <div className="recovery-empty-card" role="status" aria-live="polite">
+                      <div className="recovery-empty-head">
+                        <div className="recovery-empty-icon">
+                          {recovery.suggestions.length > 0 ? <SlidersHorizontal size={18} /> : <AlertCircle size={18} />}
+                        </div>
+                        <div>
+                          <h3>
+                            {recovery.suggestions.length > 0
+                              ? '当前筛选条件下暂无匹配院校'
+                              : '当前排位附近暂无匹配档位院校'}
+                          </h3>
+                          <p>
+                            {recovery.suggestions.length > 0
+                              ? (recovery.tier === 'single'
+                                ? '已按真实数据逐项试算全部单条件放宽方案，以下调整可直接出校：'
+                                : '单个条件放宽后仍为 0 所，已为你实算验证以下组合救场方案：')
+                              : '已验证重置全部可选筛选后仍无落入「冲 / 稳 / 保」分档区间（等效分差 -30 至 +15 分）的院校，请核对科类、再选科目或全省排位，也可通过上方「院校搜索」直查具体高校历年数据。'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {recovery.suggestions.length > 0 && (
+                        <div className="recovery-actions">
+                          {recovery.suggestions.map((s) => (
+                            <button
+                              key={s.key}
+                              type="button"
+                              className="recovery-btn"
+                              onClick={() => handleApplyRecovery(s)}
+                            >
+                              <span className="recovery-btn-label">{s.label}</span>
+                              <span className="recovery-btn-count tabular-nums">· 可看 {s.restoredCount} 所</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {rank && offline.status === 'ready' && counts.total > 0 && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
@@ -785,6 +950,7 @@ export default function App() {
                   subject={subject}
                   score={score}
                   rank={rank}
+                  province={province}
                   city={city}
                   major={major}
                   electives={electives}
