@@ -24,7 +24,7 @@ function latestFromMap(map) {
 }
 
 export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorited }) {
-  var favorited = isFavorited ? isFavorited(item.displaySchool || item.school, item.major) : false
+  var favorited = isFavorited ? isFavorited(item.school, item.major) : false
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
   var latestPlan = latestFromMap(item.planCounts)
@@ -44,7 +44,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
             <button
               type="button"
               className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
-              onClick={function (e) { e.stopPropagation(); onFavorite({ ...item, school: item.displaySchool || item.school }) }}
+              onClick={function (e) { e.stopPropagation(); onFavorite(item) }}
               title={favorited ? '取消收藏' : '加入自选'}
               aria-label={favorited ? '取消收藏' : '加入自选'}
             >

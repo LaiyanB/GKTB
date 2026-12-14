@@ -28,6 +28,8 @@ test('方向随文字而非排位变化，换组、同位次、新设方向均�
     assert.ok(item, label)
     assert.equal(item.ranks[2023], previous, label)
   }
+  const software = current.filter(r => r.displaySchool === '电子科技大学（沙河校区）' && r.ranks[2024] === 5716)
+  assert.equal(new Set(software.map(r => r.major)).size, 2)
   const nursing = current.filter(r => r.school === '广东医科大学' && r.major === '护理学')
   assert.equal(nursing.length, 2)
   assert.deepEqual(nursing.map(r => r.ranks[2023]), [112735, 112735])
@@ -59,7 +61,7 @@ test('招生单位独立于办学地点，与汇总索引一致，旧字段也�
     assert.equal(samples.length, expected)
     assert.ok(summary.find(s => s.school === school)?.subjects.physics[2024])
   }
-  assert.ok(rows.every(r => !/学年|学期|办学|阶段/.test(resolveAdmissionUnit(r).campus)))
+  assert.ok(rows.every(r => !/学年|学期|办学|阶段|大一大二|后3年/.test(resolveAdmissionUnit(r).campus)))
   const base = { school: '电子科技大学', major: '集成电路设计与集成系统', campus: '清水河校区' }
   assert.equal(resolveAdmissionUnit({ ...base, year: 2023 }).branch_campus, '沙河校区')
   assert.equal(resolveAdmissionUnit({ ...base, year: 2024 }).branch_campus, '')

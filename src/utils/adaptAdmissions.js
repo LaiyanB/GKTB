@@ -89,7 +89,7 @@ function trackName(row) {
   for (const note of notes) {
     const part = note.split(/[；;]|[，,](?=住宿|学费|含|第|办学|不招|外语|成绩|特征|具体培养|请查看|专业课)/)[0]
     if (!part || /^(非定向|定向|中外合作办学|[四五六\d]年)$/.test(part)) continue
-    if (/^(含|学费|住宿|外语|成绩|不招|办学|特征|备注|只招|只录取|[0-9]{4,}\.)/.test(part)) continue
+    if (/^(含|学费|住宿|外语|成绩|不招|办学|特征|备注|因用人单位|培养地点|只招|只录取|[0-9]{4,}\.)/.test(part)) continue
     if (/^(?:[^，,]+)?(?:校区|分校)$/.test(part)) continue
     const name = part.replace(/双学士：/g, '双学士')
       .replace(/^培养(.+双学士学位)复合型人才$/, '$1').replace(/^培养(.+)人才$/, '$1')

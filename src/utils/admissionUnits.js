@@ -50,7 +50,7 @@ export function formatSchoolWithCampus(school, branchCampus) {
 
 function cleanCampus(label) {
   const text = String(label || '').replace(/\s/g, '')
-    .replace(/^(?:办学地?点[：:]?|第?[一二三四五六七八九十\d至第、\-]+(?:学年|学期|阶段)|在|就读于)+/, '')
+    .replace(/^(?:办学地?点[：:]?|第?[一二三四五六七八九十\d至第、\-]+(?:学年|学期|阶段)|大[一二三四五]|[前后][一二三四五\d]+年|在|就读于)+/, '')
   if (/大学.*分校|学院.*分校|马来西亚|办学|学年|学期|培养|住宿费|学费/.test(text)) return ''
   return /^[\u4e00-\u9fa5A-Za-z0-9·]{1,12}(?:校区|分校)$/.test(text) ? text : ''
 }
