@@ -1,3 +1,5 @@
+import { isUndergraduateMajor } from './admissionsPool.js'
+
 // 清洗专业名：去掉括号中的课程代码、办学地点、招生类型、住宿费、
 // 专业含列表、外语要求、学费、分校信息等冗余内容
 // 保留有意义的后缀如 （八年制）（师范）（创新班）
@@ -192,20 +194,10 @@ export function adaptAdmissions(rawRows) {
   const latestMajorYearBySubject = {}
 
   for (const row of rawRows) {
-    if (!row || !row.year || !row.subject || !row.school || !row.min_rank) continue
-    if (row.subject !== 'physics' && row.subject !== 'history') continue
+    if (!isUndergraduateMajor(row)) continue
 
     const year = Number(row.year)
-    const minRank = Number(row.min_rank)
-    if (!Number.isFinite(year) || year <= 0 || !Number.isFinite(minRank) || minRank <= 0) continue
-
-    const rawMajorText = String(row.major || '').trim()
-    const isGroupPlaceholder = /^专业组\d*$/.test(rawMajorText)
-    if (!isGroupPlaceholder) {
-      if (!latestMajorYearBySubject[row.subject] || year > latestMajorYearBySubject[row.subject]) {
-        latestMajorYearBySubject[row.subject] = year
-      }
-    }
+    latestMajorYearBySubject[row.subject] = Math.max(latestMajorYearBySubject[row.subject] || 0, year)
 
     const specialProgram = detectSpecialProgram(row.major, row.admission_type)
     const simplified = simplifyMajor(row.major || '')

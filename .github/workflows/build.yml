@@ -21,5 +21,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Admissions regression
+        run: node --test tests/*.test.mjs
+
       - name: Build
         run: npm run build
