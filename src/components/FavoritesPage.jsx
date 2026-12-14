@@ -1,47 +1,189 @@
-import { useState, useCallback } from 'react'
-import { ArrowUpDown, Copy, Trash2, Check, GripVertical, ChevronUp, ChevronDown } from 'lucide-react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Download,
+  FileSpreadsheet,
+  GripVertical,
+  Lock,
+  Printer,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2
+} from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
+import {
+  auditVolunteerList,
+  buildVolunteerCsv,
+  MAX_VOLUNTEERS,
+  STRATEGY_PROFILES
+} from '../utils/volunteerAudit'
 import { HoverArrow } from './StripePrimitives'
 
-function StatsBar({ favorites }) {
-  const total = favorites.length
-  const chong = favorites.filter(function (f) { return f.level === '冲' }).length
-  const wen = favorites.filter(function (f) { return f.level === '稳' }).length
-  const bao = favorites.filter(function (f) { return f.level === '保' }).length
+const STRATEGY_STORAGE_KEY = 'gd-volunteer-strategy-v1'
+export const LOGIN_UNLOCK_MESSAGE = '登录后免费解锁完整 45 志愿表、梯度风险体检与 Excel/打印导出（已选志愿将自动保留）'
 
-  if (total === 0) return null
-
-  return (
-    <div className="fav-stats">
-      <span className="fav-stat-total">共 <strong className="tabular-nums">{total}</strong> 个志愿</span>
-      <span className="fav-stat-item chong">冲 <strong className="tabular-nums">{chong}</strong></span>
-      <span className="fav-stat-item wen">稳 <strong className="tabular-nums">{wen}</strong></span>
-      <span className="fav-stat-item bao">保 <strong className="tabular-nums">{bao}</strong></span>
-    </div>
-  )
+function readSavedStrategy() {
+  try {
+    const saved = window?.localStorage?.getItem(STRATEGY_STORAGE_KEY)
+    return saved && STRATEGY_PROFILES[saved] ? saved : 'balanced'
+  } catch {
+    return 'balanced'
+  }
 }
 
-export default function FavoritesPage({ favorites, onRemove, onReorder, onClear, onSort, onSelectSchool, onFavorite, isFavorited, targetYear = DEFAULT_TARGET_YEAR }) {
+function getLatestYearAndRank(item) {
+  if (!item || !item.ranks) return { year: null, rank: null }
+  const years = Array.isArray(item.dataYears) && item.dataYears.length > 0
+    ? item.dataYears.map(Number).filter(Boolean).sort((a, b) => b - a)
+    : Object.keys(item.ranks).map(Number).filter(Boolean).sort((a, b) => b - a)
+  const latestYear = years[0] ?? null
+  const latestRank = latestYear != null ? item.ranks[latestYear] : null
+  return { year: latestYear, rank: latestRank }
+}
+
+function formatDateCompact(date = new Date()) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return { compact: `${y}${m}${d}`, hyphenated: `${y}-${m}-${d}` }
+}
+
+export default function FavoritesPage({
+  favorites = [],
+  isLoggedIn,
+  isGuest,
+  onRequestLogin,
+  candidateSummary = null,
+  onRemove,
+  onReorder,
+  onClear,
+  onSort,
+  onSelectSchool,
+  onFavorite,
+  isFavorited,
+  targetYear = DEFAULT_TARGET_YEAR
+}) {
   const [dragIndex, setDragIndex] = useState(null)
   const [overIndex, setOverIndex] = useState(null)
   const [toast, setToast] = useState('')
+  const [strategy, setStrategy] = useState(readSavedStrategy)
+  const [exportOpen, setExportOpen] = useState(false)
+
+  const exportMenuRef = useRef(null)
+  const toastTimerRef = useRef(null)
+
+  const safeFavorites = Array.isArray(favorites) ? favorites : []
+  const effectiveLoggedIn = typeof isLoggedIn === 'boolean'
+    ? isLoggedIn
+    : (typeof isGuest === 'boolean' ? !isGuest : false)
+
+  const audit = useMemo(
+    () => auditVolunteerList(safeFavorites, strategy),
+    [safeFavorites, strategy]
+  )
 
   const showToast = useCallback((msg) => {
     setToast(msg)
-    setTimeout(() => setToast(''), 2200)
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => setToast(''), 2400)
   }, [])
 
-  const copyList = useCallback(() => {
-    const text = favorites.map(function (f, i) {
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!exportOpen) return undefined
+    function handleOutsideClick(e) {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setExportOpen(false)
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') setExportOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [exportOpen])
+
+  const handleSelectStrategy = useCallback((nextKey) => {
+    if (!STRATEGY_PROFILES[nextKey]) return
+    setStrategy(nextKey)
+    try {
+      window?.localStorage?.setItem(STRATEGY_STORAGE_KEY, nextKey)
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, [])
+
+  const requireLogin = useCallback(() => {
+    if (effectiveLoggedIn) return true
+    if (onRequestLogin) {
+      onRequestLogin(LOGIN_UNLOCK_MESSAGE)
+    } else {
+      showToast('请先登录后使用该功能')
+    }
+    return false
+  }, [effectiveLoggedIn, onRequestLogin, showToast])
+
+  const handleCopyList = useCallback(() => {
+    setExportOpen(false)
+    if (!requireLogin()) return
+    const text = safeFavorites.map(function (f, i) {
       const name = f.displaySchool || f.school
-      const detail = f.kind === 'school' ? '院校收藏' : (f.major ? (f.group ? `${f.group}组 · ${f.major}` : f.major) : '')
-      return (i + 1) + '. ' + name + (detail ? ' · ' + detail : '') + (f.city ? '  ' + f.city : '')
+      const detail = f.kind === 'school'
+        ? '院校收藏'
+        : (f.major ? (f.group ? `${f.group}组 · ${f.major}` : f.major) : '')
+      return `${i + 1}. ${name}${detail ? ` · ${detail}` : ''}${f.city ? `  ${f.city}` : ''}`
     }).join('\n')
     navigator.clipboard.writeText(text).then(
-      function () { showToast(`已复制 ${favorites.length} 个志愿名单到剪贴板`) },
+      function () { showToast(`已复制 ${safeFavorites.length} 个志愿名单到剪贴板`) },
       function () { showToast('复制失败，请手动选择复制') }
     )
-  }, [favorites, showToast])
+  }, [safeFavorites, requireLogin, showToast])
+
+  const handleExportCsv = useCallback(() => {
+    setExportOpen(false)
+    if (!requireLogin()) return
+    const csv = buildVolunteerCsv(safeFavorites, targetYear)
+    const { compact } = formatDateCompact()
+    const filename = `粤志愿-志愿草表-${compact}.csv`
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', filename)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    showToast(`已导出 ${safeFavorites.length} 条志愿至 ${filename}`)
+  }, [safeFavorites, targetYear, requireLogin, showToast])
+
+  const handlePrintSheet = useCallback(() => {
+    setExportOpen(false)
+    if (!requireLogin()) return
+    setTimeout(() => {
+      window.print()
+    }, 60)
+  }, [requireLogin])
+
+  const handleFixOrder = useCallback(() => {
+    if (onSort) {
+      onSort()
+      showToast('已按 冲 → 稳 → 保 及预测位次一键修正排序')
+    }
+  }, [onSort, showToast])
 
   const handleDragStart = useCallback(function (e, index) {
     setDragIndex(index)
@@ -68,23 +210,31 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
     setOverIndex(null)
   }, [])
 
-  if (!favorites || favorites.length === 0) {
+  if (safeFavorites.length === 0) {
     return (
       <section className="fav-page">
         <div className="fav-header">
           <div>
-            <p className="stripe-eyebrow">Volunteer Draft Queue</p>
-            <h2>自选院校志愿清单</h2>
+            <p className="stripe-eyebrow">Volunteer Workbench · 45 Slots</p>
+            <h2>广东 45 志愿工作台</h2>
           </div>
         </div>
         <div className="fav-empty">
           <div className="fav-empty-icon">☆</div>
           <h3>还没有添加志愿</h3>
-          <p>在推荐结果中点击院校卡片右上角的 ☆ 即可加入自选清单，支持拖拽重排与自动梯度排序。</p>
+          <p>在推荐结果中点击院校卡片右上角的 ☆ 即可加入自选清单，支持 45 志愿梯度体检、拖拽重排与表格导出。</p>
         </div>
       </section>
     )
   }
+
+  const isOverLimit = audit.total > MAX_VOLUNTEERS
+  const chongWidth = isOverLimit ? 0 : (audit.counts.chong / MAX_VOLUNTEERS) * 100
+  const wenWidth = isOverLimit ? 0 : (audit.counts.wen / MAX_VOLUNTEERS) * 100
+  const baoWidth = isOverLimit ? 0 : (audit.counts.bao / MAX_VOLUNTEERS) * 100
+  const otherWidth = isOverLimit ? 0 : (audit.counts.other / MAX_VOLUNTEERS) * 100
+  const visibleIssues = audit.issues.slice(0, 3)
+  const { hyphenated: printDate } = formatDateCompact()
 
   return (
     <section className="fav-page">
@@ -97,26 +247,160 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
 
       <div className="fav-header">
         <div>
-          <p className="stripe-eyebrow">Volunteer Draft Queue</p>
-          <h2>自选院校志愿清单</h2>
+          <p className="stripe-eyebrow">Volunteer Workbench · 45 Slots</p>
+          <h2>广东 45 志愿工作台</h2>
         </div>
-        <StatsBar favorites={favorites} />
       </div>
 
+      {/* 紧凑单卡状态台：第 1 行容量与三色进度 + 策略切换；第 2 行按需梯度体检 */}
+      <div className={'fav-workbench-card' + (isOverLimit ? ' is-over-limit' : '')}>
+        <div className="fav-wb-top">
+          <div className="fav-wb-capacity">
+            <div className="fav-wb-count-row">
+              <span className={'fav-wb-count' + (isOverLimit ? ' over' : '')}>
+                已选 <strong className="tabular-nums">{audit.total}</strong> / {MAX_VOLUNTEERS} 个志愿
+              </span>
+              <div className="fav-wb-tier-pills tabular-nums">
+                <span className="fav-tier-pill chong">冲 {audit.counts.chong}</span>
+                <span className="fav-tier-pill wen">稳 {audit.counts.wen}</span>
+                <span className="fav-tier-pill bao">保 {audit.counts.bao}</span>
+              </div>
+            </div>
+            <div
+              className={'fav-progress-track' + (isOverLimit ? ' over' : '')}
+              role="progressbar"
+              aria-valuenow={audit.total}
+              aria-valuemin={0}
+              aria-valuemax={MAX_VOLUNTEERS}
+              aria-label={`已选 ${audit.total} 个志愿，上限 ${MAX_VOLUNTEERS} 个`}
+            >
+              {isOverLimit ? (
+                <span className="fav-progress-seg over" style={{ width: '100%' }} />
+              ) : (
+                <>
+                  {chongWidth > 0 && <span className="fav-progress-seg chong" style={{ width: `${chongWidth}%` }} />}
+                  {wenWidth > 0 && <span className="fav-progress-seg wen" style={{ width: `${wenWidth}%` }} />}
+                  {baoWidth > 0 && <span className="fav-progress-seg bao" style={{ width: `${baoWidth}%` }} />}
+                  {otherWidth > 0 && <span className="fav-progress-seg other" style={{ width: `${otherWidth}%` }} />}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="fav-strategy-switch" role="group" aria-label="志愿梯度策略参考">
+            {Object.values(STRATEGY_PROFILES).map((item) => {
+              const active = strategy === item.key
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={active}
+                  className={'fav-strategy-btn' + (active ? ' active' : '')}
+                  onClick={() => handleSelectStrategy(item.key)}
+                  title={item.description}
+                >
+                  <span>{item.label}</span>
+                  <span className="fav-strategy-ratio tabular-nums">({item.shortRatio})</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="fav-wb-audit">
+          {effectiveLoggedIn ? (
+            audit.healthy ? (
+              <div className="fav-audit-ok" role="status">
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>✓ 当前志愿梯度结构合理</span>
+              </div>
+            ) : (
+              <ul className="fav-audit-list" aria-label="梯度体检提醒">
+                {visibleIssues.map((issue) => (
+                  <li key={issue.id} className={'fav-audit-item ' + issue.severity}>
+                    <ShieldAlert size={14} aria-hidden="true" />
+                    <span className="fav-audit-msg">{issue.message}</span>
+                    {issue.fixable && onSort && (
+                      <button
+                        type="button"
+                        className="fav-audit-fix-btn"
+                        onClick={handleFixOrder}
+                      >
+                        一键修正排序
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : (
+            <div className="fav-audit-guest" role="status">
+              <div className="fav-audit-guest-text">
+                <Lock size={13} aria-hidden="true" />
+                <span>
+                  {audit.issues.length > 0
+                    ? `检测到 ${audit.issues.length} 项可优化风险 · 登录后免费查看完整梯度体检`
+                    : '登录后解锁完整 45 志愿表、梯度体检与云端同步'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="fav-audit-login-btn"
+                onClick={requireLogin}
+              >
+                立即登录
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 工具栏保持 3 个主按钮：自动排序 | 导出志愿表 ▾ | 全部清空 */}
       <div className="fav-actions">
-        <button type="button" className="fav-action-btn" onClick={function () { if (onSort) { onSort(); showToast('已按 冲 → 稳 → 保 梯度重排') } }}>
+        <button type="button" className="fav-action-btn" onClick={handleFixOrder}>
           <ArrowUpDown size={14} />
           <span>自动排序（冲→稳→保）</span>
         </button>
-        <button type="button" className="fav-action-btn" onClick={copyList}>
-          <Copy size={14} />
-          <span>复制名单</span>
-        </button>
+
+        <div className="fav-export-wrap" ref={exportMenuRef}>
+          <button
+            type="button"
+            className={'fav-action-btn' + (exportOpen ? ' active' : '')}
+            aria-haspopup="menu"
+            aria-expanded={exportOpen}
+            onClick={() => setExportOpen((v) => !v)}
+          >
+            <Download size={14} />
+            <span>导出志愿表</span>
+            <ChevronDown size={14} className={'fav-export-caret' + (exportOpen ? ' open' : '')} />
+          </button>
+
+          {exportOpen && (
+            <div className="fav-export-menu" role="menu" aria-label="导出志愿表选项">
+              <button type="button" role="menuitem" className="fav-export-item" onClick={handleCopyList}>
+                <Copy size={14} />
+                <span>复制文字清单</span>
+                {!effectiveLoggedIn && <Lock size={12} className="fav-export-lock" aria-hidden="true" />}
+              </button>
+              <button type="button" role="menuitem" className="fav-export-item" onClick={handleExportCsv}>
+                <FileSpreadsheet size={14} />
+                <span>导出 Excel 表格 (.csv)</span>
+                {!effectiveLoggedIn && <Lock size={12} className="fav-export-lock" aria-hidden="true" />}
+              </button>
+              <button type="button" role="menuitem" className="fav-export-item" onClick={handlePrintSheet}>
+                <Printer size={14} />
+                <span>打印 / 导出 PDF 草表</span>
+                {!effectiveLoggedIn && <Lock size={12} className="fav-export-lock" aria-hidden="true" />}
+              </button>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           className="fav-action-btn danger"
           onClick={function () {
-            if (confirm('确定要清空全部 ' + favorites.length + ' 所自选院校吗？')) { onClear() }
+            if (confirm('确定要清空全部 ' + safeFavorites.length + ' 所自选院校吗？')) { onClear() }
           }}
         >
           <Trash2 size={14} />
@@ -125,11 +409,10 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
       </div>
 
       <div className="fav-grid">
-        {favorites.map(function (item, index) {
+        {safeFavorites.map(function (item, index) {
           var displayName = item.displaySchool || item.school
           var favorited = isFavorited ? isFavorited(item) : false
-          var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
-          var latestRank = latestYear != null && item.ranks ? item.ranks[latestYear] : null
+          var { year: latestYear, rank: latestRank } = getLatestYearAndRank(item)
 
           return (
             <div
@@ -200,7 +483,7 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
                 <button
                   type="button"
                   className="reorder-btn"
-                  disabled={index === favorites.length - 1}
+                  disabled={index === safeFavorites.length - 1}
                   title="下移"
                   onClick={function (e) { e.stopPropagation(); onReorder(index, index + 1) }}
                 ><ChevronDown size={14} /> 下移</button>
@@ -208,6 +491,50 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
             </div>
           )
         })}
+      </div>
+
+      {/* 仅在 @media print 展示的 A4 干净打印草表 */}
+      <div className="fav-print-sheet" aria-hidden="true">
+        <div className="fav-print-head">
+          <h1>广东省 {targetYear} 年本科平行志愿填报草表</h1>
+          <div className="fav-print-meta">
+            <span>科类：{candidateSummary?.subjectLabel || '—'}</span>
+            <span>分数：{candidateSummary?.score ? `${candidateSummary.score} 分` : '—'}</span>
+            <span>全省排位：{candidateSummary?.rank ? formatNumber(candidateSummary.rank) : '—'}</span>
+            <span>志愿数量：{safeFavorites.length} / {MAX_VOLUNTEERS}</span>
+            <span>导出日期：{printDate}</span>
+          </div>
+        </div>
+        <table className="fav-print-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>冲稳保</th>
+              <th>院校名称</th>
+              <th>专业组</th>
+              <th>专业名称</th>
+              <th>往年最低排位</th>
+              <th>{targetYear}预测排位</th>
+            </tr>
+          </thead>
+          <tbody>
+            {safeFavorites.map((item, index) => {
+              const displayName = item.displaySchool || item.school
+              const { rank: latestRank } = getLatestYearAndRank(item)
+              return (
+                <tr key={`print-${item.favoriteKey || displayName}-${index}`}>
+                  <td>{index + 1}</td>
+                  <td>{item.kind === 'school' ? '院校' : (item.level || '—')}</td>
+                  <td>{displayName}</td>
+                  <td>{item.group || '—'}</td>
+                  <td>{item.kind === 'school' ? '院校收藏' : (item.major || '综合专业组')}</td>
+                  <td>{latestRank ? formatNumber(latestRank) : '—'}</td>
+                  <td>{item.predictedRank ? formatNumber(item.predictedRank) : '—'}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
     </section>
   )
