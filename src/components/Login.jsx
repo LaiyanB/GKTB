@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Sparkles, X } from 'lucide-react'
 import { supabase } from '../supabase'
 import StripeGradientCanvas from './StripeGradientCanvas'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
@@ -53,12 +54,6 @@ function localizeError(err) {
   return raw ? `操作失败：${raw}` : '操作失败，请重试'
 }
 
-/* ========= 游客入口开关 ========= */
-// 仅在本地开发（npm run dev / 启动应用.bat）时显示「游客体验本地演示」，
-// 线上生产构建自动隐藏。若需在本地预览生产构建时也显示，
-// 可在本地 .env.local（已被 gitignore）中设置 VITE_SHOW_GUEST=true。
-const SHOW_GUEST_LOGIN = import.meta.env.DEV || import.meta.env.VITE_SHOW_GUEST === 'true'
-
 /* ========= 校验工具 ========= */
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const AGREEMENT_KEY = 'gd-admissions-agreement-accepted-v1'
@@ -82,17 +77,8 @@ function useCountdown(initial = 0) {
   return { seconds, start: useCallback(function (s) { setSeconds(s) }, []), stop: useCallback(function () { setSeconds(0) }, []) }
 }
 
-/* ========= Esc 关闭 hook ========= */
-function useEscapeClose(active, onClose) {
-  useEffect(function () {
-    if (!active) return
-    function onKey(e) { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return function () { window.removeEventListener('keydown', onKey) }
-  }, [active, onClose])
-}
-
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, onClose, notice = '', mode = 'modal' }) {
+  const isModal = mode === 'modal'
   const [tab, setTab] = useState('otp')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -115,8 +101,31 @@ export default function Login({ onLogin }) {
   const tabsRef = useRef(null)
   const tabIndicatorStyle = useSlidingIndicator(tabsRef, tab)
 
-  useEscapeClose(showReset, function () { setShowReset(false) })
-  useEscapeClose(showAgreement, function () { setShowAgreement(false) })
+  // 分层 Esc 关闭：优先关闭最顶层的子弹窗，再关闭登录主弹窗
+  useEffect(function () {
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      if (showAgreement) {
+        setShowAgreement(false)
+      } else if (showReset) {
+        setShowReset(false)
+      } else if (isModal && onClose) {
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return function () { window.removeEventListener('keydown', onKey) }
+  }, [showAgreement, showReset, isModal, onClose])
+
+  // 弹窗模式下锁定底层页面滚动
+  useEffect(function () {
+    if (!isModal) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return function () {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [isModal])
 
   const firstInputRef = useRef(null)
   useEffect(function () {
@@ -158,9 +167,9 @@ export default function Login({ onLogin }) {
     verifyLockRef.current = true
     setLoading(true)
     try {
-      const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
+      const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
       if (error) throw error
-      onLogin()
+      onLogin?.(data?.user)
     } catch (err) {
       setError(localizeError(err))
     } finally {
@@ -204,9 +213,9 @@ export default function Login({ onLogin }) {
     if (!password) { setError('请输入密码'); return }
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw error
-      onLogin()
+      onLogin?.(data?.user)
     } catch (err) {
       setError(localizeError(err))
     } finally {
@@ -267,149 +276,164 @@ export default function Login({ onLogin }) {
   const emailHint = email && !isValidEmail(email) ? '邮箱格式不正确' : ''
   const errorId = 'login-error-region'
 
-  return (
-    <main className="login-page">
-      {/* Stripe Flowing WebGL Mesh Gradient Background */}
-      <div className="login-mesh-bg" aria-hidden="true">
-        <StripeGradientCanvas variant="login" />
+  const handleBackdropClick = function () {
+    if (showReset || showAgreement) return
+    if (isModal && onClose) onClose()
+  }
+
+  const cardContent = (
+    <section
+      className={isModal ? 'login-card login-card--modal' : 'login-card'}
+      onClick={isModal ? function (e) { e.stopPropagation() } : undefined}
+      role={isModal ? 'dialog' : undefined}
+      aria-modal={isModal ? 'true' : undefined}
+      aria-labelledby="login-modal-title"
+    >
+      {isModal && onClose && (
+        <button
+          type="button"
+          className="login-modal-close"
+          onClick={onClose}
+          aria-label="关闭登录弹窗"
+          title="关闭 (Esc)"
+        >
+          <X size={16} />
+        </button>
+      )}
+
+      {notice && (
+        <div className="login-context-notice" role="status">
+          <Sparkles size={15} aria-hidden="true" />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      <div className="login-brand-row">
+        <div className="seal">粤</div>
+        <div>
+          <p className="eyebrow">Guangdong Admissions Engine</p>
+          <h1 id="login-modal-title">{isModal ? '登录 / 同步志愿表' : '广东省高考志愿填报指南'}</h1>
+        </div>
       </div>
-      <div className="login-grid-lines" aria-hidden="true">
-        <span /><span /><span /><span />
+      <p className="login-copy">
+        {isModal
+          ? '登录后可解锁完整 45 志愿表、导出名单并跨设备云端同步。'
+          : '面向广东考生与家长的智能排位推演、风险分层和志愿草案工作台。'}
+      </p>
+
+      {/* Stripe Sliding-Indicator Tabs */}
+      <div className="login-tabs" role="tablist" ref={tabsRef}>
+        <div className="login-tabs-indicator" style={tabIndicatorStyle} aria-hidden="true" />
+        <button
+          type="button"
+          role="tab"
+          data-active={tab === 'otp' ? 'true' : 'false'}
+          aria-selected={tab === 'otp'}
+          className={tab === 'otp' ? 'login-tab active' : 'login-tab'}
+          onClick={function () { switchTab('otp') }}
+        >邮箱登录</button>
+        <button
+          type="button"
+          role="tab"
+          data-active={tab === 'password' ? 'true' : 'false'}
+          aria-selected={tab === 'password'}
+          className={tab === 'password' ? 'login-tab active' : 'login-tab'}
+          onClick={function () { switchTab('password') }}
+        >密码登录</button>
       </div>
 
-      <section className="login-card">
-        <div className="login-brand-row">
-          <div className="seal">粤</div>
-          <div>
-            <p className="eyebrow">Guangdong Admissions Engine</p>
-            <h1>广东省高考志愿填报指南</h1>
-          </div>
-        </div>
-        <p className="login-copy">面向广东考生与家长的智能排位推演、风险分层和志愿草案工作台。</p>
+      <div id={errorId} aria-live="polite" className="sr-only">
+        {error || message}
+      </div>
 
-        {/* Stripe Sliding-Indicator Tabs */}
-        <div className="login-tabs" role="tablist" ref={tabsRef}>
-          <div className="login-tabs-indicator" style={tabIndicatorStyle} aria-hidden="true" />
-          <button
-            type="button"
-            role="tab"
-            data-active={tab === 'otp' ? 'true' : 'false'}
-            aria-selected={tab === 'otp'}
-            className={tab === 'otp' ? 'login-tab active' : 'login-tab'}
-            onClick={function () { switchTab('otp') }}
-          >邮箱登录</button>
-          <button
-            type="button"
-            role="tab"
-            data-active={tab === 'password' ? 'true' : 'false'}
-            aria-selected={tab === 'password'}
-            className={tab === 'password' ? 'login-tab active' : 'login-tab'}
-            onClick={function () { switchTab('password') }}
-          >密码登录</button>
-        </div>
+      {tab === 'password' ? (
+        <form onSubmit={handlePasswordLogin} noValidate className="login-form-pane">
+          <label htmlFor="login-email">邮箱</label>
+          <input id="login-email" ref={tab === 'password' ? firstInputRef : null}
+            type="email" placeholder="name@example.com" value={email}
+            onChange={function (e) { setEmail(e.target.value); if (error) setError('') }}
+            aria-invalid={!!emailHint || (error && /邮箱/.test(error))}
+            aria-describedby={emailHint ? 'email-hint' : undefined}
+            onInvalid={function (e) { e.preventDefault(); setError('请输入有效的邮箱地址') }} required />
+          {emailHint && <p id="email-hint" className="login-hint warn">{emailHint}</p>}
 
-        <div id={errorId} aria-live="polite" className="sr-only">
-          {error || message}
-        </div>
+          <label htmlFor="login-password">密码</label>
+          <input id="login-password" type="password" placeholder="请输入密码（至少 6 位）" value={password}
+            onChange={function (e) { setPassword(e.target.value); if (error) setError('') }}
+            onInvalid={function (e) { e.preventDefault(); setError('请输入密码') }} required />
 
-        {tab === 'password' ? (
-          <form onSubmit={handlePasswordLogin} noValidate className="login-form-pane">
-            <label htmlFor="login-email">邮箱</label>
-            <input id="login-email" ref={tab === 'password' ? firstInputRef : null}
-              type="email" placeholder="name@example.com" value={email}
-              onChange={function (e) { setEmail(e.target.value); if (error) setError('') }}
-              aria-invalid={!!emailHint || (error && /邮箱/.test(error))}
-              aria-describedby={emailHint ? 'email-hint' : undefined}
-              onInvalid={function (e) { e.preventDefault(); setError('请输入有效的邮箱地址') }} required />
-            {emailHint && <p id="email-hint" className="login-hint warn">{emailHint}</p>}
+          {error && <p className="login-error" role="alert">{error}</p>}
 
-            <label htmlFor="login-password">密码</label>
-            <input id="login-password" type="password" placeholder="请输入密码（至少 6 位）" value={password}
-              onChange={function (e) { setPassword(e.target.value); if (error) setError('') }}
-              onInvalid={function (e) { e.preventDefault(); setError('请输入密码') }} required />
+          <button type="submit" disabled={loading} className="login-submit-btn stripe-cta-primary">
+            {loading ? <><span className="spinner" aria-hidden="true" /> 登录中…</> : <><span>立即登录</span><HoverArrow /></>}
+          </button>
 
-            {error && <p className="login-error" role="alert">{error}</p>}
+          <p className="login-hint">
+            <button type="button" className="link-btn" onClick={openReset}>忘记密码？</button>
+            <span className="dot">·</span>
+            首次使用？通过「邮箱登录」自动创建账号
+          </p>
+        </form>
+      ) : step === 'email' ? (
+        <form onSubmit={handleSendOtp} noValidate className="login-form-pane">
+          <label htmlFor="login-otp-email">邮箱</label>
+          <input id="login-otp-email" ref={firstInputRef} type="email" placeholder="name@example.com" value={email}
+            onChange={function (e) { setEmail(e.target.value); if (error) setError('') }}
+            aria-invalid={!!emailHint || (error && /邮箱/.test(error))}
+            aria-describedby={emailHint ? 'otp-email-hint' : undefined}
+            onInvalid={function (e) { e.preventDefault(); setError('请输入有效的邮箱地址') }} required />
+          {emailHint && <p id="otp-email-hint" className="login-hint warn">{emailHint}</p>}
 
-            <button type="submit" disabled={loading} className="login-submit-btn stripe-cta-primary">
-              {loading ? <><span className="spinner" aria-hidden="true" /> 登录中…</> : <><span>立即登录</span><HoverArrow /></>}
-            </button>
+          {error && <p className="login-error" role="alert">{error}</p>}
 
-            <p className="login-hint">
-              <button type="button" className="link-btn" onClick={openReset}>忘记密码？</button>
-              <span className="dot">·</span>
-              首次使用？通过「邮箱登录」自动创建账号
-            </p>
-          </form>
-        ) : step === 'email' ? (
-          <form onSubmit={handleSendOtp} noValidate className="login-form-pane">
-            <label htmlFor="login-otp-email">邮箱</label>
-            <input id="login-otp-email" ref={firstInputRef} type="email" placeholder="name@example.com" value={email}
-              onChange={function (e) { setEmail(e.target.value); if (error) setError('') }}
-              aria-invalid={!!emailHint || (error && /邮箱/.test(error))}
-              aria-describedby={emailHint ? 'otp-email-hint' : undefined}
-              onInvalid={function (e) { e.preventDefault(); setError('请输入有效的邮箱地址') }} required />
-            {emailHint && <p id="otp-email-hint" className="login-hint warn">{emailHint}</p>}
+          <button type="submit" disabled={loading || emailCountdown.seconds > 0} className="login-submit-btn stripe-cta-primary">
+            {loading
+              ? <><span className="spinner" aria-hidden="true" /> 发送中…</>
+              : emailCountdown.seconds > 0
+                ? <>{emailCountdown.seconds} 秒后可重新发送</>
+                : <><span>获取验证码</span><HoverArrow /></>}
+          </button>
+          <p className="login-hint">验证码将发送到您的邮箱（未注册将自动创建账号）</p>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyOtp} noValidate className="login-form-pane">
+          {message && <p className="login-success">{message}</p>}
+          <p className="login-sent-text">验证码已发送至 <strong>{email}</strong></p>
 
-            {error && <p className="login-error" role="alert">{error}</p>}
+          <label htmlFor="otp-code">验证码</label>
+          <input id="otp-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
+            placeholder="请输入 6 位验证码" value={otpCode}
+            onChange={handleOtpChange}
+            onInvalid={function (e) { e.preventDefault(); setError('请输入 6 位数字验证码') }} required autoFocus />
 
-            <button type="submit" disabled={loading || emailCountdown.seconds > 0} className="login-submit-btn stripe-cta-primary">
-              {loading
-                ? <><span className="spinner" aria-hidden="true" /> 发送中…</>
-                : emailCountdown.seconds > 0
-                  ? <>{emailCountdown.seconds} 秒后可重新发送</>
-                  : <><span>获取验证码</span><HoverArrow /></>}
-            </button>
-            <p className="login-hint">验证码将发送到您的邮箱（未注册将自动创建账号）</p>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} noValidate className="login-form-pane">
-            {message && <p className="login-success">{message}</p>}
-            <p className="login-sent-text">验证码已发送至 <strong>{email}</strong></p>
+          {error && <p className="login-error" role="alert">{error}</p>}
 
-            <label htmlFor="otp-code">验证码</label>
-            <input id="otp-code" ref={firstInputRef} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6"
-              placeholder="请输入 6 位验证码" value={otpCode}
-              onChange={handleOtpChange}
-              onInvalid={function (e) { e.preventDefault(); setError('请输入 6 位数字验证码') }} required autoFocus />
+          <button type="submit" disabled={loading || otpCode.length !== 6} className="login-submit-btn stripe-cta-primary">
+            {loading ? <><span className="spinner" aria-hidden="true" /> 验证中…</> : <><span>验证登录</span><HoverArrow /></>}
+          </button>
 
-            {error && <p className="login-error" role="alert">{error}</p>}
+          <p className="login-hint">
+            未收到？
+            <button type="button" className="link-btn" onClick={resetOtp}>更换邮箱</button>
+            <span className="dot">·</span>
+            {emailCountdown.seconds > 0
+              ? <span className="countdown">{emailCountdown.seconds} 秒后可重新发送</span>
+              : <button type="button" className="link-btn" onClick={handleResendOtp} disabled={loading}>重新发送</button>}
+          </p>
+        </form>
+      )}
 
-            <button type="submit" disabled={loading || otpCode.length !== 6} className="login-submit-btn stripe-cta-primary">
-              {loading ? <><span className="spinner" aria-hidden="true" /> 验证中…</> : <><span>验证登录</span><HoverArrow /></>}
-            </button>
+      <p className="login-agreement">
+        登录即代表您已阅读并同意
+        <button type="button" className="link-btn" onClick={function () { openAgreement('terms') }}>《用户协议》</button>
+        和
+        <button type="button" className="link-btn" onClick={function () { openAgreement('privacy') }}>《隐私政策》</button>
+      </p>
+    </section>
+  )
 
-            <p className="login-hint">
-              未收到？
-              <button type="button" className="link-btn" onClick={resetOtp}>更换邮箱</button>
-              <span className="dot">·</span>
-              {emailCountdown.seconds > 0
-                ? <span className="countdown">{emailCountdown.seconds} 秒后可重新发送</span>
-                : <button type="button" className="link-btn" onClick={handleResendOtp} disabled={loading}>重新发送</button>}
-            </p>
-          </form>
-        )}
-
-        {SHOW_GUEST_LOGIN && (
-          <>
-            <div className="login-divider">
-              <span>或</span>
-            </div>
-
-            <button type="button" className="login-demo-btn stripe-cta-secondary" onClick={onLogin}>
-              <span>游客体验本地演示</span>
-              <HoverArrow />
-            </button>
-          </>
-        )}
-
-        <p className="login-agreement">
-          登录即代表您已阅读并同意
-          <button type="button" className="link-btn" onClick={function () { openAgreement('terms') }}>《用户协议》</button>
-          和
-          <button type="button" className="link-btn" onClick={function () { openAgreement('privacy') }}>《隐私政策》</button>
-        </p>
-      </section>
-
+  const subModals = (
+    <>
       {showReset && (
         <div className="modal-backdrop" onClick={closeReset}>
           <div className="modal" onClick={function (e) { e.stopPropagation() }} role="dialog" aria-modal="true" aria-labelledby="reset-title">
@@ -474,6 +498,31 @@ export default function Login({ onLogin }) {
           </div>
         </div>
       )}
+    </>
+  )
+
+  if (isModal) {
+    return (
+      <>
+        <div className="login-modal-backdrop" onClick={handleBackdropClick}>
+          {cardContent}
+        </div>
+        {subModals}
+      </>
+    )
+  }
+
+  return (
+    <main className="login-page">
+      {/* Stripe Flowing WebGL Mesh Gradient Background */}
+      <div className="login-mesh-bg" aria-hidden="true">
+        <StripeGradientCanvas variant="login" />
+      </div>
+      <div className="login-grid-lines" aria-hidden="true">
+        <span /><span /><span /><span />
+      </div>
+      {cardContent}
+      {subModals}
     </main>
   )
 }

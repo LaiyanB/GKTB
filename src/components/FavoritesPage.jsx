@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
-import { ArrowUpDown, Copy, Trash2, Check, GripVertical, ChevronUp, ChevronDown } from 'lucide-react'
+import { ArrowUpDown, Copy, Trash2, Check, GripVertical, ChevronUp, ChevronDown, CloudOff, LogIn } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
+import { formatFavoritesCopyText, GUEST_MAX_FAVORITES } from '../utils/favoritesSync'
 import { HoverArrow } from './StripePrimitives'
 
 function StatsBar({ favorites }) {
@@ -21,7 +22,20 @@ function StatsBar({ favorites }) {
   )
 }
 
-export default function FavoritesPage({ favorites, onRemove, onReorder, onClear, onSort, onSelectSchool, onFavorite, isFavorited, targetYear = DEFAULT_TARGET_YEAR }) {
+export default function FavoritesPage({
+  favorites,
+  isGuest = false,
+  guestMax = GUEST_MAX_FAVORITES,
+  onRequestLogin,
+  onRemove,
+  onReorder,
+  onClear,
+  onSort,
+  onSelectSchool,
+  onFavorite,
+  isFavorited,
+  targetYear = DEFAULT_TARGET_YEAR
+}) {
   const [dragIndex, setDragIndex] = useState(null)
   const [overIndex, setOverIndex] = useState(null)
   const [toast, setToast] = useState('')
@@ -32,14 +46,36 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
   }, [])
 
   const copyList = useCallback(() => {
-    const text = favorites.map(function (f, i) {
-      return (i + 1) + '. ' + f.school + (f.major ? ' · ' + f.major : '') + (f.city ? '  ' + f.city : '')
-    }).join('\n')
+    if (isGuest) {
+      if (onRequestLogin) onRequestLogin('copy')
+      return
+    }
+    const text = formatFavoritesCopyText(favorites)
     navigator.clipboard.writeText(text).then(
       function () { showToast(`已复制 ${favorites.length} 个志愿名单到剪贴板`) },
       function () { showToast('复制失败，请手动选择复制') }
     )
-  }, [favorites, showToast])
+  }, [favorites, isGuest, onRequestLogin, showToast])
+
+  const guestBanner = isGuest ? (
+    <div className="fav-guest-banner" role="status">
+      <div className="fav-guest-banner-copy">
+        <CloudOff size={16} aria-hidden="true" />
+        <span>
+          当前为游客模式，志愿仅暂存在本机浏览器，清理缓存或换设备会丢失
+          {favorites && favorites.length > 0 ? `（已暂存 ${favorites.length}/${guestMax} 个）` : ''}
+        </span>
+      </div>
+      <button
+        type="button"
+        className="stripe-cta-primary stripe-cta-sm fav-guest-banner-btn"
+        onClick={function () { if (onRequestLogin) onRequestLogin('banner') }}
+      >
+        <LogIn size={13} />
+        <span>立即登录保存</span>
+      </button>
+    </div>
+  ) : null
 
   const handleDragStart = useCallback(function (e, index) {
     setDragIndex(index)
@@ -69,6 +105,7 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
   if (!favorites || favorites.length === 0) {
     return (
       <section className="fav-page">
+        {guestBanner}
         <div className="fav-header">
           <div>
             <p className="stripe-eyebrow">Volunteer Draft Queue</p>
@@ -92,6 +129,8 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
           <span>{toast}</span>
         </div>
       )}
+
+      {guestBanner}
 
       <div className="fav-header">
         <div>

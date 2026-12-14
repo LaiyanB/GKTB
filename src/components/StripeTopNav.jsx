@@ -12,10 +12,23 @@ import {
   MapPin,
   Layers,
   Award,
-  Menu
+  Menu,
+  LogIn,
+  LogOut
 } from 'lucide-react'
 import { HoverArrow, MorphChevron } from './StripePrimitives'
 import { DEFAULT_TARGET_YEAR } from '../utils/predict'
+
+function formatEmailShort(email) {
+  const raw = String(email || '').trim()
+  if (!raw) return '已登录'
+  const atIdx = raw.indexOf('@')
+  if (atIdx <= 0) return raw.length > 10 ? raw.slice(0, 8) + '...' : raw
+  const local = raw.slice(0, atIdx)
+  const domain = raw.slice(atIdx)
+  if (local.length <= 3) return `${local}${domain}`
+  return `${local.slice(0, 3)}...${domain}`
+}
 
 const NAV_ITEMS = [
   { id: 'recommend', label: '智能推荐', width: 560 },
@@ -34,6 +47,9 @@ const HOT_SCHOOLS = [
 ]
 
 export default function StripeTopNav({
+  user,
+  onOpenLogin,
+  onSignOut,
   favoritesCount,
   counts,
   subject,
@@ -53,11 +69,13 @@ export default function StripeTopNav({
   const [prevIdx, setPrevIdx] = useState(null)
   const [direction, setDirection] = useState('following')
   const [popupMetrics, setPopupMetrics] = useState({ width: 540, height: 240, x: 0, arrowX: 60 })
+  const [accountOpen, setAccountOpen] = useState(false)
 
   const navWrapRef = useRef(null)
   const triggerRefs = useRef([])
   const panelRefs = useRef({})
   const closeTimerRef = useRef(null)
+  const accountWrapRef = useRef(null)
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -100,6 +118,29 @@ export default function StripeTopNav({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [activeIdx, closeImmediately])
+
+  // Close account dropdown on outside click or Escape
+  useEffect(() => {
+    if (!accountOpen) return
+    const onDocClick = (e) => {
+      if (accountWrapRef.current && !accountWrapRef.current.contains(e.target)) {
+        setAccountOpen(false)
+      }
+    }
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onDocClick)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [accountOpen])
+
+  useEffect(() => {
+    if (!user) setAccountOpen(false)
+  }, [user])
 
   // Dynamically measure reused popup width, height, and anchor X position
   useLayoutEffect(() => {
@@ -202,12 +243,67 @@ export default function StripeTopNav({
 
             <button
               type="button"
-              className="stripe-cta-primary stripe-cta-sm"
+              className="stripe-cta-primary stripe-cta-sm stripe-nav-fav-btn"
               onClick={() => handleAction(onOpenFavorites)}
             >
               <span>志愿清单{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
               <HoverArrow />
             </button>
+
+            {user ? (
+              <div className="stripe-account-wrap" ref={accountWrapRef}>
+                <button
+                  type="button"
+                  className={`stripe-account-btn ${accountOpen ? 'is-open' : ''}`}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  title={user.email || '已登录账号'}
+                  onClick={() => {
+                    closeImmediately()
+                    setAccountOpen((v) => !v)
+                  }}
+                >
+                  <span className="stripe-sync-dot" aria-hidden="true" />
+                  <span className="stripe-account-email">{formatEmailShort(user.email)}</span>
+                  <MorphChevron open={accountOpen} />
+                </button>
+
+                {accountOpen && (
+                  <div className="stripe-account-menu" role="menu">
+                    <div className="stripe-account-menu-head">
+                      <span className="stripe-account-menu-email">{user.email || '已登录账号'}</span>
+                      <span className="stripe-account-menu-status">
+                        <ShieldCheck size={12} />
+                        云端志愿已同步
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="stripe-account-menu-item danger"
+                      onClick={() => {
+                        setAccountOpen(false)
+                        if (onSignOut) onSignOut()
+                      }}
+                    >
+                      <LogOut size={14} />
+                      <span>退出登录</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="stripe-nav-login-btn"
+                onClick={() => handleAction(onOpenLogin)}
+                title="登录并云端同步志愿表"
+              >
+                <LogIn size={14} />
+                <span className="stripe-login-label-full">登录 / 同步</span>
+                <span className="stripe-login-label-short">登录</span>
+              </button>
+            )}
           </div>
         </div>
 

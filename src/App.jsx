@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { ArrowLeft, Check, Sparkles } from 'lucide-react'
 
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
-import { readStoredFavorites, syncFavoritesIncrementally, writeStoredFavorites } from './utils/favoritesSync'
+import {
+  clearGuestFavorites,
+  favoriteSyncRowKey,
+  formatFavoritesCopyText,
+  GUEST_MAX_FAVORITES,
+  mergeGuestFavorites,
+  readGuestFavorites,
+  readStoredFavorites,
+  syncFavoritesIncrementally,
+  writeGuestFavorites,
+  writeStoredFavorites
+} from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
@@ -21,8 +32,36 @@ import StripeDataViz3D from './components/StripeDataViz3D'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
 
+const LOGIN_NOTICE_GUEST_LIMIT = '游客最多暂存 5 个志愿，登录后即可解锁完整 45 志愿表并永久云端同步（已选志愿将自动保留）'
+const LOGIN_NOTICE_COPY = '登录后即可导出/复制志愿名单并云端备份'
+const LOGIN_NOTICE_BANNER = '登录后即可将本机暂存的志愿永久同步至云端，换设备不丢失'
+
+function getBrowserStorage() {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage : null
+  } catch (_) {
+    return null
+  }
+}
+
+function buildFavoriteEntry(item) {
+  return {
+    school: item.school,
+    major: item.major || '',
+    group: item.group || '',
+    city: item.city || '',
+    level: item.level,
+    note: item.note,
+    is985: item.is985,
+    is211: item.is211,
+    isDoubleFirstClass: item.isDoubleFirstClass,
+    dataYears: item.dataYears,
+    ranks: item.ranks,
+    predictedRank: item.predictedRank
+  }
+}
+
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false)
   const [candidate, setCandidate] = useState(initialCandidate)
   const { subject, score } = candidate
   const [city, setCity] = useState('不限')
@@ -33,8 +72,10 @@ export default function App() {
   const [only211, setOnly211] = useState(false)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
   const [electives, setElectives] = useState([])
-  const [favorites, setFavorites] = useState([])
+  const [favorites, setFavorites] = useState(() => readGuestFavorites(getBrowserStorage()))
   const [user, setUser] = useState(null)
+  const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
+  const [appToast, setAppToast] = useState('')
   const [showFavorites, setShowFavorites] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
@@ -46,13 +87,62 @@ export default function App() {
   const mobileTabsRef = useRef(null)
   const prevRank = useRef(null)
   const hydratedUserIdRef = useRef(null)
+  const lastHandledUidRef = useRef(null)
   const favoritesDirtyRef = useRef(false)
+  const guestDirtyRef = useRef(false)
   const favoritesLoadSeqRef = useRef(0)
   const favoritesSyncQueueRef = useRef(Promise.resolve())
+  const pendingIntentRef = useRef(null)
+  const signedInFromModalRef = useRef(false)
+  const toastTimerRef = useRef(null)
 
-  // 从 Supabase 安全加载当前用户的收藏（加 hydrated 门控、区分加载失败与确认为空、按账号隔离缓存）
+  const showAppToast = useCallback((msg, duration = 3600) => {
+    setAppToast(msg)
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => {
+      setAppToast('')
+      toastTimerRef.current = null
+    }, duration)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
+  }, [])
+
+  const openLoginModal = useCallback((notice = '', intent = null) => {
+    pendingIntentRef.current = intent
+    setLoginModal({ open: true, notice })
+  }, [])
+
+  const closeLoginModal = useCallback(() => {
+    pendingIntentRef.current = null
+    setLoginModal({ open: false, notice: '' })
+  }, [])
+
+  function queueFavoritesSync(uid, items) {
+    const snapshot = Array.isArray(items) ? items.slice() : []
+    const nextTask = favoritesSyncQueueRef.current
+      .then(async function () {
+        const res = await syncFavoritesIncrementally(supabase, uid, snapshot)
+        if (!res.ok) {
+          console.error('增量同步收藏失败（已中止后续删除以防数据丢失）', res.stage, res.error)
+        }
+        return res
+      })
+      .catch(function (err) {
+        console.error('收藏同步队列异常', err)
+        return { ok: false, error: err }
+      })
+    favoritesSyncQueueRef.current = nextTask
+    return nextTask
+  }
+
+  // 从 Supabase 安全加载当前用户的收藏（加 hydrated 门控、区分加载失败与确认为空、无损合并游客本地收藏）
   async function loadUserFavorites(expectedUser) {
     const loadSeq = ++favoritesLoadSeqRef.current
+    const storage = getBrowserStorage()
     try {
       var activeUser = expectedUser || null
       if (!activeUser) {
@@ -63,68 +153,150 @@ export default function App() {
       if (loadSeq !== favoritesLoadSeqRef.current) return
 
       var uid = activeUser.id
+      lastHandledUidRef.current = uid
       // 在云端读取完成前，禁止把初始空数组或上一个账号的数据回写到当前账号
       hydratedUserIdRef.current = null
       favoritesDirtyRef.current = false
+      guestDirtyRef.current = false
       setUser(activeUser)
+      setLoginModal({ open: false, notice: '' })
 
       var fav = await supabase.from('favorites').select('*').eq('user_id', uid)
       if (loadSeq !== favoritesLoadSeqRef.current) return
 
       if (fav.error) {
-        // 查询失败时绝不将云端视为“空列表”，仅用该用户本地缓存展示并禁止覆盖远端
+        // 查询失败时绝不将云端视为“空列表”，也不清空游客本地收藏，仅用该用户本地缓存展示并禁止覆盖远端
         console.error('加载云端收藏失败，已保留云端数据不覆盖', fav.error)
-        var fallbackLocal = readStoredFavorites(localStorage, uid)
+        var fallbackLocal = readStoredFavorites(storage, uid)
         if (fallbackLocal.source === 'user' && fallbackLocal.items.length > 0) {
           setFavorites(fallbackLocal.items)
         }
         return
       }
 
+      var baseItems = []
+      var baseNeedsSync = false
       if (Array.isArray(fav.data) && fav.data.length > 0) {
-        setFavorites(fav.data)
-        writeStoredFavorites(localStorage, uid, fav.data)
-        hydratedUserIdRef.current = uid
+        baseItems = fav.data
+      } else {
+        // 云端确认成功且为空时，检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
+        var cached = readStoredFavorites(storage, uid)
+        if (cached.items.length > 0) {
+          baseItems = cached.items
+          baseNeedsSync = true
+        }
+      }
+
+      // 读取游客本地暂存并按 favoriteSyncRowKey 去重合并（保留云端已有项顺序，游客新增项追加在后）
+      var guestItems = readGuestFavorites(storage)
+      var mergeResult = mergeGuestFavorites(baseItems, guestItems)
+      var finalItems = mergeResult.merged
+      var guestAddedCount = mergeResult.addedCount
+
+      // 衔接登录前触发的原意图（如收藏第 6 个志愿或复制名单）
+      var intent = pendingIntentRef.current
+      pendingIntentRef.current = null
+      var fromModal = signedInFromModalRef.current
+      signedInFromModalRef.current = false
+
+      var pendingFavSchool = ''
+      if (intent && intent.type === 'favorite' && intent.item && intent.item.school) {
+        var pendingEntry = buildFavoriteEntry(intent.item)
+        var pendingKey = favoriteSyncRowKey(pendingEntry)
+        var alreadyInFinal = finalItems.some(function (entry) {
+          return favoriteSyncRowKey(entry) === pendingKey
+        })
+        if (!alreadyInFinal) {
+          finalItems = finalItems.concat([pendingEntry])
+          pendingFavSchool = pendingEntry.school
+        }
+      }
+
+      setFavorites(finalItems)
+      writeStoredFavorites(storage, uid, finalItems)
+      hydratedUserIdRef.current = uid
+
+      var shouldSync = baseNeedsSync || guestAddedCount > 0 || Boolean(pendingFavSchool)
+      var syncOk = true
+
+      if (shouldSync) {
+        var syncRes = await queueFavoritesSync(uid, finalItems)
+        if (loadSeq !== favoritesLoadSeqRef.current) return
+        syncOk = Boolean(syncRes && syncRes.ok)
+      }
+
+      // 仅在云端同步确认成功后清空 favorites:guest，避免重复合并或同步失败丢数据
+      if (syncOk && guestItems.length > 0) {
+        clearGuestFavorites(storage)
+      }
+
+      if (!syncOk) {
+        if (guestItems.length > 0 || pendingFavSchool) {
+          showAppToast('登录成功，但云端同步暂未完成，本地志愿已保留')
+        }
         return
       }
 
-      // 云端确认成功且为空时，才检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
-      var cached = readStoredFavorites(localStorage, uid)
-      if (cached.items.length > 0) {
-        setFavorites(cached.items)
-        writeStoredFavorites(localStorage, uid, cached.items)
-        hydratedUserIdRef.current = uid
-        queueFavoritesSync(uid, cached.items)
-      } else {
-        setFavorites([])
-        hydratedUserIdRef.current = uid
+      // 顺滑衔接复制名单意图
+      if (intent && intent.type === 'copy') {
+        var copyText = formatFavoritesCopyText(finalItems)
+        if (copyText && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(copyText).then(
+            function () {
+              if (guestAddedCount > 0) {
+                showAppToast(`登录成功，已同步本地 ${guestAddedCount} 个志愿并复制 ${finalItems.length} 个志愿名单`)
+              } else {
+                showAppToast(`登录成功，已复制 ${finalItems.length} 个志愿名单到剪贴板`)
+              }
+            },
+            function () {
+              if (guestAddedCount > 0) {
+                showAppToast(`登录成功，已将本地 ${guestAddedCount} 个志愿同步至云端，请再次点击「复制名单」`)
+              } else {
+                showAppToast('登录成功，请再次点击「复制名单」导出')
+              }
+            }
+          )
+        } else {
+          showAppToast(guestAddedCount > 0
+            ? `登录成功，已将本地 ${guestAddedCount} 个志愿同步至云端`
+            : '登录成功，志愿已云端同步')
+        }
+        return
+      }
+
+      if (guestAddedCount > 0 && pendingFavSchool) {
+        showAppToast(`登录成功，已将本地 ${guestAddedCount} 个志愿同步至云端，并已收藏「${pendingFavSchool}」`)
+      } else if (guestAddedCount > 0) {
+        showAppToast(`登录成功，已将本地 ${guestAddedCount} 个志愿同步至云端`)
+      } else if (guestItems.length > 0 && pendingFavSchool) {
+        showAppToast(`登录成功，本地志愿已在云端保存，并已收藏「${pendingFavSchool}」`)
+      } else if (guestItems.length > 0) {
+        showAppToast(`登录成功，本地 ${guestItems.length} 个志愿已在云端保存`)
+      } else if (pendingFavSchool) {
+        showAppToast(`登录成功，已将「${pendingFavSchool}」同步至云端`)
+      } else if (fromModal) {
+        showAppToast('登录成功，志愿将自动同步至云端')
       }
     } catch (e) {
       console.error('加载收藏失败', e)
     }
   }
 
-  function queueFavoritesSync(uid, items) {
-    const snapshot = Array.isArray(items) ? items.slice() : []
-    favoritesSyncQueueRef.current = favoritesSyncQueueRef.current
-      .then(async function () {
-        const res = await syncFavoritesIncrementally(supabase, uid, snapshot)
-        if (!res.ok) {
-          console.error('增量同步收藏失败（已中止后续删除以防数据丢失）', res.stage, res.error)
-        }
-      })
-      .catch(function (err) {
-        console.error('收藏同步队列异常', err)
-      })
-  }
-
   useEffect(function () {
-    // 加载完成且产生明确用户编辑前，严禁覆盖 localStorage 或 Supabase
-    if (!user || hydratedUserIdRef.current !== user.id) return
-    writeStoredFavorites(localStorage, user.id, favorites)
-    if (!favoritesDirtyRef.current) return
-    favoritesDirtyRef.current = false
-    queueFavoritesSync(user.id, favorites)
+    const storage = getBrowserStorage()
+    if (user) {
+      // 加载完成且产生明确用户编辑前，严禁覆盖 localStorage 或 Supabase
+      if (hydratedUserIdRef.current !== user.id) return
+      writeStoredFavorites(storage, user.id, favorites)
+      if (!favoritesDirtyRef.current) return
+      favoritesDirtyRef.current = false
+      queueFavoritesSync(user.id, favorites)
+      return
+    }
+    if (!guestDirtyRef.current) return
+    guestDirtyRef.current = false
+    writeGuestFavorites(storage, favorites)
   }, [favorites, user])
 
   useEffect(function () {
@@ -135,22 +307,29 @@ export default function App() {
 
   useEffect(function checkSession() {
     supabase.auth.getSession().then(function (result) {
-      if (result.data.session) {
-        setLoggedIn(true)
-        loadUserFavorites(result.data.session.user)
+      var session = result && result.data ? result.data.session : null
+      if (session && session.user && session.user.id !== lastHandledUidRef.current) {
+        loadUserFavorites(session.user)
       }
     })
 
     var { data: listener } = supabase.auth.onAuthStateChange(function (event, session) {
-      setLoggedIn(!!session)
-      if (session) {
-        loadUserFavorites(session.user)
-      } else {
+      if (session && session.user) {
+        if (event === 'TOKEN_REFRESHED' && hydratedUserIdRef.current === session.user.id) {
+          setUser(session.user)
+          return
+        }
+        if (session.user.id !== lastHandledUidRef.current) {
+          loadUserFavorites(session.user)
+        }
+      } else if (event === 'SIGNED_OUT' || lastHandledUidRef.current !== null) {
         favoritesLoadSeqRef.current += 1
+        lastHandledUidRef.current = null
         hydratedUserIdRef.current = null
         favoritesDirtyRef.current = false
+        guestDirtyRef.current = false
         setUser(null)
-        setFavorites([])
+        setFavorites(readGuestFavorites(getBrowserStorage()))
       }
     })
 
@@ -158,6 +337,39 @@ export default function App() {
       if (listener && listener.subscription) listener.subscription.unsubscribe()
     }
   }, [])
+
+  const handleLoginSuccess = useCallback((loggedUser) => {
+    signedInFromModalRef.current = true
+    setLoginModal({ open: false, notice: '' })
+    if (loggedUser && loggedUser.id && loggedUser.id !== lastHandledUidRef.current) {
+      loadUserFavorites(loggedUser)
+    }
+  }, [])
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) {
+        console.error('退出登录失败', error)
+        showAppToast('退出登录失败，请稍后重试')
+        return
+      }
+      favoritesLoadSeqRef.current += 1
+      lastHandledUidRef.current = null
+      hydratedUserIdRef.current = null
+      favoritesDirtyRef.current = false
+      guestDirtyRef.current = false
+      pendingIntentRef.current = null
+      signedInFromModalRef.current = false
+      setUser(null)
+      // 绝不删除云端数据，也不清空 favorites:${uid}，恢复展示当前游客本地暂存
+      setFavorites(readGuestFavorites(getBrowserStorage()))
+      showAppToast('已退出登录，当前为游客模式')
+    } catch (err) {
+      console.error('退出登录异常', err)
+      showAppToast('退出登录失败，请稍后重试')
+    }
+  }, [showAppToast])
 
   // '/' shortcut focuses school search bar like Stripe docs
   useEffect(function bindSearchShortcut() {
@@ -266,38 +478,40 @@ export default function App() {
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
+  function markFavoritesDirty() {
+    if (user) {
+      favoritesDirtyRef.current = true
+    } else {
+      guestDirtyRef.current = true
+    }
+  }
+
   function toggleFavorite(item) {
-    favoritesDirtyRef.current = true
+    var targetKey = favoriteSyncRowKey(item)
+    var exists = favorites.some(function (entry) { return favoriteSyncRowKey(entry) === targetKey })
+    if (!exists && !user && favorites.length >= GUEST_MAX_FAVORITES) {
+      openLoginModal(LOGIN_NOTICE_GUEST_LIMIT, { type: 'favorite', item: item })
+      return
+    }
+    markFavoritesDirty()
     setFavorites(function (current) {
-      var exists = current.some(function (entry) { return entry.school === item.school && entry.major === item.major })
-      if (exists) return current.filter(function (entry) { return !(entry.school === item.school && entry.major === item.major) })
-      return [...current, {
-        school: item.school,
-        major: item.major || '',
-        group: item.group || '',
-        city: item.city || '',
-        level: item.level,
-        note: item.note,
-        is985: item.is985,
-        is211: item.is211,
-        isDoubleFirstClass: item.isDoubleFirstClass,
-        dataYears: item.dataYears,
-        ranks: item.ranks,
-        predictedRank: item.predictedRank
-      }]
+      var has = current.some(function (entry) { return favoriteSyncRowKey(entry) === targetKey })
+      if (has) return current.filter(function (entry) { return favoriteSyncRowKey(entry) !== targetKey })
+      if (!user && current.length >= GUEST_MAX_FAVORITES) return current
+      return [...current, buildFavoriteEntry(item)]
     })
   }
 
   function removeFavorite(schoolName, majorName) {
-    favoritesDirtyRef.current = true
+    markFavoritesDirty()
     setFavorites((current) => current.filter(function (item) {
-      if (majorName !== undefined) return !(item.school === schoolName && item.major === majorName)
+      if (majorName !== undefined) return !(item.school === schoolName && (item.major || '') === (majorName || ''))
       return item.school !== schoolName
     }))
   }
 
   function reorderFavorites(fromIndex, toIndex) {
-    favoritesDirtyRef.current = true
+    markFavoritesDirty()
     setFavorites(function (current) {
       var copy = current.slice()
       var item = copy.splice(fromIndex, 1)[0]
@@ -307,7 +521,7 @@ export default function App() {
   }
 
   function sortFavorites() {
-    favoritesDirtyRef.current = true
+    markFavoritesDirty()
     setFavorites(function (current) {
       var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
       var copy = current.slice()
@@ -322,7 +536,7 @@ export default function App() {
   }
 
   function clearFavorites() {
-    favoritesDirtyRef.current = true
+    markFavoritesDirty()
     setFavorites([])
   }
 
@@ -481,7 +695,17 @@ export default function App() {
     })
   }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
 
-  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
+  const handleRequestLogin = useCallback((reason) => {
+    if (reason === 'copy') {
+      openLoginModal(LOGIN_NOTICE_COPY, { type: 'copy' })
+    } else if (reason === 'banner') {
+      openLoginModal(LOGIN_NOTICE_BANNER, null)
+    } else {
+      openLoginModal('', null)
+    }
+  }, [openLoginModal])
+
+  const isGuest = !user
 
   const subjectCounts = candidateCounts[subject] || {}
   const targetCandidateCount = subjectCounts[targetYear] ?? null
@@ -501,6 +725,9 @@ export default function App() {
     <div className="app-shell">
       <Sidebar
         favorites={favorites}
+        isGuest={isGuest}
+        guestMax={GUEST_MAX_FAVORITES}
+        onOpenLogin={() => handleRequestLogin('banner')}
         onRemoveFavorite={removeFavorite}
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
@@ -534,6 +761,9 @@ export default function App() {
 
       <div className="workspace-shell">
         <StripeTopNav
+          user={user}
+          onOpenLogin={() => handleRequestLogin('nav')}
+          onSignOut={handleSignOut}
           favoritesCount={favorites.length}
           counts={counts}
           subject={subject}
@@ -580,6 +810,9 @@ export default function App() {
             {showFavorites ? (
               <FavoritesPage
                 favorites={favorites}
+                isGuest={isGuest}
+                guestMax={GUEST_MAX_FAVORITES}
+                onRequestLogin={handleRequestLogin}
                 onRemove={removeFavorite}
                 onReorder={reorderFavorites}
                 onClear={clearFavorites}
@@ -796,6 +1029,22 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {loginModal.open && (
+        <Login
+          mode="modal"
+          notice={loginModal.notice}
+          onLogin={handleLoginSuccess}
+          onClose={closeLoginModal}
+        />
+      )}
+
+      {appToast && (
+        <div className="stripe-toast" role="status">
+          <Check size={14} />
+          <span>{appToast}</span>
+        </div>
+      )}
     </div>
   )
 }

@@ -6,6 +6,8 @@
  */
 
 export const LEGACY_FAVORITES_STORAGE_KEY = 'favorites'
+export const GUEST_FAVORITES_STORAGE_KEY = 'favorites:guest'
+export const GUEST_MAX_FAVORITES = 5
 
 export function favoritesStorageKey(uid) {
   return uid ? `favorites:${uid}` : LEGACY_FAVORITES_STORAGE_KEY
@@ -13,6 +15,77 @@ export function favoritesStorageKey(uid) {
 
 export function favoriteSyncRowKey(item) {
   return `${String(item?.school || '')}::${String(item?.major || '')}`
+}
+
+export function formatFavoritesCopyText(items) {
+  return (items || [])
+    .map((f, i) => `${i + 1}. ${f.school}${f.major ? ' · ' + f.major : ''}${f.city ? '  ' + f.city : ''}`)
+    .join('\n')
+}
+
+export function readGuestFavorites(storage) {
+  if (!storage) return []
+  try {
+    const raw = storage.getItem(GUEST_FAVORITES_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item) => item && typeof item === 'object' && Boolean(item.school))
+  } catch (_) {
+    return []
+  }
+}
+
+export function writeGuestFavorites(storage, items) {
+  if (!storage || !Array.isArray(items)) return
+  try {
+    storage.setItem(GUEST_FAVORITES_STORAGE_KEY, JSON.stringify(items))
+  } catch (_) {
+    // 忽略配额或隐私模式异常
+  }
+}
+
+export function clearGuestFavorites(storage) {
+  if (!storage) return
+  try {
+    storage.removeItem(GUEST_FAVORITES_STORAGE_KEY)
+  } catch (_) {
+    // 忽略配额或隐私模式异常
+  }
+}
+
+/**
+ * 将游客本地收藏无损合并到云端收藏列表：
+ * - 保留云端已有项的顺序与内容；
+ * - 按 favoriteSyncRowKey 去重，将游客新增项追加到末尾。
+ */
+export function mergeGuestFavorites(cloudItems, guestItems) {
+  const merged = []
+  const seen = new Set()
+
+  for (const item of cloudItems || []) {
+    if (!item || !item.school) continue
+    const key = favoriteSyncRowKey(item)
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(item)
+  }
+
+  const addedItems = []
+  for (const item of guestItems || []) {
+    if (!item || !item.school) continue
+    const key = favoriteSyncRowKey(item)
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(item)
+    addedItems.push(item)
+  }
+
+  return {
+    merged,
+    addedItems,
+    addedCount: addedItems.length
+  }
 }
 
 export function readStoredFavorites(storage, uid) {

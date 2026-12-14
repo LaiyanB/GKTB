@@ -216,6 +216,16 @@ export default function Sidebar(props) {
             <Bookmark size={15} />
             <span>已收藏 <strong className="tabular-nums">{props.favorites ? props.favorites.length : 0}</strong> 个志愿</span>
           </div>
+          {props.isGuest && props.favorites && props.favorites.length > 0 && (
+            <p className="sidebar-guest-note">
+              <span>本机暂存 · 登录后云端同步</span>
+              {props.onOpenLogin && (
+                <button type="button" className="link-btn sidebar-guest-login-link" onClick={props.onOpenLogin}>
+                  去登录
+                </button>
+              )}
+            </p>
+          )}
           <button type="button" className="stripe-cta-primary stripe-cta-sm fav-open-btn" onClick={props.onOpenFavorites}>
             <span>管理志愿清单</span>
             <HoverArrow />
