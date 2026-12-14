@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { ArrowUpDown, Copy, Trash2, Check, GripVertical, ChevronUp, ChevronDown } from 'lucide-react'
-import { formatNumber } from '../utils/predict'
+import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow } from './StripePrimitives'
 
 function StatsBar({ favorites }) {
@@ -21,7 +21,7 @@ function StatsBar({ favorites }) {
   )
 }
 
-export default function FavoritesPage({ favorites, onRemove, onReorder, onClear, onSort, onSelectSchool, onFavorite, isFavorited }) {
+export default function FavoritesPage({ favorites, onRemove, onReorder, onClear, onSort, onSelectSchool, onFavorite, isFavorited, targetYear = DEFAULT_TARGET_YEAR }) {
   const [dragIndex, setDragIndex] = useState(null)
   const [overIndex, setOverIndex] = useState(null)
   const [toast, setToast] = useState('')
@@ -179,7 +179,7 @@ export default function FavoritesPage({ favorites, onRemove, onReorder, onClear,
 
               <div className="fav-card-ranks tabular-nums">
                 <div><span>{latestYear != null ? latestYear : '往年'} 排位</span><strong>{latestRank ? formatNumber(latestRank) : '—'}</strong></div>
-                <div><span>2025 预测</span><strong>{item.predictedRank ? formatNumber(item.predictedRank) : '—'}</strong></div>
+                <div><span>{item.targetYear || targetYear} 预测</span><strong>{item.predictedRank ? formatNumber(item.predictedRank) : '—'}</strong></div>
               </div>
 
               <div className="fav-card-reorder">

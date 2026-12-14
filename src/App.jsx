@@ -449,11 +449,18 @@ export default function App() {
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
+  const subjectCounts = candidateCounts[subject] || {}
+  const targetCandidateCount = subjectCounts[targetYear] ?? null
+  const latestRefYear = Object.keys(subjectCounts)
+    .map(Number)
+    .filter(Boolean)
+    .sort((a, b) => b - a)[0] || null
+  const latestRefCount = latestRefYear ? subjectCounts[latestRefYear] : null
+
   const rankPercentile = (() => {
-    const total = candidateCounts[subject]?.[2025] || 440208
     const r = Number(rank || 0)
-    if (!r || !total) return '—'
-    return `${Math.min(99.99, (r / total) * 100).toFixed(2)}%`
+    if (!r || !targetCandidateCount) return '—'
+    return `${Math.min(99.99, (r / targetCandidateCount) * 100).toFixed(2)}%`
   })()
 
   return (
@@ -508,6 +515,7 @@ export default function App() {
           onFocusSearch={handleFocusSearch}
           onToggleSidebar={function () { setShowSidebar(function (v) { return !v }) }}
           isSubView={Boolean(showFavorites || detailSchool)}
+          targetYear={targetYear}
         />
 
         <main className="workspace">
@@ -547,6 +555,7 @@ export default function App() {
                 onSelectSchool={handleSelectSchool}
                 onFavorite={toggleFavorite}
                 isFavorited={isFavorited}
+                targetYear={targetYear}
               />
             ) : detailSchool ? (
               <>
@@ -562,7 +571,7 @@ export default function App() {
                       <h2>院校历年投档与预测分析</h2>
                     </div>
                   </div>
-                  <SchoolDetail school={detailSchool} majors={detailMajors} onClose={function () { setDetailSchool(null) }} />
+                  <SchoolDetail school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
                 </section>
               </>
             ) : (
@@ -584,7 +593,11 @@ export default function App() {
                         <span>全省排位前</span>
                         <strong className="tabular-nums">{rankPercentile}</strong>
                         <span className="stripe-pill-dot" />
-                        <span>{subjectLabels[subject]} {formatNumber(candidateCounts[subject][2025])} 考生</span>
+                        <span>
+                          {targetCandidateCount != null
+                            ? `${targetYear} ${subjectLabels[subject]} ${formatNumber(targetCandidateCount)} 考生`
+                            : `${targetYear} ${subjectLabels[subject]}基数待公布${latestRefCount != null ? `（${latestRefYear}参考 ${formatNumber(latestRefCount)}）` : ''}`}
+                        </span>
                       </div>
 
                       {/* Stripe Dual-Layer Title Architecture (background solid + foreground blend) */}
@@ -671,7 +684,7 @@ export default function App() {
                         <span className="stripe-title-count tabular-nums">{counts.total} 所匹配院校</span>
                       </h2>
                     </div>
-                    <p className="stripe-section-hint">点击任意院校卡片查看 4 年排位趋势与 2025 预测曲线</p>
+                    <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
 
                   {/* Mobile Sliding Indicator Tabs */}

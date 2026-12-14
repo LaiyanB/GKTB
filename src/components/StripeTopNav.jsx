@@ -15,6 +15,7 @@ import {
   Menu
 } from 'lucide-react'
 import { HoverArrow, MorphChevron } from './StripePrimitives'
+import { DEFAULT_TARGET_YEAR } from '../utils/predict'
 
 const NAV_ITEMS = [
   { id: 'recommend', label: '智能推荐', width: 560 },
@@ -45,7 +46,8 @@ export default function StripeTopNav({
   onApplyPreset,
   onFocusSearch,
   onToggleSidebar,
-  isSubView
+  isSubView,
+  targetYear = DEFAULT_TARGET_YEAR
 }) {
   const [activeIdx, setActiveIdx] = useState(null)
   const [prevIdx, setPrevIdx] = useState(null)
@@ -151,7 +153,7 @@ export default function StripeTopNav({
             <button type="button" className="stripe-brand-btn" onClick={onGoHome}>
               <span className="stripe-brand-mark">粤</span>
               <span className="stripe-brand-title">粤志愿</span>
-              <span className="stripe-brand-pill">2025 广东</span>
+              <span className="stripe-brand-pill">{targetYear} 广东</span>
             </button>
 
             {/* Desktop hover triggers sharing ONE reused morphing container */}

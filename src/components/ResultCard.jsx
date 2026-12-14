@@ -1,4 +1,4 @@
-import { formatNumber, computeTrend } from '../utils/predict'
+import { DEFAULT_TARGET_YEAR, formatNumber, computeTrend } from '../utils/predict'
 import { HoverArrow } from './StripePrimitives'
 
 function SchoolTags({ item }) {
@@ -83,7 +83,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
           <strong className="tabular-nums">{formatNumber(latestRank)}</strong>
         </div>
         <div>
-          <span>{item.targetYear || 2026} 预测</span>
+          <span>{item.targetYear || DEFAULT_TARGET_YEAR} 预测</span>
           <strong className="tabular-nums">{item.predictedRank != null ? formatNumber(item.predictedRank) : '无预测'}</strong>
         </div>
       </div>

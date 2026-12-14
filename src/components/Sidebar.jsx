@@ -1,7 +1,7 @@
 import { useRef, useCallback } from 'react'
 import { Bookmark, X } from 'lucide-react'
 import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
-import { formatNumber } from '../utils/predict'
+import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
 
 export default function Sidebar(props) {
@@ -143,14 +143,30 @@ export default function Sidebar(props) {
           </div>
           <p className="rank-auto-hint">
             {props.hasExactScoreTable
-              ? `已匹配 ${props.targetYear || 2026} 一分一段表，支持手动覆盖`
-              : `暂无 ${props.targetYear || 2026} 一分一段表，已暂停自动换算，请手填官方位次`}
+              ? `已匹配 ${props.targetYear || DEFAULT_TARGET_YEAR} 一分一段表，支持手动覆盖`
+              : `暂无 ${props.targetYear || DEFAULT_TARGET_YEAR} 一分一段表，已暂停自动换算，请手填官方位次`}
           </p>
 
-          <div className="mini-metric">
-            <span>2025 {subjectLabels[props.subject]}基数</span>
-            <strong><RollingNumber value={candidateCounts[props.subject][2025]} formatter={formatNumber} /></strong>
-          </div>
+          {(() => {
+            const ty = props.targetYear || DEFAULT_TARGET_YEAR
+            const subjectCounts = candidateCounts[props.subject] || {}
+            const targetCount = subjectCounts[ty]
+            const refYears = Object.keys(subjectCounts).map(Number).filter(Boolean).sort((a, b) => b - a)
+            const latestRefYear = refYears[0]
+            const latestRefCount = latestRefYear ? subjectCounts[latestRefYear] : null
+            return (
+              <div className="mini-metric">
+                <span>{ty} {subjectLabels[props.subject]}基数</span>
+                {targetCount != null ? (
+                  <strong><RollingNumber value={targetCount} formatter={formatNumber} /></strong>
+                ) : (
+                  <strong>
+                    待公布{latestRefCount != null ? `（${latestRefYear}参考 ${formatNumber(latestRefCount)}）` : ''}
+                  </strong>
+                )}
+              </div>
+            )
+          })()}
         </section>
 
         <section className="panel">
