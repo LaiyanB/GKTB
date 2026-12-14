@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 
-import { records as mockRecords, candidateCounts, subjectLabels } from './data'
-import { classifyRecord, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
+import { candidateCounts, subjectLabels } from './data'
+import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
@@ -134,24 +134,26 @@ export default function App() {
     return function () { window.removeEventListener('keydown', onKeyDown) }
   }, [])
 
+  const targetYear = DEFAULT_TARGET_YEAR
   const offline = useOfflineAdmissions()
-  const { lookupRank, lookupScore, status: segStatus } = useScoreSegments()
+  const { lookupRank, lookupScore, hasExactTable, status: segStatus } = useScoreSegments(targetYear, 'undergraduate')
+  const hasExactScoreTable = hasExactTable(subject)
 
-  // 位次 → 等效分换算（一分一段表未就绪时为 null，分档自动退回位次相对差规则）
+  // 位次 → 等效分换算（仅当存在目标年精确匹配的一分一段表时启用，否则退回位次相对差规则）
   const rankToScoreFor = useCallback(function (subj) {
-    if (segStatus !== 'ready') return null
+    if (segStatus !== 'ready' || !hasExactTable(subj)) return null
     return function (r) { return lookupScore(subj, r) }
-  }, [segStatus, lookupScore])
+  }, [segStatus, hasExactTable, lookupScore])
 
   useEffect(function autoFillRank() {
     if (rankManuallyEdited.current) return
-    if (segStatus === 'ready' && lookupRank) {
+    if (segStatus === 'ready' && hasExactTable(subject) && lookupRank) {
       var rankFromScore = lookupRank(subject, score)
       if (rankFromScore !== null) {
         setRank(String(rankFromScore))
       }
     }
-  }, [subject, score, lookupRank, segStatus])
+  }, [subject, score, lookupRank, hasExactTable, segStatus])
 
   useEffect(function scrollToResultsOnRankChange() {
     if (prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current) {
@@ -172,14 +174,16 @@ export default function App() {
       .catch(function () {})
   }, [])
 
+  // 严格隔离真实数据与加载/失败/空库状态：绝不静默回退到示例数据参与正式推荐或志愿收藏
   const sourceRecords = useMemo(() => {
-    const adapted = adaptAdmissions(offline.records)
-    return adapted.length > 0 ? adapted : mockRecords
-  }, [offline.records])
+    if (offline.status !== 'ready') return []
+    return adaptAdmissions(offline.records)
+  }, [offline.status, offline.records])
 
   const rows = useMemo(() => {
     const toScore = rankToScoreFor(subject)
     return sourceRecords
+      .filter((item) => item.isCurrentActive !== false)
       .filter((item) => item.subject === subject)
       .filter((item) => city === '不限' || item.city === city)
       .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
@@ -189,9 +193,9 @@ export default function App() {
       .filter((item) => !only985 || item.is985)
       .filter((item) => !only211 || item.is211)
       .filter((item) => !onlyDoubleFirstClass || item.isDoubleFirstClass)
-      .map((item) => ({ ...item, ...forecastRecord(item) }))
+      .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
-      .sort((a, b) => a.predictedRank - b.predictedRank)
+      .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
   }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
@@ -199,10 +203,11 @@ export default function App() {
     // 使用该专业自身的历年位次与分档结果，不跨专业拼接数据。
     var bySchool = new Map()
     rows.forEach(function (item) {
-      var list = bySchool.get(item.school)
+      var schoolKey = item.displaySchool || item.school
+      var list = bySchool.get(schoolKey)
       if (!list) {
         list = []
-        bySchool.set(item.school, list)
+        bySchool.set(schoolKey, list)
       }
       list.push(item)
     })
@@ -212,7 +217,7 @@ export default function App() {
       if (representative) results.push(representative)
     })
     return results.sort(function (a, b) {
-      return a.predictedRank - b.predictedRank
+      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
   }, [rows])
 
@@ -304,13 +309,16 @@ export default function App() {
     if (school) {
       setDetailSchool({ ...school, _name: schoolName })
     } else {
-      // Fallback when offline summary hasn't loaded a mock record
-      var matched = sourceRecords.find(function (r) { return r.school === schoolName })
+      // Fallback when offline summary hasn't loaded a record
+      var matched = sourceRecords.find(function (r) {
+        return (r.displaySchool || r.school) === schoolName || r.school === schoolName
+      })
       if (matched) {
+        var displayName = matched.displaySchool || matched.school
         setDetailSchool({
-          school: matched.school,
-          _name: matched.school,
-          province: '广东',
+          school: displayName,
+          _name: displayName,
+          province: matched.province || '',
           city: matched.city || '',
           is_985: matched.is985,
           is_211: matched.is211,
@@ -407,27 +415,35 @@ export default function App() {
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
+    var exactMatched = sourceRecords.filter(function (r) { return (r.displaySchool || r.school) === name })
+    var matchedPool = exactMatched.length > 0
+      ? exactMatched
+      : sourceRecords.filter(function (r) { return r.school === name })
+    var activePool = matchedPool.filter(function (r) { return r.isCurrentActive !== false })
+    var finalPool = activePool.length > 0 ? activePool : matchedPool
     var out = []
-    for (var i = 0; i < sourceRecords.length; i++) {
-      var r = sourceRecords[i]
-      if (r.school !== name) continue
-      var f = forecastRecord(r)
+    for (var i = 0; i < finalPool.length; i++) {
+      var r = finalPool[i]
+      var f = forecastRecord(r, targetYear)
       var c = classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject))
       out.push({
         subject: r.subject,
+        campus: r.campus || '',
         group: r.group,
+        requirement: r.requirement || '',
         major: r.major,
         direction: r.direction,
         ranks: { ...(r.ranks || {}) },
         scores: { ...(r.scores || {}) },
         predictedRank: f.predictedRank,
+        hasPrediction: f.hasPrediction,
         predictedRate: f.predictedRate,
         level: c.level
       })
     }
     return out.sort(function (a, b) {
       if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
-      return (a.predictedRank || 999999) - (b.predictedRank || 999999)
+      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
   }, [detailSchool, sourceRecords, rank, rankToScoreFor])
 
@@ -471,6 +487,8 @@ export default function App() {
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
         electives={electives}
         setElectives={setElectives}
+        targetYear={targetYear}
+        hasExactScoreTable={hasExactScoreTable}
         showSidebar={showSidebar}
         onCloseSidebar={function () { setShowSidebar(false) }}
       />
@@ -672,6 +690,16 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+
+                  {offline.status !== 'ready' && (
+                    <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
+                      <p className="empty-text">
+                        {offline.status === 'loading' && '正在加载真实录取数据，暂不生成推荐…'}
+                        {offline.status === 'empty' && '当前数据库暂无可用录取记录，已暂停推荐（不使用示例数据填充）。'}
+                        {offline.status === 'fallback' && `真实录取数据加载失败（${offline.error || '网络或服务异常'}），已暂停推荐以避免误导。`}
+                      </p>
+                    </div>
+                  )}
 
                   <div className="result-grid">
                     <div className="desktop-columns">

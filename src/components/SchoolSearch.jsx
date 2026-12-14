@@ -347,14 +347,20 @@ function SchoolDetail({ school, majors }) {
                       onClick={function () { setExpandedMajor(isExpanded ? null : idx) }}
                       className={'clickable-row' + (isExpanded ? ' major-row-expanded' : '')}
                     >
-                      <td className="major-name-cell">{m.major}</td>
+                      <td className="major-name-cell">
+                        {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
+                      </td>
                       {years.map(function (y) {
                         var r = m.ranks[y]
                         var s = m.scores && m.scores[y]
                         return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
                       })}
-                      <td className="tabular-nums"><strong>{m.predictedRank ? formatNumber(m.predictedRank) : '-'}</strong></td>
-                      <td><span className={'badge ' + (m.level || '稳')} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level || '-'}</span></td>
+                      <td className="tabular-nums"><strong>{m.predictedRank != null ? formatNumber(m.predictedRank) : '无预测'}</strong></td>
+                      <td>
+                        {m.level
+                          ? <span className={'badge ' + m.level} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level}</span>
+                          : <span>无预测</span>}
+                      </td>
                     </tr>
                     {isExpanded && (
                       <tr className="major-chart-row">

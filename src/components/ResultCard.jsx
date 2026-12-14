@@ -35,7 +35,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
   return (
     <article
       className={`result-card tier-${item.level}`}
-      onClick={function () { onSelectSchool(item.school) }}
+      onClick={function () { onSelectSchool(item.displaySchool || item.school) }}
     >
       <div className="result-head">
         <span className={`badge ${item.level}`}>{item.level}</span>
@@ -55,7 +55,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
       </div>
 
       <h3 className="result-school-heading">
-        <span>{item.school}</span>
+        <span>{item.displaySchool || item.school}</span>
         <HoverArrow size={0.85} className="result-card-arrow" />
       </h3>
 
@@ -83,8 +83,8 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
           <strong className="tabular-nums">{formatNumber(latestRank)}</strong>
         </div>
         <div>
-          <span>2025 预测</span>
-          <strong className="tabular-nums">{formatNumber(item.predictedRank)}</strong>
+          <span>{item.targetYear || 2026} 预测</span>
+          <strong className="tabular-nums">{item.predictedRank != null ? formatNumber(item.predictedRank) : '无预测'}</strong>
         </div>
       </div>
 
