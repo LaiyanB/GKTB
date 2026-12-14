@@ -35,7 +35,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
   return (
     <article
       className={`result-card tier-${item.level}`}
-      onClick={function () { onSelectSchool(item.school) }}
+      onClick={function () { onSelectSchool(item.displaySchool || item.school) }}
     >
       <div className="result-head">
         <span className={`badge ${item.level}`}>{item.level}</span>

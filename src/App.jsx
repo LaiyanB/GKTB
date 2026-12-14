@@ -183,6 +183,7 @@ export default function App() {
   const rows = useMemo(() => {
     const toScore = rankToScoreFor(subject)
     return sourceRecords
+      .filter((item) => item.isCurrentActive !== false)
       .filter((item) => item.subject === subject)
       .filter((item) => city === '不限' || item.city === city)
       .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
@@ -308,13 +309,16 @@ export default function App() {
     if (school) {
       setDetailSchool({ ...school, _name: schoolName })
     } else {
-      // Fallback when offline summary hasn't loaded a mock record
-      var matched = sourceRecords.find(function (r) { return r.school === schoolName })
+      // Fallback when offline summary hasn't loaded a record
+      var matched = sourceRecords.find(function (r) {
+        return (r.displaySchool || r.school) === schoolName || r.school === schoolName
+      })
       if (matched) {
+        var displayName = matched.displaySchool || matched.school
         setDetailSchool({
-          school: matched.school,
-          _name: matched.school,
-          province: '广东',
+          school: displayName,
+          _name: displayName,
+          province: matched.province || '',
           city: matched.city || '',
           is_985: matched.is985,
           is_211: matched.is211,
@@ -411,10 +415,15 @@ export default function App() {
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
+    var exactMatched = sourceRecords.filter(function (r) { return (r.displaySchool || r.school) === name })
+    var matchedPool = exactMatched.length > 0
+      ? exactMatched
+      : sourceRecords.filter(function (r) { return r.school === name })
+    var activePool = matchedPool.filter(function (r) { return r.isCurrentActive !== false })
+    var finalPool = activePool.length > 0 ? activePool : matchedPool
     var out = []
-    for (var i = 0; i < sourceRecords.length; i++) {
-      var r = sourceRecords[i]
-      if (r.school !== name) continue
+    for (var i = 0; i < finalPool.length; i++) {
+      var r = finalPool[i]
       var f = forecastRecord(r, targetYear)
       var c = classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject))
       out.push({
