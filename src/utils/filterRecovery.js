@@ -114,7 +114,7 @@ export function evaluateRecommendations(preparedRecords, rawFilters = {}) {
   const deduped = []
   for (const list of bySchool.values()) {
     const representative = pickSchoolRepresentative(list)
-    if (representative) deduped.push(representative)
+    if (representative) deduped.push({ ...representative, matchedMajorCount: list.length })
   }
   deduped.sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
 

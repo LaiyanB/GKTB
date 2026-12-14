@@ -240,5 +240,6 @@ test('真实全量数据端到端验证：全国动态区域与救场测算和�
     assert.ok(s.restoredCount > 0)
     const verified = evaluateRecommendations(prepared, s.nextFilters)
     assert.equal(verified.counts.total, s.restoredCount)
+    assert.ok(verified.deduped.every((item) => Number(item.matchedMajorCount) >= 1))
   }
 })
