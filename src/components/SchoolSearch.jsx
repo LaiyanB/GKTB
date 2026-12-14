@@ -299,6 +299,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
     var list = [...yearSet].filter(Boolean).sort(function (a, b) { return b - a }).slice(0, 4).map(String)
     return list.length > 0 ? list : ['2024', '2023', '2022', '2021']
   }, [filteredMajors, targetYear])
+  const hasCurrent = filteredMajors.some(m => m.isCurrentActive)
   var [expandedMajor, setExpandedMajor] = useState(null)
 
   return (
@@ -332,7 +333,10 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
         </div>
       )}
 
-      {school.subjects && school.subjects[activeSubject] && (
+      {filteredMajors.length > 0 && !hasCurrent && (
+        <p className="sch-empty">该科类仅有历史记录，当前招生资格未确认，不参与预测与分档。</p>
+      )}
+      {hasCurrent && school.subjects && school.subjects[activeSubject] && (
         <SchoolRankChart subjectData={school.subjects[activeSubject]} subject={activeSubject} targetYear={targetYear} />
       )}
 
@@ -342,7 +346,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
 
       {filteredMajors.length > 0 && (
         <div className="sch-majors-table-wrap">
-          <p className="sch-section-label">各专业历年投档排位（点击行可展开该专业趋势图，预测基于现有历史数据估算）</p>
+          <p className="sch-section-label">各专业历年投档排位（点击当前专业可展开趋势图，预测基于现有历史数据估算）</p>
           <table className="sch-table sch-majors-table">
             <thead>
               <tr>
@@ -353,17 +357,18 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
               </tr>
             </thead>
             <tbody>
-              {filteredMajors.map(function (m, idx) {
+              {filteredMajors.map(function (m) {
                 var majorSubjectData = {}
                 Object.keys(m.ranks || {}).forEach(function (y) { majorSubjectData[y] = { min_rank: m.ranks[y] } })
-                var isExpanded = expandedMajor === idx
+                var isExpanded = m.isCurrentActive && expandedMajor === m.id
                 return (
-                  <React.Fragment key={idx}>
+                  <React.Fragment key={m.id}>
                     <tr
-                      onClick={function () { setExpandedMajor(isExpanded ? null : idx) }}
-                      className={'clickable-row' + (isExpanded ? ' major-row-expanded' : '')}
+                      onClick={m.isCurrentActive ? () => setExpandedMajor(isExpanded ? null : m.id) : undefined}
+                      className={m.isCurrentActive ? 'clickable-row' + (isExpanded ? ' major-row-expanded' : '') : ''}
                     >
                       <td className="major-name-cell">
+                        {!m.isCurrentActive && <strong>仅历史（截至 {m.latestYear}） · </strong>}
                         {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
                       </td>
                       {years.map(function (y) {
@@ -375,7 +380,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
                       <td>
                         {m.level
                           ? <span className={'badge ' + m.level} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level}</span>
-                          : <span>无预测</span>}
+                          : <span>{m.isCurrentActive ? '未分档' : '仅历史'}</span>}
                       </td>
                     </tr>
                     {isExpanded && (

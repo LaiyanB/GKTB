@@ -60,7 +60,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
       </h3>
 
       <SchoolTags item={item} />
-      <p className="major-line">{item.group ? `${item.group} 组 · ` : ''}{item.major}</p>
+      <p className="major-line">{item.group ? `${item.group} 组 · ` : ''}{item.campus ? '[' + item.campus + '] ' : ''}{item.major}</p>
 
       {(latestPlan || latestTuition) && (
         <div className="card-meta-strip">

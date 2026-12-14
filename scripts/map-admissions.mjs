@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { BRANCH_CAMPUS_LOCATIONS, extractBranchCampus, formatSchoolWithCampus, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 import { PROJECT_985, PROJECT_211, DOUBLE_FIRST_CLASS, UNIVERSITY_LOCATION_PATCH } from './university-static.mjs'
 
 const root = process.cwd()
@@ -68,74 +69,6 @@ function normalizeSchoolName(value) {
     .replace(/\(.*?少数民族.*?\)/g, '')
     .replace(/\(.*?\)/g, '')
     .trim()
-}
-
-const OVERSEAS_CAMPUS_RE = /大学.{0,12}分校|学院.{0,12}分校|马来西亚/
-
-const BRANCH_CAMPUS_LOCATIONS = {
-  '深圳': { province: '广东', city: '深圳' },
-  '威海': { province: '山东', city: '威海' },
-  '珠海校区': { province: '广东', city: '珠海' },
-  '苏州校区': { province: '江苏', city: '苏州' },
-  '北京': { province: '北京', city: '北京' },
-  '武汉': { province: '湖北', city: '武汉' },
-  '华东': { province: '山东', city: '青岛' },
-  '东莞': { province: '广东', city: '东莞' },
-  '马来西亚分校': { province: '马来西亚', city: '雪兰莪' }
-}
-
-function extractBranchCampus(rawSchool, major = '') {
-  const s = String(rawSchool || '').replace(/（/g, '(').replace(/）/g, ')').trim()
-  const parenMatch = s.match(/\(([^()]+)\)/)
-  if (parenMatch) {
-    const inner = parenMatch[1].trim()
-    if (!/中外合作|联合培养|协同培养|地方专项|少数民族|高收费|艺术|体育/.test(inner)) {
-      // 例如「中国石油大学（北京）克拉玛依校区」，normalizeSchoolName 已保留「克拉玛依校区」
-      if (s.includes('克拉玛依校区')) return ''
-      return inner
-    }
-  }
-  const m = String(major || '')
-  if (s === '北京师范大学' && /珠海校区/.test(m)) return '珠海校区'
-  if (s === '厦门大学' && /马来西亚/.test(m)) return '马来西亚分校'
-  return ''
-}
-
-function formatSchoolWithCampus(school, branchCampus) {
-  if (!branchCampus) return school
-  if (String(school || '').includes(branchCampus)) return school
-  return `${school}（${branchCampus}）`
-}
-
-function extractCampus(rawSchool, major = '') {
-  const branch = extractBranchCampus(rawSchool, major)
-  if (branch) return branch
-
-  const m = String(major || '')
-  // 1. 标准「办学地点：XX校区」格式，截断至「校区/分校」避免把住宿费/培养说明拼进校区名
-  const locMatch = m.match(/办学地点[：:]\s*([^\s；;，,。、（）()]*?(?:校区|分校))/)
-  if (locMatch && !OVERSEAS_CAMPUS_RE.test(locMatch[1])) {
-    const cleaned = locMatch[1].replace(/^第一[、,至二三四\d]*学年/, '').trim()
-    if (cleaned && cleaned.length <= 14 && /(?:校区|分校)$/.test(cleaned)) {
-      return cleaned
-    }
-  }
-
-  // 2. 兼容 2022 等无「办学地点：」前缀格式，例如「电气工程及其自动化（兴庆校区）」
-  const parens = [...m.matchAll(/[（(]([^（）()]+)[）)]/g)]
-  for (let i = parens.length - 1; i >= 0; i -= 1) {
-    const inner = parens[i][1].trim()
-    if (OVERSEAS_CAMPUS_RE.test(inner)) continue
-    if (/^[\u4e00-\u9fa5A-Za-z0-9·]{1,12}(?:校区|分校)$/.test(inner)) {
-      return inner
-    }
-    const sub = inner.match(/(?:^|[；;，,。、]|学年)([\u4e00-\u9fa5A-Za-z0-9·]{1,10}(?:校区|分校))/)
-    if (sub && !OVERSEAS_CAMPUS_RE.test(sub[1])) {
-      return sub[1]
-    }
-  }
-
-  return ''
 }
 
 function num(value) {
@@ -283,7 +216,7 @@ const sourceSummary = {}
 function collectUniversity(rawSchool, patch = {}) {
   const baseSchool = normalizeSchoolName(rawSchool)
   if (!baseSchool) return
-  const branchCampus = patch.branchCampus ?? extractBranchCampus(rawSchool, patch.major || '')
+  const branchCampus = patch.branchCampus ?? extractBranchCampus({ raw_school: rawSchool, school: baseSchool, major: patch.major })
   const displaySchool = formatSchoolWithCampus(baseSchool, branchCampus)
   const tags = staticTags(baseSchool)
   const branchLoc = branchCampus ? (BRANCH_CAMPUS_LOCATIONS[branchCampus] || { province: '', city: '' }) : { province: '', city: '' }
@@ -400,11 +333,8 @@ for (const record of raw.records) {
 
   // 使用数据列中的科类（覆盖文件名推断，解决2024混合科类问题）
   const subjectVal = subject(subjText, record.inferred_subject)
-  const branchCampus = extractBranchCampus(rawSchool, major)
-  const displaySchool = formatSchoolWithCampus(school, branchCampus)
-  const campus = extractCampus(rawSchool, major)
-
-  const branchLoc = branchCampus ? (BRANCH_CAMPUS_LOCATIONS[branchCampus] || { province: '', city: '' }) : { province: '', city: '' }
+  const branchLoc = resolveAdmissionUnit({ raw_school: rawSchool, school, major, year: record.inferred_year })
+  const { branch_campus: branchCampus, display_school: displaySchool, campus } = branchLoc
   const location = patchedLocation(school)
   const province = first(branchLoc.province, provinceField, location.province)
   const city = normalizeCity(first(branchLoc.city, cityField, location.city, inferCity(rawSchool || school)))

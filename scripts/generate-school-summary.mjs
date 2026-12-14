@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { BRANCH_CAMPUS_LOCATIONS, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 
 const root = process.cwd()
 const admissionsPath = path.join(root, 'data', 'normalized', 'admissions.json')
@@ -34,7 +35,11 @@ for (const u of universities.records) {
 // For each display_school+subject+year, pick the lowest score and its corresponding rank
 const schoolMap = new Map() // displaySchool -> { school, base_school, branch_campus, province, city, is_*, subjects: { subject: { year: { min_score, min_rank } } } }
 
-for (const rec of admissions.records) {
+for (const row of admissions.records) {
+  if (row.batch !== '本科批' || !row.major || /^(院校)?专业组/.test(row.major.trim())) continue
+  if (row.record_level && row.record_level !== 'major') continue
+  if (!row.requirement?.startsWith(row.subject === 'physics' ? '首选物理' : '首选历史')) continue
+  const rec = { ...row, ...resolveAdmissionUnit(row) }
   if (!rec.school) continue
   if (!rec.subject || (rec.subject !== 'physics' && rec.subject !== 'history')) continue
   if (!rec.year) continue
@@ -48,8 +53,8 @@ for (const rec of admissions.records) {
       school: schoolKey,
       base_school: rec.school,
       branch_campus: rec.branch_campus || '',
-      province: rec.province || meta.province,
-      city: rec.city || meta.city,
+      province: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.province || rec.province || meta.province,
+      city: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.city || rec.city || meta.city,
       is_985: meta.is_985,
       is_211: meta.is_211,
       is_double_first_class: meta.is_double_first_class,
