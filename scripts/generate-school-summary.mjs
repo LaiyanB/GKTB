@@ -30,28 +30,32 @@ for (const u of universities.records) {
   })
 }
 
-// Aggregate by school → subject → year
-// For each school+subject+year, pick the lowest score and its corresponding rank
-const schoolMap = new Map() // school -> { province, city, is_*, subjects: { subject: { year: { min_score, min_rank } } } }
+// Aggregate by independent display_school (preserving branch campuses like 哈工大深圳/威海) → subject → year
+// For each display_school+subject+year, pick the lowest score and its corresponding rank
+const schoolMap = new Map() // displaySchool -> { school, base_school, branch_campus, province, city, is_*, subjects: { subject: { year: { min_score, min_rank } } } }
 
 for (const rec of admissions.records) {
   if (!rec.school) continue
   if (!rec.subject || (rec.subject !== 'physics' && rec.subject !== 'history')) continue
   if (!rec.year) continue
 
-  let entry = schoolMap.get(rec.school)
+  const schoolKey = rec.display_school || rec.school
+
+  let entry = schoolMap.get(schoolKey)
   if (!entry) {
-    const meta = uniMap.get(rec.school) || { province: '', city: '', is_985: false, is_211: false, is_double_first_class: false }
+    const meta = uniMap.get(schoolKey) || uniMap.get(rec.school) || { province: '', city: '', is_985: false, is_211: false, is_double_first_class: false }
     entry = {
-      school: rec.school,
-      province: meta.province,
-      city: meta.city,
+      school: schoolKey,
+      base_school: rec.school,
+      branch_campus: rec.branch_campus || '',
+      province: rec.province || meta.province,
+      city: rec.city || meta.city,
       is_985: meta.is_985,
       is_211: meta.is_211,
       is_double_first_class: meta.is_double_first_class,
       subjects: {}
     }
-    schoolMap.set(rec.school, entry)
+    schoolMap.set(schoolKey, entry)
   }
 
   // Init subject group

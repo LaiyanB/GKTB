@@ -70,20 +70,71 @@ function normalizeSchoolName(value) {
     .trim()
 }
 
-function extractCampus(rawSchool, major = '') {
+const OVERSEAS_CAMPUS_RE = /大学.{0,12}分校|学院.{0,12}分校|马来西亚/
+
+const BRANCH_CAMPUS_LOCATIONS = {
+  '深圳': { province: '广东', city: '深圳' },
+  '威海': { province: '山东', city: '威海' },
+  '珠海校区': { province: '广东', city: '珠海' },
+  '苏州校区': { province: '江苏', city: '苏州' },
+  '北京': { province: '北京', city: '北京' },
+  '武汉': { province: '湖北', city: '武汉' },
+  '华东': { province: '山东', city: '青岛' },
+  '东莞': { province: '广东', city: '东莞' },
+  '马来西亚分校': { province: '马来西亚', city: '雪兰莪' }
+}
+
+function extractBranchCampus(rawSchool, major = '') {
   const s = String(rawSchool || '').replace(/（/g, '(').replace(/）/g, ')').trim()
   const parenMatch = s.match(/\(([^()]+)\)/)
   if (parenMatch) {
     const inner = parenMatch[1].trim()
     if (!/中外合作|联合培养|协同培养|地方专项|少数民族|高收费|艺术|体育/.test(inner)) {
+      // 例如「中国石油大学（北京）克拉玛依校区」，normalizeSchoolName 已保留「克拉玛依校区」
+      if (s.includes('克拉玛依校区')) return ''
       return inner
     }
   }
   const m = String(major || '')
-  const locMatch = m.match(/办学地点[：:]\s*([^；;）)]+)/)
-  if (locMatch && /校区|分校/.test(locMatch[1])) {
-    return locMatch[1].trim()
+  if (s === '北京师范大学' && /珠海校区/.test(m)) return '珠海校区'
+  if (s === '厦门大学' && /马来西亚/.test(m)) return '马来西亚分校'
+  return ''
+}
+
+function formatSchoolWithCampus(school, branchCampus) {
+  if (!branchCampus) return school
+  if (String(school || '').includes(branchCampus)) return school
+  return `${school}（${branchCampus}）`
+}
+
+function extractCampus(rawSchool, major = '') {
+  const branch = extractBranchCampus(rawSchool, major)
+  if (branch) return branch
+
+  const m = String(major || '')
+  // 1. 标准「办学地点：XX校区」格式，截断至「校区/分校」避免把住宿费/培养说明拼进校区名
+  const locMatch = m.match(/办学地点[：:]\s*([^\s；;，,。、（）()]*?(?:校区|分校))/)
+  if (locMatch && !OVERSEAS_CAMPUS_RE.test(locMatch[1])) {
+    const cleaned = locMatch[1].replace(/^第一[、,至二三四\d]*学年/, '').trim()
+    if (cleaned && cleaned.length <= 14 && /(?:校区|分校)$/.test(cleaned)) {
+      return cleaned
+    }
   }
+
+  // 2. 兼容 2022 等无「办学地点：」前缀格式，例如「电气工程及其自动化（兴庆校区）」
+  const parens = [...m.matchAll(/[（(]([^（）()]+)[）)]/g)]
+  for (let i = parens.length - 1; i >= 0; i -= 1) {
+    const inner = parens[i][1].trim()
+    if (OVERSEAS_CAMPUS_RE.test(inner)) continue
+    if (/^[\u4e00-\u9fa5A-Za-z0-9·]{1,12}(?:校区|分校)$/.test(inner)) {
+      return inner
+    }
+    const sub = inner.match(/(?:^|[；;，,。、]|学年)([\u4e00-\u9fa5A-Za-z0-9·]{1,10}(?:校区|分校))/)
+    if (sub && !OVERSEAS_CAMPUS_RE.test(sub[1])) {
+      return sub[1]
+    }
+  }
+
   return ''
 }
 
@@ -230,14 +281,19 @@ const unknownColumns = new Set()
 const sourceSummary = {}
 
 function collectUniversity(rawSchool, patch = {}) {
-  const school = normalizeSchoolName(rawSchool)
-  if (!school) return
-  const tags = staticTags(school)
-  const location = patchedLocation(school)
+  const baseSchool = normalizeSchoolName(rawSchool)
+  if (!baseSchool) return
+  const branchCampus = patch.branchCampus ?? extractBranchCampus(rawSchool, patch.major || '')
+  const displaySchool = formatSchoolWithCampus(baseSchool, branchCampus)
+  const tags = staticTags(baseSchool)
+  const branchLoc = branchCampus ? (BRANCH_CAMPUS_LOCATIONS[branchCampus] || { province: '', city: '' }) : { province: '', city: '' }
+  const location = patchedLocation(baseSchool)
 
-  if (!universities.has(school)) {
-    universities.set(school, {
-      school,
+  if (!universities.has(displaySchool)) {
+    universities.set(displaySchool, {
+      school: displaySchool,
+      base_school: baseSchool,
+      branch_campus: branchCampus,
       aliases: [],
       province: '',
       city: '',
@@ -245,11 +301,11 @@ function collectUniversity(rawSchool, patch = {}) {
     })
   }
 
-  const current = universities.get(school)
-  if (rawSchool && rawSchool !== school && !current.aliases.includes(rawSchool)) current.aliases.push(rawSchool)
+  const current = universities.get(displaySchool)
+  if (rawSchool && rawSchool !== displaySchool && !current.aliases.includes(rawSchool)) current.aliases.push(rawSchool)
 
-  current.province = first(patch.province, current.province, location.province)
-  current.city = first(patch.city, current.city, location.city)
+  current.province = first(branchLoc.province, patch.province, current.province, location.province)
+  current.city = first(branchLoc.city, patch.city, current.city, location.city)
   current.is_985 = tags.is_985
   current.is_211 = tags.is_211
   current.is_double_first_class = tags.is_double_first_class
@@ -344,21 +400,26 @@ for (const record of raw.records) {
 
   // 使用数据列中的科类（覆盖文件名推断，解决2024混合科类问题）
   const subjectVal = subject(subjText, record.inferred_subject)
+  const branchCampus = extractBranchCampus(rawSchool, major)
+  const displaySchool = formatSchoolWithCampus(school, branchCampus)
   const campus = extractCampus(rawSchool, major)
 
+  const branchLoc = branchCampus ? (BRANCH_CAMPUS_LOCATIONS[branchCampus] || { province: '', city: '' }) : { province: '', city: '' }
   const location = patchedLocation(school)
-  const province = first(provinceField, location.province)
-  const city = normalizeCity(first(cityField, location.city, inferCity(rawSchool || school)))
+  const province = first(branchLoc.province, provinceField, location.province)
+  const city = normalizeCity(first(branchLoc.city, cityField, location.city, inferCity(rawSchool || school)))
   const tags = staticTags(school)
 
-  collectUniversity(rawSchool, { province, city })
+  collectUniversity(rawSchool, { branchCampus, major, province, city })
 
   admissions.push({
     id: admissions.length + 1,
     year: record.inferred_year,
     subject: subjectVal,
     school,
+    display_school: displaySchool,
     raw_school: rawSchool,
+    branch_campus: branchCampus,
     campus,
     major_group: groupField,
     major_code: majorCodeField,
@@ -413,7 +474,7 @@ for (const school of PROJECT_985) collectUniversity(school)
 const universityRows = [...universities.values()].sort((a, b) => a.school.localeCompare(b.school, 'zh-CN'))
 const bySchool = new Map(universityRows.map((item) => [item.school, item]))
 const enrichedAdmissions = admissions.map((item) => {
-  const u = bySchool.get(item.school) || {}
+  const u = bySchool.get(item.display_school) || bySchool.get(item.school) || {}
   return {
     ...item,
     province: first(item.province, u.province),
@@ -424,7 +485,7 @@ const enrichedAdmissions = admissions.map((item) => {
   }
 })
 
-// 全局去重：按年度+科类+批次+轮次+计划类型+院校/校区+专业组+专业+位次去重，避免跨校区/跨组误删
+// 全局去重：按年度+科类+批次+轮次+计划类型+独立院校(含分校)+办学校区+专业组+专业+位次去重，避免跨校区/跨组误删
 const seenDedup = new Set()
 const dedupedAdmissions = enrichedAdmissions.filter((rec) => {
   const key = [
@@ -433,7 +494,7 @@ const dedupedAdmissions = enrichedAdmissions.filter((rec) => {
     rec.batch || '',
     rec.round || '',
     rec.admission_type || '',
-    rec.school,
+    rec.display_school || rec.school,
     rec.campus || '',
     rec.major_group || '',
     rec.major_code || rec.major,
