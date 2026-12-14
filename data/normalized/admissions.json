@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T13:57:09.514Z",
+  "generated_at": "2026-12-14T14:32:48.207Z",
   "total": 68014,
   "records": [
     {
@@ -979950,7 +979950,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50396,
@@ -979980,7 +979984,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50397,
@@ -980010,7 +980018,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50398,
@@ -980730,7 +980742,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50422,
@@ -980760,7 +980776,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50423,
@@ -980790,7 +980810,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50424,
@@ -980820,7 +980844,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50425,
@@ -980850,7 +980878,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50426,
@@ -980880,7 +980912,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50427,
@@ -980910,7 +980946,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50428,
@@ -980940,7 +980980,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50429,
@@ -980970,7 +981014,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50430,
@@ -981000,7 +981048,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50431,
@@ -981030,7 +981082,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50432,
@@ -981060,7 +981116,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50433,
@@ -981090,7 +981150,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50434,
@@ -981120,7 +981184,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50435,
@@ -981150,7 +981218,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 670,
+      "rank_segment_max": 750
     },
     {
       "id": 50436,
@@ -1012770,7 +1012842,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 525,
+      "rank_segment_max": 525
     },
     {
       "id": 51491,
@@ -1012800,7 +1012876,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 519,
+      "rank_segment_max": 519
     },
     {
       "id": 51492,
@@ -1029720,7 +1029800,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 507,
+      "rank_segment_max": 507
     },
     {
       "id": 52056,
@@ -1044150,7 +1044234,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 486,
+      "rank_segment_max": 486
     },
     {
       "id": 52537,
@@ -1044180,7 +1044268,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 485,
+      "rank_segment_max": 485
     },
     {
       "id": 52538,
@@ -1044210,7 +1044302,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 484,
+      "rank_segment_max": 484
     },
     {
       "id": 52539,
@@ -1058760,7 +1058856,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 508,
+      "rank_segment_max": 508
     },
     {
       "id": 53024,
@@ -1058790,7 +1058890,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 503,
+      "rank_segment_max": 503
     },
     {
       "id": 53025,
@@ -1058820,7 +1058924,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 501,
+      "rank_segment_max": 501
     },
     {
       "id": 53026,
@@ -1058850,7 +1058958,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 500,
+      "rank_segment_max": 500
     },
     {
       "id": 53027,
@@ -1058880,7 +1058992,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 531,
+      "rank_segment_max": 531
     },
     {
       "id": 53028,
@@ -1058910,7 +1059026,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 520,
+      "rank_segment_max": 520
     },
     {
       "id": 53029,
@@ -1058940,7 +1059060,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 518,
+      "rank_segment_max": 518
     },
     {
       "id": 53030,
@@ -1058970,7 +1059094,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 514,
+      "rank_segment_max": 514
     },
     {
       "id": 53031,
@@ -1059000,7 +1059128,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 513,
+      "rank_segment_max": 513
     },
     {
       "id": 53032,
@@ -1089630,7 +1089762,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 496,
+      "rank_segment_max": 496
     },
     {
       "id": 54055,
@@ -1089660,7 +1089796,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 494,
+      "rank_segment_max": 494
     },
     {
       "id": 54056,
@@ -1089690,7 +1089830,11 @@
       "requirement": "首选历史，再选思想政治",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 501,
+      "rank_segment_max": 501
     },
     {
       "id": 54057,
@@ -1089720,7 +1089864,11 @@
       "requirement": "首选历史，再选不限",
       "tuition": "",
       "source_file": "2023_历史类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 484,
+      "rank_segment_max": 484
     },
     {
       "id": 54058,
@@ -1133280,7 +1133428,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 700,
+      "rank_segment_max": 750
     },
     {
       "id": 55534,
@@ -1133310,7 +1133462,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 700,
+      "rank_segment_max": 750
     },
     {
       "id": 55535,
@@ -1133340,7 +1133496,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 700,
+      "rank_segment_max": 750
     },
     {
       "id": 55536,
@@ -1136370,7 +1136530,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 700,
+      "rank_segment_max": 750
     },
     {
       "id": 55637,
@@ -1136400,7 +1136564,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": true,
+      "rank_segment_min": 700,
+      "rank_segment_max": 750
     },
     {
       "id": 55638,
@@ -1238160,7 +1238328,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 574,
+      "rank_segment_max": 574
     },
     {
       "id": 59031,
@@ -1238190,7 +1238362,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 568,
+      "rank_segment_max": 568
     },
     {
       "id": 59032,
@@ -1238220,7 +1238396,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 560,
+      "rank_segment_max": 560
     },
     {
       "id": 59033,
@@ -1238250,7 +1238430,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 592,
+      "rank_segment_max": 592
     },
     {
       "id": 59034,
@@ -1238280,7 +1238464,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 591,
+      "rank_segment_max": 591
     },
     {
       "id": 59035,
@@ -1238310,7 +1238498,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 588,
+      "rank_segment_max": 588
     },
     {
       "id": 59036,
@@ -1238340,7 +1238532,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 572,
+      "rank_segment_max": 572
     },
     {
       "id": 59037,
@@ -1238370,7 +1238566,11 @@
       "requirement": "首选物理，再选化学",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 548,
+      "rank_segment_max": 548
     },
     {
       "id": 59038,
@@ -1283520,7 +1283720,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 539,
+      "rank_segment_max": 539
     },
     {
       "id": 60543,
@@ -1283550,7 +1283754,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 538,
+      "rank_segment_max": 538
     },
     {
       "id": 60544,
@@ -1283580,7 +1283788,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 561,
+      "rank_segment_max": 561
     },
     {
       "id": 60545,
@@ -1283610,7 +1283822,11 @@
       "requirement": "首选物理，再选化学",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 546,
+      "rank_segment_max": 546
     },
     {
       "id": 60546,
@@ -1283640,7 +1283856,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 530,
+      "rank_segment_max": 530
     },
     {
       "id": 60547,
@@ -1321920,7 +1322140,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 496,
+      "rank_segment_max": 496
     },
     {
       "id": 61823,
@@ -1321950,7 +1322174,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 493,
+      "rank_segment_max": 493
     },
     {
       "id": 61824,
@@ -1321980,7 +1322208,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 492,
+      "rank_segment_max": 492
     },
     {
       "id": 61825,
@@ -1322010,7 +1322242,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 491,
+      "rank_segment_max": 491
     },
     {
       "id": 61826,
@@ -1322040,7 +1322276,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 491,
+      "rank_segment_max": 491
     },
     {
       "id": 61827,
@@ -1322070,7 +1322310,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 491,
+      "rank_segment_max": 491
     },
     {
       "id": 61828,
@@ -1322100,7 +1322344,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 491,
+      "rank_segment_max": 491
     },
     {
       "id": 61829,
@@ -1322130,7 +1322378,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 491,
+      "rank_segment_max": 491
     },
     {
       "id": 61830,
@@ -1322160,7 +1322412,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 487,
+      "rank_segment_max": 487
     },
     {
       "id": 61831,
@@ -1358790,7 +1359046,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 539,
+      "rank_segment_max": 539
     },
     {
       "id": 63052,
@@ -1358820,7 +1359080,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 539,
+      "rank_segment_max": 539
     },
     {
       "id": 63053,
@@ -1358850,7 +1359114,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 538,
+      "rank_segment_max": 538
     },
     {
       "id": 63054,
@@ -1358880,7 +1359148,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 534,
+      "rank_segment_max": 534
     },
     {
       "id": 63055,
@@ -1358910,7 +1359182,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 534,
+      "rank_segment_max": 534
     },
     {
       "id": 63056,
@@ -1358940,7 +1359216,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 532,
+      "rank_segment_max": 532
     },
     {
       "id": 63057,
@@ -1358970,7 +1359250,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 531,
+      "rank_segment_max": 531
     },
     {
       "id": 63058,
@@ -1359000,7 +1359284,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 530,
+      "rank_segment_max": 530
     },
     {
       "id": 63059,
@@ -1359030,7 +1359318,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 530,
+      "rank_segment_max": 530
     },
     {
       "id": 63060,
@@ -1359060,7 +1359352,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 530,
+      "rank_segment_max": 530
     },
     {
       "id": 63061,
@@ -1359090,7 +1359386,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 530,
+      "rank_segment_max": 530
     },
     {
       "id": 63062,
@@ -1359120,7 +1359420,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 533,
+      "rank_segment_max": 533
     },
     {
       "id": 63063,
@@ -1359150,7 +1359454,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 529,
+      "rank_segment_max": 529
     },
     {
       "id": 63064,
@@ -1359180,7 +1359488,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 528,
+      "rank_segment_max": 528
     },
     {
       "id": 63065,
@@ -1359210,7 +1359522,11 @@
       "requirement": "首选物理，再选化学",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 528,
+      "rank_segment_max": 528
     },
     {
       "id": 63066,
@@ -1359240,7 +1359556,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 522,
+      "rank_segment_max": 522
     },
     {
       "id": 63067,
@@ -1359270,7 +1359590,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 520,
+      "rank_segment_max": 520
     },
     {
       "id": 63068,
@@ -1359300,7 +1359624,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 520,
+      "rank_segment_max": 520
     },
     {
       "id": 63069,
@@ -1359330,7 +1359658,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 517,
+      "rank_segment_max": 517
     },
     {
       "id": 63070,
@@ -1430820,7 +1431152,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 500,
+      "rank_segment_max": 500
     },
     {
       "id": 65459,
@@ -1430850,7 +1431186,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 499,
+      "rank_segment_max": 499
     },
     {
       "id": 65460,
@@ -1430880,7 +1431220,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 504,
+      "rank_segment_max": 504
     },
     {
       "id": 65461,
@@ -1430910,7 +1431254,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 503,
+      "rank_segment_max": 503
     },
     {
       "id": 65462,
@@ -1430940,7 +1431288,11 @@
       "requirement": "首选物理，再选不限",
       "tuition": "",
       "source_file": "2023_物理类_本科批_录取分数线.xlsx",
-      "source_sheet": "Sheet1"
+      "source_sheet": "Sheet1",
+      "rank_source": "score_segments",
+      "rank_is_estimated": false,
+      "rank_segment_min": 484,
+      "rank_segment_max": 484
     },
     {
       "id": 65463,
