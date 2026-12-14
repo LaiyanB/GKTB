@@ -1,8 +1,13 @@
 import fs from 'fs'
 import path from 'path'
-import { BRANCH_CAMPUS_LOCATIONS, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
+import { BRANCH_CAMPUS_LOCATIONS, CAMPUS_CITY_RULES, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 
 const root = process.cwd()
+// 存在专业级异地校区映射的学校，学校汇总沿用学校级主校所在地（universities.json），
+// 避免被某个异地校区专业行的省市影响。
+const campusRuleSchools = new Set(
+  CAMPUS_CITY_RULES.flatMap(rule => (Array.isArray(rule.school) ? rule.school : [rule.school]))
+)
 const admissionsPath = path.join(root, 'data', 'normalized', 'admissions.json')
 const universitiesPath = path.join(root, 'data', 'normalized', 'universities.json')
 const outDir = path.join(root, 'data', 'normalized')
@@ -49,12 +54,16 @@ for (const row of admissions.records) {
   let entry = schoolMap.get(schoolKey)
   if (!entry) {
     const meta = uniMap.get(schoolKey) || uniMap.get(rec.school) || { province: '', city: '', is_985: false, is_211: false, is_double_first_class: false }
+    const branchLocation = BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]
+    // 普通高校的异地校区只在专业级记录中生效，学校汇总保留主校所在地：
+    // 有异地校区规则的学校优先取学校级索引，其余学校保持原有首行取值逻辑。
+    const useMetaLocation = campusRuleSchools.has(rec.school) || Boolean(rec.branch_campus)
     entry = {
       school: schoolKey,
       base_school: rec.school,
       branch_campus: rec.branch_campus || '',
-      province: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.province || rec.province || meta.province,
-      city: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.city || rec.city || meta.city,
+      province: branchLocation?.province || (useMetaLocation ? meta.province : row.province) || rec.province,
+      city: branchLocation?.city || (useMetaLocation ? meta.city : row.city) || rec.city,
       is_985: meta.is_985,
       is_211: meta.is_211,
       is_double_first_class: meta.is_double_first_class,

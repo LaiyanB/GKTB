@@ -336,11 +336,20 @@ for (const record of raw.records) {
   const branchLoc = resolveAdmissionUnit({ raw_school: rawSchool, school, major, year: record.inferred_year })
   const { branch_campus: branchCampus, display_school: displaySchool, campus } = branchLoc
   const location = patchedLocation(school)
-  const province = first(branchLoc.province, provinceField, location.province)
-  const city = normalizeCity(first(branchLoc.city, cityField, location.city, inferCity(rawSchool || school)))
+  // 学校级索引只取独立分校/主校区所在地，不受普通高校异地校区的专业级映射影响
+  const branchLocation = branchCampus
+    ? (branchCampus === '沙河校区' && campus === '海南校区'
+        ? { province: '海南', city: '陵水' }
+        : BRANCH_CAMPUS_LOCATIONS[branchCampus])
+    : null
+  const baseProvince = first(branchLocation?.province, provinceField, location.province)
+  const baseCity = normalizeCity(first(branchLocation?.city, cityField, location.city, inferCity(rawSchool || school)))
+  // 专业级记录优先使用已核验的异地校区所在地（A 类），其次才是原始省市
+  const province = first(branchLoc.province, baseProvince)
+  const city = normalizeCity(first(branchLoc.city, baseCity))
   const tags = staticTags(school)
 
-  collectUniversity(rawSchool, { branchCampus, major, province, city })
+  collectUniversity(rawSchool, { branchCampus, major, province: baseProvince, city: baseCity })
 
   admissions.push({
     id: admissions.length + 1,
