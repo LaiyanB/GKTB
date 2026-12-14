@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
+import { sortDetailMajors } from './utils/detailMajors'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import { readStoredFavorites, syncFavoritesIncrementally, writeStoredFavorites } from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
@@ -455,13 +456,25 @@ export default function App() {
     for (var i = 0; i < finalPool.length; i++) {
       var r = finalPool[i]
       var f = forecastRecord(r, targetYear)
-      var eligible = r.isCurrentActive && r.subject === subject && matchesElectives(r.requirement, electives)
+      var subjectMatched = r.subject === subject
+      var electivesMatched = electives.length === 0 ? true : matchesElectives(r.requirement, electives)
+      var eligible = r.isCurrentActive && subjectMatched && electivesMatched
       var c = eligible ? classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject)) : { level: null }
       out.push({
         id: r.id,
+        school: r.school,
+        displaySchool: r.displaySchool || r.school,
+        city: r.city || '',
+        is985: Boolean(r.is985),
+        is211: Boolean(r.is211),
+        isDoubleFirstClass: Boolean(r.isDoubleFirstClass),
+        dataYears: f.dataYears,
+        note: r.note || '',
         isCurrentActive: r.isCurrentActive,
         latestYear: r.latestYear,
         subject: r.subject,
+        subjectMatched,
+        electivesMatched,
         campus: r.campus || '',
         group: r.group,
         requirement: r.requirement || '',
@@ -475,11 +488,8 @@ export default function App() {
         level: c.level
       })
     }
-    return out.sort(function (a, b) {
-      if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
-      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
-    })
-  }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
+    return sortDetailMajors(out)
+  }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives, targetYear])
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
@@ -604,7 +614,17 @@ export default function App() {
                     </div>
                   </div>
                   <p className="rank-auto-hint">{hint}</p>
-                  <SchoolDetail school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
+                  <SchoolDetail
+                    school={detailSchool}
+                    majors={detailMajors}
+                    targetYear={targetYear}
+                    onFavorite={toggleFavorite}
+                    isFavorited={isFavorited}
+                    userSubject={subject}
+                    userElectives={electives}
+                    hasUserRank={Boolean(rank)}
+                    onClose={function () { setDetailSchool(null) }}
+                  />
                 </section>
               </>
             ) : (

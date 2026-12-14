@@ -1926,6 +1926,21 @@ input:focus, select:focus {
   border-color: rgba(217, 119, 6, 0.4);
   color: var(--amber);
 }
+.fav-btn-sm:disabled,
+.fav-btn-sm.fav-btn-disabled {
+  background: var(--surface-subtle);
+  border-color: var(--hairline);
+  color: var(--muted-light);
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.fav-btn-sm:disabled:hover,
+.fav-btn-sm.fav-btn-disabled:hover {
+  border-color: var(--hairline);
+  color: var(--muted-light);
+  transform: none;
+}
 
 .result-school-heading {
   display: flex;
@@ -2890,22 +2905,122 @@ input:focus, select:focus {
   50% { opacity: 0.85; }
 }
 
-.chart-table-wrap,
-.sch-majors-table-wrap {
+.chart-table-wrap {
   margin-top: 18px;
   overflow-x: auto;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
 }
 
+.sch-majors-table-wrap {
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.sch-majors-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--hairline);
+}
+
 .sch-section-label {
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
-  padding: 12px 14px;
+  padding: 0;
   margin: 0;
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--hairline);
+}
+
+.sch-majors-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sch-elective-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.sch-elective-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sch-elective-checkbox {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sch-majors-count {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sch-majors-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sch-majors-table {
+  min-width: 680px;
+}
+
+.sch-majors-empty {
+  padding: 28px 18px;
+  text-align: center;
+  background: var(--surface);
+}
+
+.sch-majors-empty-text {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.sch-majors-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.sch-majors-reset-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
 }
 
 table {
@@ -2917,6 +3032,7 @@ th, td {
   padding: 11px 12px;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
+  vertical-align: middle;
 }
 th {
   font-size: 11.5px;
@@ -2925,8 +3041,108 @@ th {
   background: var(--surface-subtle);
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 tr:last-child td { border-bottom: none; }
+
+.major-name-cell {
+  min-width: 190px;
+}
+
+.major-name-primary {
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.major-req-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.major-req-sub.is-mismatch {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.major-tier-cell {
+  white-space: nowrap;
+}
+
+.major-status-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.major-status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.major-status-tag.status-historical,
+.major-status-tag.status-unranked {
+  color: var(--muted);
+  background: rgba(100, 116, 139, 0.1);
+}
+
+.major-status-tag.status-subject-mismatch {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.14);
+}
+
+.major-status-tag.status-elective-mismatch {
+  color: #b45309;
+  background: var(--amber-soft);
+}
+
+.major-status-reason {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b45309;
+  line-height: 1.3;
+  white-space: normal;
+  max-width: 150px;
+}
+
+.major-fav-col,
+.major-fav-cell {
+  width: 60px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.major-fav-cell .fav-btn-sm {
+  margin: 0 auto;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+}
+
+.major-row-muted td {
+  background: rgba(248, 250, 252, 0.72);
+  color: var(--muted);
+}
+
+.major-row-muted .major-name-primary,
+.major-row-muted td strong {
+  color: var(--muted);
+}
+
+.major-row-muted .major-req-sub.is-mismatch,
+.major-row-muted .major-status-tag.status-elective-mismatch,
+.major-row-muted .major-status-reason {
+  opacity: 1;
+}
 
 .clickable-row {
   cursor: pointer;
@@ -2935,7 +3151,11 @@ tr:last-child td { border-bottom: none; }
 .clickable-row:hover {
   background: var(--accent-soft);
 }
-.major-row-expanded {
+.clickable-row.major-row-muted:hover td {
+  background: rgba(83, 58, 253, 0.05);
+}
+.major-row-expanded,
+.major-row-expanded td {
   background: var(--accent-soft);
 }
 
@@ -3295,10 +3515,25 @@ tr:last-child td { border-bottom: none; }
     height: 44px;
     font-size: 16px;
   }
+  input.sch-elective-checkbox {
+    width: 18px;
+    height: 18px;
+  }
+  .sch-majors-header {
+    padding: 12px;
+  }
+  .sch-elective-toggle {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
   .fav-btn-sm,
   .fav-card-remove {
     width: 40px;
     height: 40px;
+  }
+  .major-fav-cell .fav-btn-sm {
+    width: 38px;
+    height: 38px;
   }
   .login-card { padding: 24px 20px; }
 }

@@ -90,3 +90,21 @@ export function matchesElectives(requirement, rawUserElectives) {
 
   return true
 }
+
+/**
+ * 提取精简的再选科目要求文案，用于专业列表展示与选科不符原因提示：
+ *   "首选物理，再选不限" → "再选不限"
+ *   "首选物理，再选化学" → "再选化学"
+ *   "首选物理，再选化学/生物(2选1)" → "再选化学/生物(2选1)"
+ * @param {string} raw
+ * @returns {string}
+ */
+export function formatElectiveRequirement(raw) {
+  if (!raw) return '再选不限'
+  var text = String(raw).trim()
+  if (!text) return '再选不限'
+  var m = text.match(/再选(.+)$/)
+  if (!m) return text
+  var part = m[1].trim()
+  return part ? '再选' + part : '再选不限'
+}

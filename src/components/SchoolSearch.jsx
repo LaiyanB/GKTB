@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
+import { filterDetailMajors, resolveMajorRowStatus } from '../utils/detailMajors'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
 
 const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
@@ -263,8 +264,23 @@ function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEA
   )
 }
 
+function resolveDefaultSubject(subjects, preferred) {
+  if (preferred && subjects.indexOf(preferred) !== -1) return preferred
+  if (subjects.indexOf('physics') !== -1) return 'physics'
+  return subjects[0] || preferred || 'physics'
+}
+
 /* ── school detail panel ── */
-function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
+function SchoolDetail({
+  school,
+  majors,
+  targetYear = DEFAULT_TARGET_YEAR,
+  onFavorite,
+  isFavorited,
+  userSubject,
+  userElectives,
+  hasUserRank
+}) {
   var majorList = majors || []
 
   var availableSubjects = useMemo(function () {
@@ -273,21 +289,40 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
     return [...set].sort()
   }, [majorList])
 
-  var [activeSubject, setActiveSubject] = useState(
-    availableSubjects.indexOf('physics') !== -1 ? 'physics' : (availableSubjects[0] || 'physics')
-  )
+  var [activeSubject, setActiveSubject] = useState(function () {
+    return resolveDefaultSubject(availableSubjects, userSubject)
+  })
+  var [onlyEligible, setOnlyEligible] = useState(false)
+  var [expandedMajor, setExpandedMajor] = useState(null)
   var tabsRef = useRef(null)
   var tabIndicator = useSlidingIndicator(tabsRef, activeSubject, [availableSubjects.join(',')])
 
   useEffect(function () {
     if (availableSubjects.length > 0) {
-      setActiveSubject(availableSubjects.indexOf('physics') !== -1 ? 'physics' : availableSubjects[0])
+      setActiveSubject(resolveDefaultSubject(availableSubjects, userSubject))
     }
-  }, [availableSubjects.join(',')])
+    setExpandedMajor(null)
+  }, [availableSubjects.join(','), school?.school, userSubject])
 
   var filteredMajors = useMemo(function () {
     return majorList.filter(function (m) { return m.subject === activeSubject })
   }, [majorList, activeSubject])
+
+  var hasUserElectives = Array.isArray(userElectives) && userElectives.length > 0
+  var hasElectiveMismatch = useMemo(function () {
+    return filteredMajors.some(function (m) { return m.electivesMatched === false })
+  }, [filteredMajors])
+  var showElectiveFilter = hasUserElectives || hasElectiveMismatch
+
+  useEffect(function () {
+    if (!showElectiveFilter && onlyEligible) {
+      setOnlyEligible(false)
+    }
+  }, [showElectiveFilter, onlyEligible])
+
+  var displayedMajors = useMemo(function () {
+    return filterDetailMajors(filteredMajors, showElectiveFilter && onlyEligible)
+  }, [filteredMajors, showElectiveFilter, onlyEligible])
 
   var years = useMemo(function () {
     var yearSet = new Set()
@@ -300,7 +335,6 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
     return list.length > 0 ? list : ['2024', '2023', '2022', '2021']
   }, [filteredMajors, targetYear])
   const hasCurrent = filteredMajors.some(m => m.isCurrentActive)
-  var [expandedMajor, setExpandedMajor] = useState(null)
 
   return (
     <div className="sch-detail">
@@ -324,7 +358,10 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
                 type="button"
                 data-active={subj === activeSubject ? 'true' : 'false'}
                 className={'sch-tab' + (subj === activeSubject ? ' active' : '')}
-                onClick={function () { setActiveSubject(subj) }}
+                onClick={function () {
+                  setActiveSubject(subj)
+                  setExpandedMajor(null)
+                }}
               >
                 {SUBJECT_LABELS[subj]}
               </button>
@@ -346,55 +383,140 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
 
       {filteredMajors.length > 0 && (
         <div className="sch-majors-table-wrap">
-          <p className="sch-section-label">各专业历年投档排位（点击当前专业可展开趋势图，预测基于现有历史数据估算）</p>
-          <table className="sch-table sch-majors-table">
-            <thead>
-              <tr>
-                <th>专业</th>
-                {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
-                <th>{targetYear} 预测</th>
-                <th>分层</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredMajors.map(function (m) {
-                var majorSubjectData = {}
-                Object.keys(m.ranks || {}).forEach(function (y) { majorSubjectData[y] = { min_rank: m.ranks[y] } })
-                var isExpanded = m.isCurrentActive && expandedMajor === m.id
-                return (
-                  <React.Fragment key={m.id}>
-                    <tr
-                      onClick={m.isCurrentActive ? () => setExpandedMajor(isExpanded ? null : m.id) : undefined}
-                      className={m.isCurrentActive ? 'clickable-row' + (isExpanded ? ' major-row-expanded' : '') : ''}
-                    >
-                      <td className="major-name-cell">
-                        {!m.isCurrentActive && <strong>仅历史（截至 {m.latestYear}） · </strong>}
-                        {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
-                      </td>
-                      {years.map(function (y) {
-                        var r = m.ranks[y]
-                        var s = m.scores && m.scores[y]
-                        return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
-                      })}
-                      <td className="tabular-nums"><strong>{m.predictedRank != null ? formatNumber(m.predictedRank) : '无预测'}</strong></td>
-                      <td>
-                        {m.level
-                          ? <span className={'badge ' + m.level} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level}</span>
-                          : <span>{m.isCurrentActive ? '未分档' : '仅历史'}</span>}
-                      </td>
-                    </tr>
-                    {isExpanded && (
-                      <tr className="major-chart-row">
-                        <td colSpan={years.length + 3} style={{ padding: 0 }}>
-                          <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} targetYear={targetYear} />
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="sch-majors-header">
+            <p className="sch-section-label">各专业历年投档排位（点击当前专业可展开趋势图，预测基于现有历史数据估算）</p>
+            {showElectiveFilter && (
+              <div className="sch-majors-filter">
+                <label className="sch-elective-toggle">
+                  <input
+                    type="checkbox"
+                    className="sch-elective-checkbox"
+                    checked={onlyEligible}
+                    onChange={function (e) { setOnlyEligible(e.target.checked) }}
+                  />
+                  <span>只看符合我选科的专业</span>
+                </label>
+                <span className="sch-majors-count tabular-nums">
+                  当前展示 {displayedMajors.length} / 共 {filteredMajors.length} 个专业
+                </span>
+              </div>
+            )}
+          </div>
+
+          {displayedMajors.length === 0 ? (
+            <div className="sch-majors-empty" role="status">
+              <p className="sch-majors-empty-text">
+                {hasUserElectives
+                  ? `当前再选科目（${userElectives.join(' + ')}）下暂无符合要求的在招专业（已隐藏 ${filteredMajors.length} 个专业）。`
+                  : `当前筛选条件下暂无符合要求的在招专业（已隐藏 ${filteredMajors.length} 个专业）。`}
+              </p>
+              <button
+                type="button"
+                className="sch-majors-reset-btn"
+                onClick={function () { setOnlyEligible(false) }}
+              >
+                关闭过滤，查看全部专业
+              </button>
+            </div>
+          ) : (
+            <div className="sch-majors-table-scroll">
+              <table className="sch-table sch-majors-table">
+                <thead>
+                  <tr>
+                    <th>专业</th>
+                    {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
+                    <th>{targetYear} 预测</th>
+                    <th>分层</th>
+                    <th className="major-fav-col">志愿</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedMajors.map(function (m) {
+                    var majorSubjectData = {}
+                    Object.keys(m.ranks || {}).forEach(function (y) { majorSubjectData[y] = { min_rank: m.ranks[y] } })
+                    var isExpanded = m.isCurrentActive && expandedMajor === m.id
+                    var status = resolveMajorRowStatus(m, { userSubject, hasUserRank })
+                    var canFav = Boolean(onFavorite) && status.canFavorite
+                    var favorited = canFav && isFavorited ? isFavorited(m.school, m.major) : false
+                    var rowClasses = []
+                    if (m.isCurrentActive) rowClasses.push('clickable-row')
+                    if (isExpanded) rowClasses.push('major-row-expanded')
+                    if (status.muted) rowClasses.push('major-row-muted')
+                    if (status.kind === 'elective-mismatch') rowClasses.push('major-row-mismatch')
+
+                    return (
+                      <React.Fragment key={m.id}>
+                        <tr
+                          onClick={m.isCurrentActive ? () => setExpandedMajor(isExpanded ? null : m.id) : undefined}
+                          className={rowClasses.join(' ')}
+                        >
+                          <td className="major-name-cell">
+                            <div className="major-name-primary">
+                              {!m.isCurrentActive && <strong>仅历史（截至 {m.latestYear}） · </strong>}
+                              {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
+                            </div>
+                            <div className={'major-req-sub' + (status.kind === 'elective-mismatch' ? ' is-mismatch' : '')}>
+                              {status.requirementLabel}
+                            </div>
+                          </td>
+                          {years.map(function (y) {
+                            var r = m.ranks[y]
+                            var s = m.scores && m.scores[y]
+                            return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
+                          })}
+                          <td className="tabular-nums"><strong>{m.predictedRank != null ? formatNumber(m.predictedRank) : '无预测'}</strong></td>
+                          <td className="major-tier-cell">
+                            {status.kind === 'level' ? (
+                              <span
+                                className={'badge ' + status.label}
+                                title={status.label === '险' ? '超出冲刺范围，录取可能性极低' : status.label === '垫' ? '远低于你的位次，分数浪费较多' : undefined}
+                              >
+                                {status.label}
+                              </span>
+                            ) : status.kind === 'elective-mismatch' ? (
+                              <div className="major-status-stack">
+                                <span className="major-status-tag status-elective-mismatch">{status.label}</span>
+                                <span className="major-status-reason">{status.reason}</span>
+                              </div>
+                            ) : (
+                              <span
+                                className={'major-status-tag status-' + status.kind}
+                                title={status.kind === 'unranked' && hasUserRank === false ? '请先在左侧填写有效分数或排位' : undefined}
+                              >
+                                {status.label}
+                              </span>
+                            )}
+                          </td>
+                          <td className="major-fav-cell" onClick={function (e) { e.stopPropagation() }}>
+                            <button
+                              type="button"
+                              className={'fav-btn-sm' + (favorited ? ' favorited' : '') + (!canFav ? ' fav-btn-disabled' : '')}
+                              disabled={!canFav}
+                              onClick={function (e) {
+                                e.stopPropagation()
+                                if (canFav && onFavorite) onFavorite(m)
+                              }}
+                              title={canFav ? (favorited ? '取消收藏该专业' : '加入志愿清单') : (status.disabledReason || '暂不可加入志愿')}
+                              aria-label={canFav ? (favorited ? '取消收藏该专业' : '加入志愿清单') : (status.disabledReason || '暂不可加入志愿')}
+                            >
+                              {favorited ? '★' : '☆'}
+                            </button>
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="major-chart-row">
+                            <td colSpan={years.length + 4} style={{ padding: 0 }}>
+                              <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} targetYear={targetYear} />
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>
