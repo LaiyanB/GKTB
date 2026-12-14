@@ -5,6 +5,7 @@ import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
+import { readStoredFavorites, syncFavoritesIncrementally, writeStoredFavorites } from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
@@ -45,55 +46,86 @@ export default function App() {
   const mobileTabsRef = useRef(null)
   const rankManuallyEdited = useRef(false)
   const prevRank = useRef(rank)
+  const hydratedUserIdRef = useRef(null)
+  const favoritesDirtyRef = useRef(false)
+  const favoritesLoadSeqRef = useRef(0)
+  const favoritesSyncQueueRef = useRef(Promise.resolve())
 
-  // 从 Supabase 加载当前用户的收藏
-  async function loadUserFavorites() {
+  // 从 Supabase 安全加载当前用户的收藏（加 hydrated 门控、区分加载失败与确认为空、按账号隔离缓存）
+  async function loadUserFavorites(expectedUser) {
+    const loadSeq = ++favoritesLoadSeqRef.current
     try {
-      var { data, error } = await supabase.auth.getUser()
-      if (error || !data.user) return
-      setUser(data.user)
-      var fav = await supabase.from('favorites').select('*').eq('user_id', data.user.id)
-      if (fav.data && fav.data.length > 0) {
-        setFavorites(fav.data)
-      } else {
-        try {
-          var saved = localStorage.getItem('favorites')
-          if (saved) {
-            var parsed = JSON.parse(saved)
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              setFavorites(parsed)
-              syncFavoritesToSupabase(data.user.id, parsed)
-            }
-          }
-        } catch (e) {
-          console.warn('localStorage 收藏数据读取失败，已忽略', e)
-          localStorage.removeItem('favorites')
+      var activeUser = expectedUser || null
+      if (!activeUser) {
+        var { data, error } = await supabase.auth.getUser()
+        if (error || !data.user) return
+        activeUser = data.user
+      }
+      if (loadSeq !== favoritesLoadSeqRef.current) return
+
+      var uid = activeUser.id
+      // 在云端读取完成前，禁止把初始空数组或上一个账号的数据回写到当前账号
+      hydratedUserIdRef.current = null
+      favoritesDirtyRef.current = false
+      setUser(activeUser)
+
+      var fav = await supabase.from('favorites').select('*').eq('user_id', uid)
+      if (loadSeq !== favoritesLoadSeqRef.current) return
+
+      if (fav.error) {
+        // 查询失败时绝不将云端视为“空列表”，仅用该用户本地缓存展示并禁止覆盖远端
+        console.error('加载云端收藏失败，已保留云端数据不覆盖', fav.error)
+        var fallbackLocal = readStoredFavorites(localStorage, uid)
+        if (fallbackLocal.source === 'user' && fallbackLocal.items.length > 0) {
+          setFavorites(fallbackLocal.items)
         }
+        return
+      }
+
+      if (Array.isArray(fav.data) && fav.data.length > 0) {
+        setFavorites(fav.data)
+        writeStoredFavorites(localStorage, uid, fav.data)
+        hydratedUserIdRef.current = uid
+        return
+      }
+
+      // 云端确认成功且为空时，才检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
+      var cached = readStoredFavorites(localStorage, uid)
+      if (cached.items.length > 0) {
+        setFavorites(cached.items)
+        writeStoredFavorites(localStorage, uid, cached.items)
+        hydratedUserIdRef.current = uid
+        queueFavoritesSync(uid, cached.items)
+      } else {
+        setFavorites([])
+        hydratedUserIdRef.current = uid
       }
     } catch (e) {
       console.error('加载收藏失败', e)
     }
   }
 
-  async function syncFavoritesToSupabase(uid, items) {
-    await supabase.from('favorites').delete().eq('user_id', uid)
-    if (items.length > 0) {
-      var rows = items.map(function (f) { return {
-        user_id: uid,
-        school: f.school,
-        major: f.major || null,
-        level: f.level || null,
-        note: f.note || null
-      }})
-      await supabase.from('favorites').insert(rows)
-    }
+  function queueFavoritesSync(uid, items) {
+    const snapshot = Array.isArray(items) ? items.slice() : []
+    favoritesSyncQueueRef.current = favoritesSyncQueueRef.current
+      .then(async function () {
+        const res = await syncFavoritesIncrementally(supabase, uid, snapshot)
+        if (!res.ok) {
+          console.error('增量同步收藏失败（已中止后续删除以防数据丢失）', res.stage, res.error)
+        }
+      })
+      .catch(function (err) {
+        console.error('收藏同步队列异常', err)
+      })
   }
 
   useEffect(function () {
-    localStorage.setItem('favorites', JSON.stringify(favorites))
-    if (user) {
-      syncFavoritesToSupabase(user.id, favorites)
-    }
+    // 加载完成且产生明确用户编辑前，严禁覆盖 localStorage 或 Supabase
+    if (!user || hydratedUserIdRef.current !== user.id) return
+    writeStoredFavorites(localStorage, user.id, favorites)
+    if (!favoritesDirtyRef.current) return
+    favoritesDirtyRef.current = false
+    queueFavoritesSync(user.id, favorites)
   }, [favorites, user])
 
   useEffect(function () {
@@ -104,12 +136,23 @@ export default function App() {
 
   useEffect(function checkSession() {
     supabase.auth.getSession().then(function (result) {
-      if (result.data.session) { setLoggedIn(true); loadUserFavorites() }
+      if (result.data.session) {
+        setLoggedIn(true)
+        loadUserFavorites(result.data.session.user)
+      }
     })
 
     var { data: listener } = supabase.auth.onAuthStateChange(function (event, session) {
       setLoggedIn(!!session)
-      if (session) loadUserFavorites()
+      if (session) {
+        loadUserFavorites(session.user)
+      } else {
+        favoritesLoadSeqRef.current += 1
+        hydratedUserIdRef.current = null
+        favoritesDirtyRef.current = false
+        setUser(null)
+        setFavorites([])
+      }
     })
 
     return function () {
@@ -237,6 +280,7 @@ export default function App() {
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
   function toggleFavorite(item) {
+    favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var exists = current.some(function (entry) { return entry.school === item.school && entry.major === item.major })
       if (exists) return current.filter(function (entry) { return !(entry.school === item.school && entry.major === item.major) })
@@ -258,6 +302,7 @@ export default function App() {
   }
 
   function removeFavorite(schoolName, majorName) {
+    favoritesDirtyRef.current = true
     setFavorites((current) => current.filter(function (item) {
       if (majorName !== undefined) return !(item.school === schoolName && item.major === majorName)
       return item.school !== schoolName
@@ -265,6 +310,7 @@ export default function App() {
   }
 
   function reorderFavorites(fromIndex, toIndex) {
+    favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var copy = current.slice()
       var item = copy.splice(fromIndex, 1)[0]
@@ -274,6 +320,7 @@ export default function App() {
   }
 
   function sortFavorites() {
+    favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
       var copy = current.slice()
@@ -288,6 +335,7 @@ export default function App() {
   }
 
   function clearFavorites() {
+    favoritesDirtyRef.current = true
     setFavorites([])
   }
 
