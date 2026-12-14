@@ -24,13 +24,13 @@ export function computeTrend(yearRanks, dataYears) {
 
   var latest = Number(yearRanks[years[0]])
   var prev = Number(yearRanks[years[1]])
-  if (!latest || !prev) return { direction: 'flat', diff: 0, label: '→ 基本稳定' }
+  if (!latest || !prev) return { direction: 'flat', diff: 0, label: '数据不足' }
   var diff = latest - prev
   var pct = diff / prev
 
-  if (pct > 0.02) return { direction: 'up', diff: Math.abs(diff), label: '↑ 排位上升 ' + formatNumber(Math.abs(diff)) }
-  if (pct < -0.02) return { direction: 'down', diff: Math.abs(diff), label: '↓ 排位下降 ' + formatNumber(Math.abs(diff)) }
-  return { direction: 'flat', diff: 0, label: '→ 基本稳定' }
+  if (pct > 0.02) return { direction: 'up', diff: Math.abs(diff), label: '门槛略降 · 位次后移 ' + formatNumber(Math.abs(diff)) + ' 名' }
+  if (pct < -0.02) return { direction: 'down', diff: Math.abs(diff), label: '竞争变热 · 位次前移 ' + formatNumber(Math.abs(diff)) + ' 名' }
+  return { direction: 'flat', diff: 0, label: '近年排位较稳定' }
 }
 
 function normalizeWeights(weights, length) {

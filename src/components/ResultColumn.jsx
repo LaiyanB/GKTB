@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ResultCard from './ResultCard'
+import InfoTooltip from './InfoTooltip'
 import { RESULT_CARD_LIMIT, RESULT_CARD_INITIAL_LIMIT, getVisibleItems } from '../utils/resultLimits'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
@@ -7,6 +8,12 @@ const TIER_DESC = {
   冲: '高于当前排位 · 搏取跃升',
   稳: '吻合预测位次 · 核心匹配',
   保: '低于当前排位 · 稳健兜底'
+}
+
+const TIER_HINTS = {
+  冲: '预测线比你高 4～15 分，适合放前段搏一搏',
+  稳: '预测线与你相差 -7～+3 分，志愿表主力区间',
+  保: '预测线比你低 8～30 分，放后段兜底防滑档'
 }
 
 export default function ResultColumn({ title, items, onSelectSchool, onFavorite, isFavorited }) {
@@ -20,6 +27,9 @@ export default function ResultColumn({ title, items, onSelectSchool, onFavorite,
       <div className="column-title">
         <div className="column-title-left">
           <span className={`badge ${title}`}>{title}</span>
+          {TIER_HINTS[title] && (
+            <InfoTooltip content={TIER_HINTS[title]} ariaLabel={`${title}档说明`} />
+          )}
           <span className="column-desc">{TIER_DESC[title] || ''}</span>
         </div>
         <strong className="column-count tabular-nums">{items.length}</strong>

@@ -20,6 +20,7 @@ import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
+import InfoTooltip from './components/InfoTooltip'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
 import StripeTopNav from './components/StripeTopNav'
@@ -28,6 +29,13 @@ import StripeShowcaseSection from './components/StripeShowcaseSection'
 import StripeDataViz3D from './components/StripeDataViz3D'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
+
+const RECOMMEND_INFO = (
+  <span className="info-tooltip-list">
+    <span className="info-tooltip-item"><strong>预测排位</strong>：按近 4 年真实最低排位（越近权重越高）与冷热趋势估算。</span>
+    <span className="info-tooltip-item"><strong>录取概率</strong>：由等效分差换算的相对把握参考，不构成录取承诺。</span>
+  </span>
+)
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
@@ -254,7 +262,9 @@ export default function App() {
     var results = []
     bySchool.forEach(function (list) {
       var representative = pickSchoolRepresentative(list)
-      if (representative) results.push(representative)
+      if (representative) {
+        results.push({ ...representative, matchedMajorCount: list.length })
+      }
     })
     return results.sort(function (a, b) {
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
@@ -730,6 +740,7 @@ export default function App() {
                       <p className="stripe-eyebrow">Recommendation Matrix</p>
                       <h2 className="stripe-section-title">
                         冲稳保智能推荐清单
+                        <InfoTooltip label="推荐说明" content={RECOMMEND_INFO} />
                         <span className="stripe-title-count tabular-nums">{counts.total} 所匹配院校</span>
                       </h2>
                     </div>
