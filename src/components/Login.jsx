@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Sparkles, X } from 'lucide-react'
 import { supabase } from '../supabase'
 import StripeGradientCanvas from './StripeGradientCanvas'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
@@ -92,7 +93,8 @@ function useEscapeClose(active, onClose) {
   }, [active, onClose])
 }
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) {
+  const isModal = mode === 'modal'
   const [tab, setTab] = useState('otp')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -117,6 +119,7 @@ export default function Login({ onLogin }) {
 
   useEscapeClose(showReset, function () { setShowReset(false) })
   useEscapeClose(showAgreement, function () { setShowAgreement(false) })
+  useEscapeClose(isModal && !showReset && !showAgreement, function () { if (onClose) onClose() })
 
   const firstInputRef = useRef(null)
   useEffect(function () {
@@ -267,25 +270,45 @@ export default function Login({ onLogin }) {
   const emailHint = email && !isValidEmail(email) ? '邮箱格式不正确' : ''
   const errorId = 'login-error-region'
 
-  return (
-    <main className="login-page">
-      {/* Stripe Flowing WebGL Mesh Gradient Background */}
-      <div className="login-mesh-bg" aria-hidden="true">
-        <StripeGradientCanvas variant="login" />
-      </div>
-      <div className="login-grid-lines" aria-hidden="true">
-        <span /><span /><span /><span />
-      </div>
+  const cardContent = (
+    <section
+      className={isModal ? 'login-card login-card--modal' : 'login-card'}
+      onClick={isModal ? function (e) { e.stopPropagation() } : undefined}
+      role={isModal ? 'dialog' : undefined}
+      aria-modal={isModal ? 'true' : undefined}
+      aria-labelledby="login-modal-title"
+    >
+      {isModal && onClose && (
+        <button
+          type="button"
+          className="login-modal-close"
+          onClick={onClose}
+          aria-label="关闭登录弹窗"
+          title="关闭 (Esc)"
+        >
+          <X size={16} />
+        </button>
+      )}
 
-      <section className="login-card">
-        <div className="login-brand-row">
-          <div className="seal">粤</div>
-          <div>
-            <p className="eyebrow">Guangdong Admissions Engine</p>
-            <h1>广东省高考志愿填报指南</h1>
-          </div>
+      {notice && (
+        <div className="login-context-notice" role="status">
+          <Sparkles size={15} aria-hidden="true" />
+          <span>{notice}</span>
         </div>
-        <p className="login-copy">面向广东考生与家长的智能排位推演、风险分层和志愿草案工作台。</p>
+      )}
+
+      <div className="login-brand-row">
+        <div className="seal">粤</div>
+        <div>
+          <p className="eyebrow">Guangdong Admissions Engine</p>
+          <h1 id="login-modal-title">{isModal ? '登录 / 同步志愿表' : '广东省高考志愿填报指南'}</h1>
+        </div>
+      </div>
+      <p className="login-copy">
+        {isModal
+          ? '登录后免费解锁完整 45 志愿表、梯度风险体检与导出功能，已选志愿将自动保留。'
+          : '面向广东考生与家长的智能排位推演、风险分层和志愿草案工作台。'}
+      </p>
 
         {/* Stripe Sliding-Indicator Tabs */}
         <div className="login-tabs" role="tablist" ref={tabsRef}>
@@ -389,7 +412,7 @@ export default function Login({ onLogin }) {
           </form>
         )}
 
-        {SHOW_GUEST_LOGIN && (
+        {!isModal && SHOW_GUEST_LOGIN && (
           <>
             <div className="login-divider">
               <span>或</span>
@@ -409,6 +432,26 @@ export default function Login({ onLogin }) {
           <button type="button" className="link-btn" onClick={function () { openAgreement('privacy') }}>《隐私政策》</button>
         </p>
       </section>
+  )
+
+  return (
+    <>
+      {isModal ? (
+        <div className="login-modal-backdrop" onClick={function () { if (!showReset && !showAgreement && onClose) onClose() }}>
+          {cardContent}
+        </div>
+      ) : (
+        <main className="login-page">
+          {/* Stripe Flowing WebGL Mesh Gradient Background */}
+          <div className="login-mesh-bg" aria-hidden="true">
+            <StripeGradientCanvas variant="login" />
+          </div>
+          <div className="login-grid-lines" aria-hidden="true">
+            <span /><span /><span /><span />
+          </div>
+          {cardContent}
+        </main>
+      )}
 
       {showReset && (
         <div className="modal-backdrop" onClick={closeReset}>
@@ -474,6 +517,6 @@ export default function Login({ onLogin }) {
           </div>
         </div>
       )}
-    </main>
+    </>
   )
 }

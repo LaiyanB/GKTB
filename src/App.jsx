@@ -51,6 +51,7 @@ export default function App() {
   const [electives, setElectives] = useState([])
   const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
+  const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
   const [showFavorites, setShowFavorites] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
@@ -65,6 +66,9 @@ export default function App() {
   const favoritesDirtyRef = useRef(false)
   const favoritesLoadSeqRef = useRef(0)
   const favoritesSyncQueueRef = useRef(Promise.resolve())
+  const favoritesRef = useRef(favorites)
+  favoritesRef.current = favorites
+  const wasGuestRef = useRef(true)
 
   // 从 Supabase 安全加载当前用户的收藏（加 hydrated 门控、区分加载失败与确认为空、按账号隔离缓存）
   async function loadUserFavorites(expectedUser) {
@@ -79,10 +83,13 @@ export default function App() {
       if (loadSeq !== favoritesLoadSeqRef.current) return
 
       var uid = activeUser.id
+      var guestPending = wasGuestRef.current ? favoritesRef.current.slice() : []
+      wasGuestRef.current = false
       // 在云端读取完成前，禁止把初始空数组或上一个账号的数据回写到当前账号
       hydratedUserIdRef.current = null
       favoritesDirtyRef.current = false
       setUser(activeUser)
+      setLoginModal({ open: false, notice: '' })
 
       var fav = await supabase.from('favorites').select('*').eq('user_id', uid)
       if (loadSeq !== favoritesLoadSeqRef.current) return
@@ -97,22 +104,37 @@ export default function App() {
         return
       }
 
+      const mergeWithGuest = (baseList) => {
+        const merged = baseList.slice()
+        let added = 0
+        for (const g of guestPending) {
+          if (!merged.some((item) => isSameFavorite(item, g))) {
+            merged.push(g)
+            added += 1
+          }
+        }
+        return { merged, added }
+      }
+
       if (Array.isArray(fav.data) && fav.data.length > 0) {
         var normalizedServer = normalizeFavoritesList(fav.data, { targetYear })
-        setFavorites(normalizedServer)
-        writeStoredFavorites(localStorage, uid, normalizedServer)
+        var serverMerged = mergeWithGuest(normalizedServer)
+        setFavorites(serverMerged.merged)
+        writeStoredFavorites(localStorage, uid, serverMerged.merged)
         hydratedUserIdRef.current = uid
+        if (serverMerged.added > 0) queueFavoritesSync(uid, serverMerged.merged)
         return
       }
 
       // 云端确认成功且为空时，才检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
       var cached = readStoredFavorites(localStorage, uid)
-      if (cached.items.length > 0) {
+      if (cached.items.length > 0 || guestPending.length > 0) {
         var normalizedCached = normalizeFavoritesList(cached.items, { targetYear })
-        setFavorites(normalizedCached)
-        writeStoredFavorites(localStorage, uid, normalizedCached)
+        var cachedMerged = mergeWithGuest(normalizedCached)
+        setFavorites(cachedMerged.merged)
+        writeStoredFavorites(localStorage, uid, cachedMerged.merged)
         hydratedUserIdRef.current = uid
-        queueFavoritesSync(uid, normalizedCached)
+        queueFavoritesSync(uid, cachedMerged.merged)
       } else {
         setFavorites([])
         hydratedUserIdRef.current = uid
@@ -167,6 +189,7 @@ export default function App() {
         favoritesLoadSeqRef.current += 1
         hydratedUserIdRef.current = null
         favoritesDirtyRef.current = false
+        wasGuestRef.current = true
         setUser(null)
         setFavorites([])
       }
@@ -507,6 +530,22 @@ export default function App() {
     })
   }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
 
+  const handleRequestLogin = useCallback((reasonMessage) => {
+    setLoginModal({
+      open: true,
+      notice: typeof reasonMessage === 'string' && reasonMessage.trim()
+        ? reasonMessage
+        : '登录后免费解锁完整 45 志愿表、梯度风险体检与 Excel/打印导出（已选志愿将自动保留）'
+    })
+  }, [])
+
+  const candidateSummary = useMemo(() => ({
+    subject,
+    subjectLabel: subjectLabels[subject] || subject,
+    score: score || '',
+    rank: rank || null
+  }), [subject, score, rank])
+
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
   const subjectCounts = candidateCounts[subject] || {}
@@ -606,6 +645,9 @@ export default function App() {
             {showFavorites ? (
               <FavoritesPage
                 favorites={favorites}
+                isLoggedIn={Boolean(user)}
+                onRequestLogin={handleRequestLogin}
+                candidateSummary={candidateSummary}
                 onRemove={removeFavorite}
                 onReorder={reorderFavorites}
                 onClear={clearFavorites}
@@ -823,6 +865,18 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {loginModal.open && (
+        <Login
+          mode="modal"
+          notice={loginModal.notice}
+          onLogin={() => {
+            setLoggedIn(true)
+            setLoginModal({ open: false, notice: '' })
+          }}
+          onClose={() => setLoginModal({ open: false, notice: '' })}
+        />
+      )}
     </div>
   )
 }

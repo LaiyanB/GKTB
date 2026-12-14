@@ -1,0 +1,278 @@
+import { DEFAULT_TARGET_YEAR } from './predict.js'
+
+export const MAX_VOLUNTEERS = 45
+
+export const STRATEGY_PROFILES = {
+  balanced: {
+    key: 'balanced',
+    label: '稳健',
+    shortRatio: '2:5:3',
+    description: '冲 20% / 稳 50% / 保 30%',
+    targetRatios: { chong: 0.2, wen: 0.5, bao: 0.3 },
+    maxChongRatio: 0.35,
+    minBaoRatio: 0.2
+  },
+  aggressive: {
+    key: 'aggressive',
+    label: '进取',
+    shortRatio: '3.5:4.5:2',
+    description: '冲 35% / 稳 45% / 保 20%',
+    targetRatios: { chong: 0.35, wen: 0.45, bao: 0.2 },
+    maxChongRatio: 0.45,
+    minBaoRatio: 0.15
+  }
+}
+
+const TIER_ORDER = { '冲': 0, '稳': 1, '保': 2 }
+
+function cleanStr(val) {
+  return String(val ?? '').trim()
+}
+
+function normalizeGroupCode(rawGroup) {
+  return cleanStr(rawGroup)
+    .replace(/[（()）\s]/g, '')
+    .replace(/专业组$|组$/g, '')
+}
+
+function getLatestYearAndRank(item) {
+  if (!item || !item.ranks || typeof item.ranks !== 'object') {
+    return { year: null, rank: null }
+  }
+  const years = Array.isArray(item.dataYears) && item.dataYears.length > 0
+    ? item.dataYears.map(Number).filter((y) => Number.isFinite(y)).sort((a, b) => b - a)
+    : Object.keys(item.ranks).map(Number).filter((y) => Number.isFinite(y)).sort((a, b) => b - a)
+
+  for (const year of years) {
+    const val = Number(item.ranks[year])
+    if (Number.isFinite(val) && val > 0) {
+      return { year, rank: val }
+    }
+  }
+  return { year: years[0] ?? null, rank: null }
+}
+
+function getVolunteerIdentityKey(item) {
+  const school = cleanStr(item?.displaySchool || item?.school)
+  const subject = cleanStr(item?.subject)
+  const groupCode = normalizeGroupCode(item?.groupCode || item?.group)
+  const isSchoolKind = item?.kind === 'school'
+  const major = isSchoolKind ? '__SCHOOL__' : cleanStr(item?.major)
+  return [school, subject, groupCode, major].join('::')
+}
+
+function formatVolunteerLabel(item) {
+  const school = cleanStr(item?.displaySchool || item?.school) || '未命名院校'
+  if (item?.kind === 'school') return `${school}（院校收藏）`
+  const group = cleanStr(item?.group)
+  const major = cleanStr(item?.major)
+  const detail = group && major ? `${group}组·${major}` : (major || group || '')
+  return detail ? `${school}（${detail}）` : school
+}
+
+/**
+ * 对志愿清单执行梯度健康体检
+ * @param {Array} favorites
+ * @param {'balanced'|'aggressive'} [strategy='balanced']
+ */
+export function auditVolunteerList(favorites, strategy = 'balanced') {
+  const list = Array.isArray(favorites) ? favorites : []
+  const profile = STRATEGY_PROFILES[strategy] || STRATEGY_PROFILES.balanced
+  const total = list.length
+
+  const counts = { chong: 0, wen: 0, bao: 0, other: 0 }
+  for (const item of list) {
+    if (item?.level === '冲') counts.chong += 1
+    else if (item?.level === '稳') counts.wen += 1
+    else if (item?.level === '保') counts.bao += 1
+    else counts.other += 1
+  }
+
+  const ratios = {
+    chong: total > 0 ? counts.chong / total : 0,
+    wen: total > 0 ? counts.wen / total : 0,
+    bao: total > 0 ? counts.bao / total : 0,
+    other: total > 0 ? counts.other / total : 0
+  }
+
+  const issues = []
+
+  // 1. 超上限（高危）
+  if (total > MAX_VOLUNTEERS) {
+    issues.push({
+      id: 'over-limit',
+      type: 'over-limit',
+      severity: 'danger',
+      message: `已选 ${total} 个志愿，超出广东本科批 ${MAX_VOLUNTEERS} 志愿上限（第 ${MAX_VOLUNTEERS + 1} 个起超额）`
+    })
+  }
+
+  // 2. 过度激进红线（无论稳健还是进取都必须预警）与策略偏差提醒
+  if (total >= 5) {
+    const hitsRedline = ratios.chong > 0.5 || counts.bao < 2 || ratios.bao < 0.15
+    if (hitsRedline) {
+      issues.push({
+        id: 'too-aggressive',
+        type: 'too-aggressive',
+        severity: 'danger',
+        isRedline: true,
+        message: '当前策略过于激进（冲刺过多或保底不足），滑档风险极高，建议至少补足保底志愿'
+      })
+    } else if (ratios.chong > profile.maxChongRatio) {
+      const targetPct = Math.round(profile.targetRatios.chong * 100)
+      const actualPct = Math.round(ratios.chong * 100)
+      issues.push({
+        id: 'too-aggressive',
+        type: 'too-aggressive',
+        severity: 'warn',
+        isRedline: false,
+        message: `${profile.label}模式下冲刺占比偏高（当前 ${actualPct}%，建议约 ${targetPct}%），可适当补充稳妥或保底志愿`
+      })
+    } else if (ratios.bao < profile.minBaoRatio) {
+      const targetPct = Math.round(profile.targetRatios.bao * 100)
+      const actualPct = Math.round(ratios.bao * 100)
+      issues.push({
+        id: 'too-aggressive',
+        type: 'too-aggressive',
+        severity: 'warn',
+        isRedline: false,
+        message: `${profile.label}模式下保底占比偏低（当前 ${actualPct}%，建议约 ${targetPct}%），建议适当充实保底志愿`
+      })
+    }
+  }
+
+  // 3. 顺序倒挂（档位倒挂 & 同档内预测位次显著倒挂）
+  const invertedPairs = []
+  for (let i = 0; i < list.length - 1; i += 1) {
+    const prev = list[i]
+    const curr = list[i + 1]
+    const prevTier = TIER_ORDER[prev?.level]
+    const currTier = TIER_ORDER[curr?.level]
+
+    if (prevTier !== undefined && currTier !== undefined) {
+      if (prevTier > currTier) {
+        invertedPairs.push([i + 1, i + 2])
+        continue
+      }
+      if (prevTier === currTier) {
+        const prevRank = Number(prev?.predictedRank)
+        const currRank = Number(curr?.predictedRank)
+        if (Number.isFinite(prevRank) && prevRank > 0 && Number.isFinite(currRank) && currRank > 0) {
+          const tolerance = Math.max(200, Math.round(prevRank * 0.05))
+          if (prevRank - currRank > tolerance) {
+            invertedPairs.push([i + 1, i + 2])
+          }
+        }
+      }
+    }
+  }
+
+  if (invertedPairs.length > 0) {
+    const pairText = invertedPairs
+      .slice(0, 2)
+      .map(([a, b]) => `第 ${a} 与第 ${b}`)
+      .join('、')
+    const suffix = invertedPairs.length > 2 ? ` 等 ${invertedPairs.length} 处` : ''
+    issues.push({
+      id: 'inverted-order',
+      type: 'inverted-order',
+      severity: 'warn',
+      fixable: true,
+      pairs: invertedPairs,
+      message: `${pairText} 志愿${suffix}顺序倒挂，可能浪费分数`
+    })
+  }
+
+  // 4. 重复志愿（同一院校 + 同一专业及专业组）
+  const seen = new Map()
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i]
+    const key = getVolunteerIdentityKey(item)
+    if (!key.replace(/::/g, '')) continue
+    const group = seen.get(key)
+    if (group) {
+      group.indices.push(i + 1)
+    } else {
+      seen.set(key, { label: formatVolunteerLabel(item), indices: [i + 1] })
+    }
+  }
+
+  const duplicates = Array.from(seen.values()).filter((g) => g.indices.length > 1)
+  if (duplicates.length > 0) {
+    const dupText = duplicates
+      .slice(0, 2)
+      .map((d) => `${d.label}（第 ${d.indices.join('、')} 志愿）`)
+      .join('；')
+    const suffix = duplicates.length > 2 ? ` 等 ${duplicates.length} 组` : ''
+    issues.push({
+      id: 'duplicate',
+      type: 'duplicate',
+      severity: 'warn',
+      duplicates,
+      message: `存在重复志愿：${dupText}${suffix}`
+    })
+  }
+
+  return {
+    strategy: profile.key,
+    profile,
+    total,
+    maxVolunteers: MAX_VOLUNTEERS,
+    counts,
+    ratios,
+    issues,
+    healthy: issues.length === 0
+  }
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '')
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`
+  }
+  return str
+}
+
+/**
+ * 构造带 UTF-8 BOM 的 Excel / WPS 兼容志愿表 CSV
+ * @param {Array} favorites
+ * @param {number} [targetYear=DEFAULT_TARGET_YEAR]
+ */
+export function buildVolunteerCsv(favorites, targetYear = DEFAULT_TARGET_YEAR) {
+  const list = Array.isArray(favorites) ? favorites : []
+  const year = Number(targetYear) || DEFAULT_TARGET_YEAR
+  const headers = [
+    '志愿序号',
+    '梯度',
+    '院校名称',
+    '专业组',
+    '专业名称',
+    '所在城市',
+    '往年最低排位',
+    `${year}预测排位`
+  ]
+
+  const rows = list.map((item, index) => {
+    const levelText = item?.kind === 'school' ? '院校' : (cleanStr(item?.level) || '未分档')
+    const schoolName = cleanStr(item?.displaySchool || item?.school)
+    const groupName = cleanStr(item?.group || item?.groupCode)
+    const majorName = item?.kind === 'school' ? '院校收藏' : cleanStr(item?.major)
+    const cityName = cleanStr(item?.city)
+    const { rank: latestRank } = getLatestYearAndRank(item)
+    const predicted = Number(item?.predictedRank)
+    const predictedText = Number.isFinite(predicted) && predicted > 0 ? String(predicted) : ''
+
+    return [
+      index + 1,
+      levelText,
+      schoolName,
+      groupName,
+      majorName,
+      cityName,
+      latestRank != null ? String(latestRank) : '',
+      predictedText
+    ].map(escapeCsvCell).join(',')
+  })
+
+  return '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n')
+}
