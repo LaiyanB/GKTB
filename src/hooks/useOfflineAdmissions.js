@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
+import { loadAdmissions } from '../utils/admissionsPool.js'
 
 export function useOfflineAdmissions() {
   const [records, setRecords] = useState([])
@@ -8,17 +9,11 @@ export function useOfflineAdmissions() {
 
   useEffect(() => {
     let alive = true
+    const controller = new AbortController()
 
     async function load() {
       try {
-        const { data, error } = await supabase
-          .from('schools')
-          .select('*')
-          .order('id', { ascending: true })
-
-        if (error) throw error
-
-        const rows = Array.isArray(data) ? data : []
+        const rows = await loadAdmissions(supabase, controller.signal)
 
         if (alive) {
           setRecords(rows)
@@ -26,7 +21,7 @@ export function useOfflineAdmissions() {
         }
       } catch (err) {
         if (alive) {
-          setError(err instanceof Error ? err.message : String(err))
+          setError(err?.message || String(err))
           setStatus('fallback')
         }
       }
@@ -36,6 +31,7 @@ export function useOfflineAdmissions() {
 
     return () => {
       alive = false
+      controller.abort()
     }
   }, [])
 
