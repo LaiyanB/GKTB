@@ -810,7 +810,7 @@ input:focus, select:focus {
   transition: all var(--dur-fast) var(--ease-arrow);
 }
 .elective-check input { display: none; }
-.elective-check:hover:not(.disabled) {
+.elective-check:hover:not(.disabled):not(.active) {
   border-color: var(--accent);
   color: var(--accent);
 }
