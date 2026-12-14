@@ -87,11 +87,12 @@ function trackName(row) {
   const [base, ...notes] = raw.split(/[（）]/)
   const labels = new Set()
   for (const note of notes) {
-    const part = note.split(/[；;]|[，,](?=住宿|学费|含|第|办学|不招|外语|成绩|特征)/)[0]
+    const part = note.split(/[；;]|[，,](?=住宿|学费|含|第|办学|不招|外语|成绩|特征|具体培养|请查看|专业课)/)[0]
     if (!part || /^(非定向|定向|中外合作办学|[四五六\d]年)$/.test(part)) continue
     if (/^(含|学费|住宿|外语|成绩|不招|办学|特征|备注|只招|只录取|[0-9]{4,}\.)/.test(part)) continue
     if (/^(?:[^，,]+)?(?:校区|分校)$/.test(part)) continue
-    const name = part.replace(/^培养(.+)人才$/, '$1').replace(/双学士：/g, '双学士')
+    const name = part.replace(/双学士：/g, '双学士')
+      .replace(/^培养(.+双学士学位)复合型人才$/, '$1').replace(/^培养(.+)人才$/, '$1')
       .replace(/[“”"\s]/g, '').replace(/^中外合作办学，/, '')
     if (name) labels.add(name)
   }
@@ -108,7 +109,7 @@ function groupBy(rows, keyFor) {
   return groups
 }
 
-// 仅当各年都只有一个相同方向且校区不冲突的候选才能串联。只要某年出现
+// 仅串联各年方向唯一、校区不冲突的候选。只要某年出现
 // 多个候选，该年逐条保留为独立记录，绝不复用到另一方向或按排位猜测。
 function* splitTracks(samples) {
   const campuses = new Set(samples.map(r => r.campus).filter(Boolean))

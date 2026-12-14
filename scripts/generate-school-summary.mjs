@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
+import { BRANCH_CAMPUS_LOCATIONS, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 
 const root = process.cwd()
 const admissionsPath = path.join(root, 'data', 'normalized', 'admissions.json')
@@ -48,13 +48,13 @@ for (const row of admissions.records) {
 
   let entry = schoolMap.get(schoolKey)
   if (!entry) {
-    const meta = uniMap.get(schoolKey) || { province: '', city: '', is_985: false, is_211: false, is_double_first_class: false }
+    const meta = uniMap.get(schoolKey) || uniMap.get(rec.school) || { province: '', city: '', is_985: false, is_211: false, is_double_first_class: false }
     entry = {
       school: schoolKey,
       base_school: rec.school,
       branch_campus: rec.branch_campus || '',
-      province: meta.province || rec.province,
-      city: meta.city || rec.city,
+      province: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.province || rec.province || meta.province,
+      city: BRANCH_CAMPUS_LOCATIONS[rec.branch_campus]?.city || rec.city || meta.city,
       is_985: meta.is_985,
       is_211: meta.is_211,
       is_double_first_class: meta.is_double_first_class,
