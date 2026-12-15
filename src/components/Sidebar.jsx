@@ -208,6 +208,24 @@ export default function Sidebar(props) {
               <span>只看双一流</span>
             </label>
           </div>
+
+          <label htmlFor="tuition-cap-input">每学年学费上限</label>
+          <div className="tuition-cap-row">
+            <input
+              id="tuition-cap-input"
+              type="number"
+              min="0"
+              step="500"
+              inputMode="numeric"
+              placeholder="不限"
+              value={props.tuitionCap}
+              onChange={(event) => props.setTuitionCap(event.target.value)}
+            />
+            <span className="tuition-cap-unit">元/学年</span>
+          </div>
+          <p className="tuition-cap-hint">
+            留空表示不限。学费来自 2021–2024 年广东省普通高校招生专业目录（物理版），学费未知的专业组标「待核实」，不计入预算内。
+          </p>
         </section>
 
         <section className="panel panel-fav">

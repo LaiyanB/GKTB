@@ -61,6 +61,7 @@ export default function StripeShowcaseSection({
   only985,
   only211,
   onlyDoubleFirstClass,
+  tuitionCap,
   grouped,
   favorites,
   onSelectSchool,
@@ -120,7 +121,8 @@ export default function StripeShowcaseSection({
     noCoop ? '排除中外合作' : null,
     only985 ? '985' : null,
     only211 ? '211' : null,
-    onlyDoubleFirstClass ? '双一流' : null
+    onlyDoubleFirstClass ? '双一流' : null,
+    tuitionCap && Number(tuitionCap) > 0 ? `每学年学费≤${tuitionCap}元` : null
   ].filter(Boolean)
 
   return (

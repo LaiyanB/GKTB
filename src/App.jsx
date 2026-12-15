@@ -5,6 +5,7 @@ import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
+import { isTuitionPending, isTuitionWithinCap, normalizeTuitionCap, summarizeTuition } from './utils/tuition'
 import {
   buildFavoriteKey,
   isSameFavorite,
@@ -21,6 +22,7 @@ import Login from './components/Login'
 import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
+import TuitionPendingSection from './components/TuitionPendingSection'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
 import StripeTopNav from './components/StripeTopNav'
@@ -37,6 +39,10 @@ const RECOMMEND_INFO = (
   </span>
 )
 
+function tuitionGroupKey(item) {
+  return [item.displaySchool || item.school, item.groupCode || item.group || '', item.latestYear || ''].join('|')
+}
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [candidate, setCandidate] = useState(initialCandidate)
@@ -48,6 +54,7 @@ export default function App() {
   const [only985, setOnly985] = useState(false)
   const [only211, setOnly211] = useState(false)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
+  const [tuitionCap, setTuitionCap] = useState('')
   const [electives, setElectives] = useState([])
   const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
@@ -250,7 +257,7 @@ export default function App() {
     return adaptAdmissions(offline.records)
   }, [offline.status, offline.records])
 
-  const rows = useMemo(() => {
+  const scoredRows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
     return sourceRecords
@@ -268,6 +275,32 @@ export default function App() {
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
   }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+
+  const groupTuitionMap = useMemo(function () {
+    var buckets = new Map()
+    scoredRows.forEach(function (item) {
+      var key = tuitionGroupKey(item)
+      if (!buckets.has(key)) buckets.set(key, [])
+      buckets.get(key).push(item)
+    })
+    var out = new Map()
+    buckets.forEach(function (list, key) { out.set(key, summarizeTuition(list)) })
+    return out
+  }, [scoredRows])
+
+  const rows = useMemo(
+    () => scoredRows
+      .filter((item) => isTuitionWithinCap(item, tuitionCap))
+      .map((item) => ({ ...item, groupTuition: groupTuitionMap.get(tuitionGroupKey(item)) })),
+    [scoredRows, tuitionCap, groupTuitionMap]
+  )
+
+  const tuitionPendingRows = useMemo(
+    () => scoredRows
+      .filter((item) => isTuitionPending(item, tuitionCap))
+      .map((item) => ({ ...item, groupTuition: groupTuitionMap.get(tuitionGroupKey(item)) })),
+    [scoredRows, tuitionCap, groupTuitionMap]
+  )
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -294,6 +327,27 @@ export default function App() {
     })
   }, [rows])
 
+  const tuitionPendingDeduped = useMemo(function () {
+    var bySchool = new Map()
+    tuitionPendingRows.forEach(function (item) {
+      var schoolKey = item.displaySchool || item.school
+      var list = bySchool.get(schoolKey)
+      if (!list) {
+        list = []
+        bySchool.set(schoolKey, list)
+      }
+      list.push(item)
+    })
+    var results = []
+    bySchool.forEach(function (list) {
+      var representative = pickSchoolRepresentative(list)
+      if (representative) results.push({ ...representative, matchedMajorCount: list.length })
+    })
+    return results.sort(function (a, b) {
+      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
+    })
+  }, [tuitionPendingRows])
+
   const grouped = useMemo(() => ({
     冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
     稳: sortTier(deduped.filter((item) => item.level === '稳'), '稳'),
@@ -306,6 +360,8 @@ export default function App() {
     wen: grouped.稳.length,
     bao: grouped.保.length
   }), [grouped])
+
+  const hasTuitionCap = normalizeTuitionCap(tuitionCap) != null
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
@@ -477,6 +533,7 @@ export default function App() {
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
+      setTuitionCap('')
       setElectives([])
     }
     setTimeout(() => {
@@ -518,6 +575,9 @@ export default function App() {
         direction: r.direction,
         ranks: { ...(r.ranks || {}) },
         scores: { ...(r.scores || {}) },
+        tuition: r.tuition || '',
+        tuitions: { ...(r.tuitions || {}) },
+        tuitionYear: r.tuitionYear || null,
         predictedRank: f.predictedRank,
         hasPrediction: f.hasPrediction,
         predictedRate: f.predictedRate,
@@ -589,6 +649,8 @@ export default function App() {
         setOnly211={setOnly211}
         onlyDoubleFirstClass={onlyDoubleFirstClass}
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
+        tuitionCap={tuitionCap}
+        setTuitionCap={setTuitionCap}
         electives={electives}
         setElectives={setElectives}
         targetYear={targetYear}
@@ -789,6 +851,13 @@ export default function App() {
                     <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
 
+                  {hasTuitionCap && (
+                    <p className="tuition-cap-summary" role="status">
+                      已设置每学年学费上限 {formatNumber(Number(tuitionCap))} 元：预算内 {counts.total} 所院校
+                      {tuitionPendingDeduped.length > 0 && `，另有 ${tuitionPendingDeduped.length} 个专业组学费待核实（未计入预算内）`}。
+                    </p>
+                  )}
+
                   {/* Mobile Sliding Indicator Tabs */}
                   <div className="mobile-tabs" ref={mobileTabsRef}>
                     <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
@@ -830,6 +899,14 @@ export default function App() {
                       {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
                     </div>
                   </div>}
+                  {hasTuitionCap && tuitionPendingDeduped.length > 0 && (
+                    <TuitionPendingSection
+                      items={tuitionPendingDeduped}
+                      onSelectSchool={handleSelectSchool}
+                      onFavorite={toggleFavorite}
+                      isFavorited={isFavorited}
+                    />
+                  )}
                 </section>
 
                 {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
@@ -846,6 +923,7 @@ export default function App() {
                   only985={only985}
                   only211={only211}
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
+                  tuitionCap={tuitionCap}
                   grouped={grouped}
                   favorites={favorites}
                   onSelectSchool={handleSelectSchool}

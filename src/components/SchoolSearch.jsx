@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
+import { resolveTuition } from '../utils/tuition'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
 
 const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
@@ -351,6 +352,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
             <thead>
               <tr>
                 <th>专业</th>
+                <th>学费</th>
                 {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
                 <th>{targetYear} 预测</th>
                 <th>分层</th>
@@ -361,6 +363,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
                 var majorSubjectData = {}
                 Object.keys(m.ranks || {}).forEach(function (y) { majorSubjectData[y] = { min_rank: m.ranks[y] } })
                 var isExpanded = m.isCurrentActive && expandedMajor === m.id
+                var tuitionInfo = resolveTuition(m)
                 return (
                   <React.Fragment key={m.id}>
                     <tr
@@ -370,6 +373,9 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
                       <td className="major-name-cell">
                         {!m.isCurrentActive && <strong>仅历史（截至 {m.latestYear}） · </strong>}
                         {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
+                      </td>
+                      <td className="tabular-nums tuition-cell" title={tuitionInfo.known ? '来源：' + tuitionInfo.source + ' · 年度：' + tuitionInfo.year + ' 年 · 单位：' + tuitionInfo.unit : '未找到可靠学费数据'}>
+                        {tuitionInfo.known ? tuitionInfo.label : '待核实'}
                       </td>
                       {years.map(function (y) {
                         var r = m.ranks[y]
@@ -385,7 +391,7 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
                     </tr>
                     {isExpanded && (
                       <tr className="major-chart-row">
-                        <td colSpan={years.length + 3} style={{ padding: 0 }}>
+                        <td colSpan={years.length + 4} style={{ padding: 0 }}>
                           <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} targetYear={targetYear} />
                         </td>
                       </tr>
