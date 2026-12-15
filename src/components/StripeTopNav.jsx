@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   Compass,
   SlidersHorizontal,
-  Sparkles,
   GraduationCap,
   ShieldCheck,
   TrendingUp,
@@ -288,15 +287,15 @@ export default function StripeTopNav({
                 <button
                   type="button"
                   className="stripe-nav-card accent-indigo"
-                  onClick={() => handleAction(() => onJumpToSection('dataviz'))}
+                  onClick={() => handleAction(onFocusSearch)}
                 >
-                  <div className="stripe-nav-card-icon"><Sparkles size={16} /></div>
+                  <div className="stripe-nav-card-icon"><Search size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      3D 录取态势全景
+                      快速检索院校
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>交互式 3D 球体与梯度流向可视化</p>
+                    <p>按校名直达历年投档位次与专业预测</p>
                   </div>
                 </button>
               </div>

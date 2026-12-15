@@ -26,7 +26,6 @@ import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
 import StripeTopNav from './components/StripeTopNav'
 import StripeGradientCanvas from './components/StripeGradientCanvas'
 import StripeShowcaseSection from './components/StripeShowcaseSection'
-import StripeDataViz3D from './components/StripeDataViz3D'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
 
@@ -440,8 +439,6 @@ export default function App() {
         resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
       } else if (section === 'showcase') {
         document.getElementById('stripe-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      } else if (section === 'dataviz') {
-        document.getElementById('stripe-dataviz')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
     }, 40)
   }, [])
@@ -727,9 +724,9 @@ export default function App() {
                         <button
                           type="button"
                           className="stripe-cta-secondary"
-                          onClick={() => handleJumpToSection('dataviz')}
+                          onClick={handleFocusSearch}
                         >
-                          <span>探索 3D 录取态势</span>
+                          <span>检索目标院校</span>
                           <HoverArrow />
                         </button>
                       </div>
@@ -851,14 +848,6 @@ export default function App() {
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}
                   onJumpToResults={() => handleJumpToSection('results')}
-                />
-
-                {/* Pillar 4B: Interactive Draggable 3D Globe & Telemetry Band */}
-                <StripeDataViz3D
-                  counts={counts}
-                  rank={rank}
-                  subject={subject}
-                  onJumpToTier={(tier) => handleJumpToSection('results', tier)}
                 />
               </>
             )}
