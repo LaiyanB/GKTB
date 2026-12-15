@@ -1,6 +1,6 @@
 -- 2021-2024 广东省招生专业目录（物理版）增量回填 plan_count 与 tuition
--- 生成时间: 2026-12-15T07:40:44.444Z
--- 待更新记录数: 53299 条（安全幂等：仅回填当前为空的 plan_count / tuition，不覆盖已有值）
+-- 生成时间: 2026-12-13T14:06:28.499Z
+-- 待更新记录数: 53298 条（安全幂等：仅回填当前为空的 plan_count / tuition，不覆盖已有值）
 
 BEGIN;
 
@@ -5492,7 +5492,6 @@ FROM (VALUES
   (2021::integer, 'physics', '华南师范大学', '（221）', '翻译（非定向）（办学地点：石牌校区）', 6::integer, '6850元/学年'),
   (2021::integer, 'physics', '华南师范大学', '（211）', '特殊教育（非定向）（办学地点：石牌校区）', 3::integer, '6060元/学年'),
   (2021::integer, 'physics', '华南师范大学', '（211）', '计算机科学与技术（非定向）（招生特征不招单色识别不全者；办学地点：石牌校区）', 26::integer, '6850元/学年'),
-  (2021::integer, 'physics', '华南师范大学', '（221）', '计算机科学与技术（非定向）（招生特征不招单色识别不全者；办学地点：石牌校区）', 110::integer, '6850元/学年'),
   (2021::integer, 'physics', '华南师范大学', '（211）', '心理学（非定向）（招生特征不招色盲色弱；办学地点：石牌校区）', 38::integer, '6850元/学年'),
   (2021::integer, 'physics', '华南师范大学', '（211）', '教育技术学（非定向）（办学地点：石牌校区）', 29::integer, '6060元/学年'),
   (2021::integer, 'physics', '华南师范大学', '（213）', '生物科学（非定向）（招生特征不招色盲色弱；办学地点：石牌校区）', 53::integer, '6850元/学年'),
@@ -5639,7 +5638,8 @@ FROM (VALUES
   (2021::integer, 'physics', '韶关学院', '（219）', '无机非金属材料工程（非定向）（招生特征不招色盲色弱；办学地点：大塘校区）', 69::integer, '5190元/学年'),
   (2021::integer, 'physics', '韶关学院', '（219）', '动物科学（非定向）（招生特征不招色盲色弱；办学地点：大塘校区）', 86::integer, '4150元/学年'),
   (2021::integer, 'physics', '韶关学院', '（219）', '环境工程（非定向）（招生特征不招色盲色弱；办学地点：大塘校区）', 74::integer, '5190元/学年'),
-  (2021::integer, 'physics', '韶关学院', '（211）', '车辆工程（协同培养高技能人才）（办学地点：广东机电职业技术学院北校区）（“4+0”试点专业实验班，四年均在广东机电职业技术学院培养，具体培养模式请看学校网站）', 40::integer, '5190元/学年')
+  (2021::integer, 'physics', '韶关学院', '（211）', '车辆工程（协同培养高技能人才）（办学地点：广东机电职业技术学院北校区）（“4+0”试点专业实验班，四年均在广东机电职业技术学院培养，具体培养模式请看学校网站）', 40::integer, '5190元/学年'),
+  (2021::integer, 'physics', '韶关学院', '（205）', '园艺（协同培养高技能人才）（招生特征不招色盲色弱；办学地点：广东农工商职业技术学院）（“4+0”试点专业实验班，全部四年均在广东农工商职业技术学院培养，具体培养模式请看学校网站）', NULL::integer, '4150元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -5653,7 +5653,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '韶关学院', '（205）', '园艺（协同培养高技能人才）（招生特征不招色盲色弱；办学地点：广东农工商职业技术学院）（“4+0”试点专业实验班，全部四年均在广东农工商职业技术学院培养，具体培养模式请看学校网站）', NULL::integer, '4150元/学年'),
   (2021::integer, 'physics', '韶关学院', '（214）', '旅游管理（非定向）（办学地点：大塘校区）（与英国普利茅斯大学3+1学分互认项目，具体培养模式和学习费用请查看学校网站）', 30::integer, '4590元/学年'),
   (2021::integer, 'history', '韶关学院', '（220）', '汉语言文学（非定向）（办学地点：大塘校区）', NULL::integer, '4590元/学年'),
   (2021::integer, 'history', '韶关学院', '（220）', '英语（非定向）（办学地点：第一学年黄田坝校区，第二至四学年校本部）', NULL::integer, '5190元/学年'),
@@ -6152,7 +6151,8 @@ FROM (VALUES
   (2021::integer, 'physics', '深圳大学', '（238）', '计算机科学与技术（非定向）（办学地点：粤海校区）', NULL::integer, '6853元/学年'),
   (2021::integer, 'physics', '深圳大学', '（238）', '计算机类（非定向）（080901.计算机科学与技术+080901.计算机科学与技术（创新班）+080902.软件工程）（办学地点：粤海校区）（第三学期专业分流）', NULL::integer, '6853元/学年'),
   (2021::integer, 'physics', '深圳大学', '（241）', '金融科技（非定向）（办学地点：粤海校区）', NULL::integer, '5510元/学年'),
-  (2021::integer, 'physics', '深圳大学', '（255）', '数学与应用数学（非定向）（办学地点：粤海校区）（外语>=125）（具体培养模式详见学校网站）', NULL::integer, '6853元/学年')
+  (2021::integer, 'physics', '深圳大学', '（255）', '数学与应用数学（非定向）（办学地点：粤海校区）（外语>=125）（具体培养模式详见学校网站）', NULL::integer, '6853元/学年'),
+  (2021::integer, 'physics', '深圳大学', '（248）', '信息与计算科学（非定向）（办学地点：粤海校区）', NULL::integer, '6853元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -6166,7 +6166,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '深圳大学', '（248）', '信息与计算科学（非定向）（办学地点：粤海校区）', NULL::integer, '6853元/学年'),
   (2021::integer, 'physics', '深圳大学', '（256）', '物理学（非定向）（办学地点：粤海校区）（外语>=125）（具体培养模式详见学校网站）', NULL::integer, '6853元/学年'),
   (2021::integer, 'physics', '深圳大学', '（240）', '建筑学（非定向）（招生特征不招色盲；办学地点：粤海校区）', NULL::integer, '6230元/学年'),
   (2021::integer, 'physics', '深圳大学', '（248）', '数学与应用数学（非定向）（办学地点：粤海校区）', NULL::integer, '6853元/学年'),
@@ -6665,7 +6664,8 @@ FROM (VALUES
   (2021::integer, 'physics', '成都理工大学', '（206）', '材料科学与工程（非定向）（招生特征不招色盲色弱；办学地点：校本部）', 2::integer, '4920元/学年'),
   (2021::integer, 'physics', '成都理工大学', '（207）', '勘查技术与工程（非定向）（招生特征不招色盲；办学地点：校本部）', 5::integer, '4920元/学年'),
   (2021::integer, 'physics', '成都理工大学', '（207）', '新闻传播学类（非定向）（050302.广播电视学+050303.广告学）（招生特征不招色盲；办学地点：校本部）', 4::integer, '4440元/学年'),
-  (2021::integer, 'physics', '成都理工大学', '（206）', '资源勘查工程（非定向）（招生特征不招色盲色弱；办学地点：校本部）', 6::integer, '4920元/学年')
+  (2021::integer, 'physics', '成都理工大学', '（206）', '资源勘查工程（非定向）（招生特征不招色盲色弱；办学地点：校本部）', 6::integer, '4920元/学年'),
+  (2021::integer, 'physics', '成都理工大学', '（209）', '环境科学与工程类（非定向）（082502.环境工程+082504.环境生态工程）（招生特征不招色盲色弱；办学地点：校本部）', 3::integer, '4920元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -6679,7 +6679,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '成都理工大学', '（209）', '环境科学与工程类（非定向）（082502.环境工程+082504.环境生态工程）（招生特征不招色盲色弱；办学地点：校本部）', 3::integer, '4920元/学年'),
   (2021::integer, 'physics', '成都理工大学', '（207）', '核工程类（非定向）（082201.核工程与核技术+082202.辐射防护与核安全）（招生特征不招色盲；办学地点：校本部）', 10::integer, '4920元/学年'),
   (2021::integer, 'physics', '成都理工大学', '（206）', '测绘工程（非定向）（招生特征不招色盲色弱；办学地点：校本部）', 4::integer, '4920元/学年'),
   (2021::integer, 'physics', '重庆邮电大学', '（201）', '计算机类（非定向）（080901.计算机科学与技术+080903.网络工程+080907.智能科学与技术+080908.空间信息与数字技术+080910.数据科学与大数据技术+080717.人工智能）（办学地点：校本部）', NULL::integer, '5600元/学年'),
@@ -7178,7 +7177,8 @@ FROM (VALUES
   (2021::integer, 'physics', '昆明医科大学', '（201）', '临床医学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 5::integer, '5000元/学年'),
   (2021::integer, 'physics', '昆明医科大学', '（201）', '医学影像学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
   (2021::integer, 'physics', '昆明医科大学', '（203）', '临床药学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
-  (2021::integer, 'physics', '昆明医科大学', '（203）', '预防医学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年')
+  (2021::integer, 'physics', '昆明医科大学', '（203）', '预防医学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
+  (2021::integer, 'physics', '昆明医科大学', '（203）', '法医学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -7192,7 +7192,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '昆明医科大学', '（203）', '法医学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
   (2021::integer, 'physics', '昆明医科大学', '（203）', '药学（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
   (2021::integer, 'physics', '昆明医科大学', '（202）', '康复作业治疗（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
   (2021::integer, 'physics', '昆明医科大学', '（202）', '医学检验技术（非定向）（招生特征不招色盲色弱；办学地点：主校区）', 1::integer, '5000元/学年'),
@@ -7691,7 +7690,8 @@ FROM (VALUES
   (2021::integer, 'physics', '天津城建大学', '（202）', '交通工程（非定向）（办学地点：校本部）', 1::integer, '5400元/学年'),
   (2021::integer, 'physics', '天津城建大学', '（201）', '土木类（非定向）（081001.土木工程+081006.道路桥梁与渡河工程+081005.城市地下空间工程）（办学地点：校本部）', 6::integer, '5400元/学年'),
   (2021::integer, 'physics', '天津城建大学', '（201）', '环境工程（非定向）（办学地点：校本部）', 1::integer, '5400元/学年'),
-  (2021::integer, 'physics', '天津城建大学', '（201）', '建筑环境与能源应用工程（非定向）（办学地点：校本部）', 3::integer, '5400元/学年')
+  (2021::integer, 'physics', '天津城建大学', '（201）', '建筑环境与能源应用工程（非定向）（办学地点：校本部）', 3::integer, '5400元/学年'),
+  (2021::integer, 'physics', '天津城建大学', '（201）', '电子信息类（非定向）（080701.电子信息工程+080714.电子信息科学与技术）（办学地点：校本部）', 2::integer, '5400元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -7705,7 +7705,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '天津城建大学', '（201）', '电子信息类（非定向）（080701.电子信息工程+080714.电子信息科学与技术）（办学地点：校本部）', 2::integer, '5400元/学年'),
   (2021::integer, 'physics', '天津城建大学', '（201）', '管理科学与工程类（非定向）（120102.信息管理与信息系统+120103.工程管理+120104.房地产开发与管理+120105.工程造价）（办学地点：校本部）', 3::integer, '4400元/学年'),
   (2021::integer, 'physics', '天津城建大学', '（201）', '安全工程（非定向）（办学地点：校本部）', 1::integer, '5400元/学年'),
   (2021::integer, 'physics', '天津城建大学', '（201）', '港口航道与海岸工程（非定向）（办学地点：校本部）', 1::integer, '5400元/学年'),
@@ -8204,7 +8203,8 @@ FROM (VALUES
   (2021::integer, 'physics', '大连大学', '（201）', '电子信息工程（非定向）（办学地点：辽宁省大连市）', 4::integer, '5200元/学年'),
   (2021::integer, 'physics', '吉林工商学院', '（202）', '金融学（非定向）（办学地点：校本部）', 1::integer, '4200元/学年'),
   (2021::integer, 'physics', '吉林工商学院', '（202）', '会计学（非定向）（办学地点：校本部）', 1::integer, '3800元/学年'),
-  (2021::integer, 'physics', '吉林工商学院', '（202）', '电子商务（非定向）（办学地点：校本部）', 2::integer, '3800元/学年')
+  (2021::integer, 'physics', '吉林工商学院', '（202）', '电子商务（非定向）（办学地点：校本部）', 2::integer, '3800元/学年'),
+  (2021::integer, 'physics', '吉林工商学院', '（203）', '机械设计制造及其自动化（非定向）（办学地点：校本部）', 1::integer, '3800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -8218,7 +8218,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '吉林工商学院', '（203）', '机械设计制造及其自动化（非定向）（办学地点：校本部）', 1::integer, '3800元/学年'),
   (2021::integer, 'physics', '吉林工商学院', '（202）', '税收学（非定向）（办学地点：校本部）', 2::integer, '4200元/学年'),
   (2021::integer, 'physics', '吉林工商学院', '（203）', '工程管理（非定向）（办学地点：校本部）', 1::integer, '3800元/学年'),
   (2021::integer, 'physics', '吉林工商学院', '（203）', '电子信息工程（非定向）（办学地点：校本部）', 2::integer, '4400元/学年'),
@@ -8717,7 +8716,8 @@ FROM (VALUES
   (2021::integer, 'physics', '湖南工业大学', '（202）', '电气工程及其自动化（非定向）（办学地点：主校区）（智能电网实验班）', 6::integer, '5900元/学年'),
   (2021::integer, 'physics', '湖南工业大学', '（202）', '人工智能（非定向）（办学地点：主校区）（创新实验班）', 2::integer, '5900元/学年'),
   (2021::integer, 'physics', '湖南工业大学', '（204）', '计算机类（非定向）（080901.计算机科学与技术+080902.软件工程+080903.网络工程+080905.物联网工程）（办学地点：主校区）', 8::integer, '5900元/学年'),
-  (2021::integer, 'physics', '湖南工业大学', '（203）', '日语（非定向）（办学地点：主校区）', 1::integer, '4500元/学年')
+  (2021::integer, 'physics', '湖南工业大学', '（203）', '日语（非定向）（办学地点：主校区）', 1::integer, '4500元/学年'),
+  (2021::integer, 'physics', '湖南工业大学', '（202）', '机器人工程（非定向）（办学地点：主校区）（智能制造与机器人实验班）', 2::integer, '5900元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -8731,7 +8731,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '湖南工业大学', '（202）', '机器人工程（非定向）（办学地点：主校区）（智能制造与机器人实验班）', 2::integer, '5900元/学年'),
   (2021::integer, 'physics', '湖南工业大学', '（202）', '电子科学与技术（非定向）（办学地点：主校区）（IGBT先进智造实验班）', 3::integer, '5900元/学年'),
   (2021::integer, 'physics', '湖南工业大学', '（202）', '智能科学与技术（非定向）（办学地点：主校区）（AI创新实验班）', 4::integer, '5900元/学年'),
   (2021::integer, 'physics', '湖南工业大学', '（202）', '土木工程（非定向）（办学地点：主校区）（建筑智能装配实验班）', 4::integer, '5900元/学年'),
@@ -9230,7 +9229,8 @@ FROM (VALUES
   (2021::integer, 'physics', '河南城建学院', '（203）', '风景园林（非定向）（办学地点：河南省平顶山市）', 4::integer, '5000元/学年'),
   (2021::integer, 'physics', '防灾科技学院', '（202）', '应急技术与管理（非定向）（办学地点：校本部）', 2::integer, '4900元/学年'),
   (2021::integer, 'physics', '防灾科技学院', '（202）', '地球物理学（非定向）（办学地点：校本部）', 2::integer, '4900元/学年'),
-  (2021::integer, 'physics', '防灾科技学院', '（202）', '地质学（非定向）（办学地点：校本部）', 2::integer, '4900元/学年')
+  (2021::integer, 'physics', '防灾科技学院', '（202）', '地质学（非定向）（办学地点：校本部）', 2::integer, '4900元/学年'),
+  (2021::integer, 'physics', '防灾科技学院', '（202）', '计算机类（非定向）（080901.计算机科学与技术+080903.网络工程）（办学地点：校本部）', 2::integer, '4900元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -9244,7 +9244,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '防灾科技学院', '（202）', '计算机类（非定向）（080901.计算机科学与技术+080903.网络工程）（办学地点：校本部）', 2::integer, '4900元/学年'),
   (2021::integer, 'physics', '防灾科技学院', '（202）', '数据科学与大数据技术（非定向）（办学地点：校本部）', 2::integer, '4900元/学年'),
   (2021::integer, 'physics', '防灾科技学院', '（202）', '勘查技术与工程（非定向）（办学地点：校本部）', 1::integer, '4900元/学年'),
   (2021::integer, 'physics', '防灾科技学院', '（202）', '网络与新媒体（非定向）（办学地点：校本部）', 2::integer, '4600元/学年'),
@@ -9743,7 +9742,8 @@ FROM (VALUES
   (2021::integer, 'physics', '佛山科学技术学院', '（202）', '光电信息科学与工程', 54::integer, '5710元/学年'),
   (2021::integer, 'physics', '佛山科学技术学院', '（202）', '机械电子工程', 50::integer, '5710元/学年'),
   (2021::integer, 'physics', '佛山科学技术学院', '（202）', '法学', 25::integer, '5050元/学年'),
-  (2021::integer, 'physics', '佛山科学技术学院', '（202）', '土木工程', 87::integer, '5710元/学年')
+  (2021::integer, 'physics', '佛山科学技术学院', '（202）', '土木工程', 87::integer, '5710元/学年'),
+  (2021::integer, 'physics', '佛山科学技术学院', '（202）', '车辆工程', 35::integer, '5710元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -9757,7 +9757,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '佛山科学技术学院', '（202）', '车辆工程', 35::integer, '5710元/学年'),
   (2021::integer, 'physics', '佛山科学技术学院', '（222）', '数据科学与大数据技术（地方专项）', 10::integer, '5710元/学年'),
   (2021::integer, 'physics', '佛山科学技术学院', '（202）', '金融学', 40::integer, '5050元/学年'),
   (2021::integer, 'physics', '佛山科学技术学院', '（202）', '光源与照明', 66::integer, '5710元/学年'),
@@ -10256,7 +10255,8 @@ FROM (VALUES
   (2021::integer, 'physics', '湛江科技学院', '（201）', '金融工程（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 25::integer, '27000元/学年'),
   (2021::integer, 'physics', '湛江科技学院', '（201）', '法语（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 15::integer, '27000元/学年'),
   (2021::integer, 'physics', '湛江科技学院', '（201）', '财务管理（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 30::integer, '27000元/学年'),
-  (2021::integer, 'physics', '湛江科技学院', '（201）', '国际商务（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 20::integer, '27000元/学年')
+  (2021::integer, 'physics', '湛江科技学院', '（201）', '国际商务（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 20::integer, '27000元/学年'),
+  (2021::integer, 'physics', '湛江科技学院', '（201）', '土木工程（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 70::integer, '28000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -10270,7 +10270,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '湛江科技学院', '（201）', '土木工程（原广东海洋大学寸金学院）（非定向）（办学地点：新湖校区）', 70::integer, '28000元/学年'),
   (2021::integer, 'physics', '湛江科技学院', '（201）', '信息管理与信息系统（原广东海洋大学寸金学院）（非定向）（办学地点：麻章校区）', 50::integer, '28000元/学年'),
   (2021::integer, 'physics', '湛江科技学院', '（201）', '电气工程及其自动化（原广东海洋大学寸金学院）（非定向）（办学地点：麻章校区）', 72::integer, '28000元/学年'),
   (2021::integer, 'physics', '湛江科技学院', '（201）', '物联网工程（原广东海洋大学寸金学院）（非定向）（办学地点：麻章校区）', 50::integer, '28000元/学年'),
@@ -10769,7 +10768,8 @@ FROM (VALUES
   (2021::integer, 'physics', '青岛城市学院', '（203）', '工程造价（非定向）（办学地点：主校区）', 1::integer, '22000元/学年'),
   (2021::integer, 'physics', '青岛城市学院', '（203）', '土木工程（非定向）（办学地点：主校区）', 1::integer, '22000元/学年'),
   (2021::integer, 'physics', '青岛城市学院', '（203）', '计算机类（非定向）（080901.计算机科学与技术+080902.软件工程+080903.网络工程+080905.物联网工程+080910.数据科学与大数据技术）（办学地点：主校区）', 1::integer, '22000元/学年'),
-  (2021::integer, 'physics', '山东石油化工学院', '（202）', '电气工程及其自动化（非定向）（办学地点：主校区）', 2::integer, '待定')
+  (2021::integer, 'physics', '山东石油化工学院', '（202）', '电气工程及其自动化（非定向）（办学地点：主校区）', 2::integer, '待定'),
+  (2021::integer, 'physics', '山东石油化工学院', '（202）', '自动化（非定向）（办学地点：主校区）', 4::integer, '待定')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -10783,7 +10783,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '山东石油化工学院', '（202）', '自动化（非定向）（办学地点：主校区）', 4::integer, '待定'),
   (2021::integer, 'physics', '山东石油化工学院', '（203）', '学前教育（非定向）（办学地点：主校区）', 2::integer, '待定'),
   (2021::integer, 'physics', '山东石油化工学院', '（202）', '建筑环境与能源应用工程（非定向）（办学地点：主校区）', 5::integer, '待定'),
   (2021::integer, 'physics', '河北外国语学院', '（203）', '物联网工程（非定向）（办学地点：校本部）（培养嵌入式开发人才；收费标准以最终批文为准）', 4::integer, '待定'),
@@ -11282,7 +11281,8 @@ FROM (VALUES
   (2021::integer, 'physics', '南宁理工学院', '（202）', '工程管理（非定向）（办学地点：校分部）', 2::integer, '24800元/学年'),
   (2021::integer, 'physics', '南宁理工学院', '（202）', '工商管理（非定向）（办学地点：校本部）', 2::integer, '24800元/学年'),
   (2021::integer, 'physics', '南宁理工学院', '（202）', '会计学（非定向）（办学地点：校本部）', 2::integer, '24800元/学年'),
-  (2021::integer, 'physics', '南宁理工学院', '（202）', '工程造价（非定向）（办学地点：校分部）', 2::integer, '24800元/学年')
+  (2021::integer, 'physics', '南宁理工学院', '（202）', '工程造价（非定向）（办学地点：校分部）', 2::integer, '24800元/学年'),
+  (2021::integer, 'physics', '南宁理工学院', '（202）', '通信工程（非定向）（办学地点：校分部）', 5::integer, '24800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -11296,7 +11296,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '南宁理工学院', '（202）', '通信工程（非定向）（办学地点：校分部）', 5::integer, '24800元/学年'),
   (2021::integer, 'physics', '南宁理工学院', '（202）', '学前教育（非定向）（办学地点：校本部）', 2::integer, '24800元/学年'),
   (2021::integer, 'history', '南宁理工学院', '（201）', '汉语言文学（非定向）（办学地点：校本部）', NULL::integer, '24800元/学年'),
   (2021::integer, 'history', '南宁理工学院', '（201）', '国际经济与贸易（非定向）（办学地点：校本部）', NULL::integer, '24800元/学年'),
@@ -11795,7 +11794,8 @@ FROM (VALUES
   (2021::integer, 'physics', '黑河学院', '（203）', '数学与应用数学（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3000元/学年'),
   (2021::integer, 'physics', '黑河学院', '（203）', '化学（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3000元/学年'),
   (2021::integer, 'physics', '黑河学院', '（202）', '英语（非定向）（外语语种英语；办学地点：黑龙江省黑河市）（语种要求:英语）', 1::integer, '3000元/学年'),
-  (2021::integer, 'physics', '黑河学院', '（202）', '学前教育（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3500元/学年')
+  (2021::integer, 'physics', '黑河学院', '（202）', '学前教育（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3500元/学年'),
+  (2021::integer, 'physics', '黑河学院', '（202）', '小学教育（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -11809,7 +11809,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'physics', '黑河学院', '（202）', '小学教育（非定向）（办学地点：黑龙江省黑河市）', 1::integer, '3000元/学年'),
   (2021::integer, 'physics', '黑河学院', '（202）', '俄语（非定向）（办学地点：黑龙江省黑河市）', 2::integer, '4000元/学年'),
   (2021::integer, 'history', '黑河学院', '（201）', '英语（非定向）（外语语种英语；办学地点：黑龙江省黑河市）（语种要求:英语）', NULL::integer, '3000元/学年'),
   (2021::integer, 'history', '黑河学院', '（201）', '小学教育（非定向）（办学地点：黑龙江省黑河市）', NULL::integer, '3000元/学年'),
@@ -12308,7 +12307,8 @@ FROM (VALUES
   (2021::integer, 'physics', '天津财经大学珠江学院', '（202）', '会计学（非定向）（办学地点：校本部）', 1::integer, '15000元/学年'),
   (2021::integer, 'physics', '天津财经大学珠江学院', '（202）', '市场营销（非定向）（办学地点：校本部）', 3::integer, '15000元/学年'),
   (2021::integer, 'physics', '天津财经大学珠江学院', '（202）', '金融学（非定向）（办学地点：校本部）（培养融资租赁人才）', 4::integer, '15000元/学年'),
-  (2021::integer, 'physics', '天津财经大学珠江学院', '（202）', '经济统计学（非定向）（办学地点：校本部）（培养经济统计人才）', 5::integer, '15000元/学年')
+  (2021::integer, 'physics', '天津财经大学珠江学院', '（202）', '经济统计学（非定向）（办学地点：校本部）（培养经济统计人才）', 5::integer, '15000元/学年'),
+  (2021::integer, 'history', '天津财经大学珠江学院', '（201）', '会计学（非定向）（办学地点：校本部）', NULL::integer, '15000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -12322,7 +12322,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2021::integer, 'history', '天津财经大学珠江学院', '（201）', '会计学（非定向）（办学地点：校本部）', NULL::integer, '15000元/学年'),
   (2021::integer, 'history', '天津财经大学珠江学院', '（201）', '金融学（非定向）（办学地点：校本部）（培养融资租赁人才）', NULL::integer, '15000元/学年'),
   (2021::integer, 'history', '天津财经大学珠江学院', '（201）', '市场营销（非定向）（办学地点：校本部）', NULL::integer, '15000元/学年'),
   (2021::integer, 'physics', '合肥师范学院', '（201）', '制药工程（非定向）（办学地点：锦绣校区）（学费标注以主管部门批复为准）', 5::integer, '3900元/学年'),
@@ -12821,7 +12820,8 @@ FROM (VALUES
   (2022::integer, 'physics', '四川大学', '（203）', '物理学类（070201.物理学+070201.物理学(基地班)）（江安校区）', 2::integer, '4920元/学年'),
   (2022::integer, 'physics', '四川大学', '（203）', '医学信息工程（医学+人工智能交叉专业）（江安校区）', 2::integer, '4920元/学年'),
   (2022::integer, 'physics', '四川大学', '（203）', '会计学（望江校区）', 4::integer, '4440元/学年'),
-  (2022::integer, 'physics', '四川大学', '（203）', '金融学类（020301.金融学+020302.金融工程）（“金融+”交叉培养）（江安校区）', 3::integer, '4440元/学年')
+  (2022::integer, 'physics', '四川大学', '（203）', '金融学类（020301.金融学+020302.金融工程）（“金融+”交叉培养）（江安校区）', 3::integer, '4440元/学年'),
+  (2022::integer, 'physics', '四川大学', '（203）', '航空航天类（082001.航空航天工程+082008.飞行器控制与信息工程）（江安校区）', 4::integer, '4920元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -12835,7 +12835,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '四川大学', '（203）', '航空航天类（082001.航空航天工程+082008.飞行器控制与信息工程）（江安校区）', 4::integer, '4920元/学年'),
   (2022::integer, 'physics', '四川大学', '（203）', '建筑学（江安校区）', 2::integer, '6600元/学年'),
   (2022::integer, 'physics', '四川大学', '（203）', '工商管理类（120202.市场营销+120204.财务管理+120206.人力资源管理）（江安校区）', 3::integer, '4440元/学年'),
   (2022::integer, 'physics', '四川大学', '（205）', '预防医学（江安校区）', NULL::integer, '4920元/学年'),
@@ -13334,7 +13333,8 @@ FROM (VALUES
   (2022::integer, 'physics', '东北大学', '（204）', '计算机类（080901.计算机科学与技术+080905.物联网工程）（请非英语语种的考生慎重报考）', NULL::integer, '6240元/学年'),
   (2022::integer, 'physics', '东北大学', '（204）', '人工智能（请非英语语种的考生慎重报考）', 3::integer, '6240元/学年'),
   (2022::integer, 'physics', '东北大学', '（203）', '应用物理学（不招色盲且不招单色识别不全者）', 2::integer, '6240元/学年'),
-  (2022::integer, 'physics', '东北大学', '（204）', '机器人工程（请非英语语种的考生慎重报考）', 2::integer, '6240元/学年')
+  (2022::integer, 'physics', '东北大学', '（204）', '机器人工程（请非英语语种的考生慎重报考）', 2::integer, '6240元/学年'),
+  (2022::integer, 'physics', '东北大学', '（204）', '电子信息类（080701.电子信息工程+080703.通信工程）（请非英语语种的考生慎重报考）', 5::integer, '6240元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -13348,7 +13348,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '东北大学', '（204）', '电子信息类（080701.电子信息工程+080703.通信工程）（请非英语语种的考生慎重报考）', 5::integer, '6240元/学年'),
   (2022::integer, 'physics', '东北大学', '（204）', '数学类（070101.数学与应用数学+070102.信息与计算科学）', 3::integer, '6240元/学年'),
   (2022::integer, 'physics', '东北大学', '（205）', '智能医学工程（请非英语语种的考生慎重报考）', 2::integer, '6240元/学年'),
   (2022::integer, 'physics', '东北大学', '（204）', '计算机类（080902.软件工程+080904.信息安全+080906.数字媒体技术）（请非英语语种的考生慎重报考；第三、四学年学费16000元/学年）', NULL::integer, '6240元/学年'),
@@ -13847,7 +13846,8 @@ FROM (VALUES
   (2022::integer, 'physics', '南京师范大学', '（202）', '海洋资源与环境（仙林校区）', 5::integer, '6050元/学年'),
   (2022::integer, 'physics', '中国地质大学', '（205）', '计算机类（080901.计算机科学与技术+080904.信息安全+080907.智能科学与技术+080908.空间信息与数字技术+080910.数据科学与大数据技术+080902.软件工程）', 12::integer, '5850元/学年'),
   (2022::integer, 'physics', '中国地质大学', '（205）', '地质学类（国家拔尖计划，国家理科基地班）（070901.地质学）', 4::integer, '4500元/学年'),
-  (2022::integer, 'physics', '中国地质大学', '（205）', '物理学', 1::integer, '4500元/学年')
+  (2022::integer, 'physics', '中国地质大学', '（205）', '物理学', 1::integer, '4500元/学年'),
+  (2022::integer, 'physics', '中国地质大学', '（205）', '地质类（资源能源）（081403.资源勘查工程+081502.石油工程）', 4::integer, '4500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -13861,7 +13861,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '中国地质大学', '（205）', '地质类（资源能源）（081403.资源勘查工程+081502.石油工程）', 4::integer, '4500元/学年'),
   (2022::integer, 'physics', '中国地质大学', '（205）', '管理科学与工程类（071201.统计学+120102.信息管理与信息系统+120103.工程管理）', 3::integer, '4500元/学年'),
   (2022::integer, 'physics', '中国地质大学', '（205）', '电子信息类（未来技术学院）（070901.地质学+081403.资源勘查工程+081401.地质工程+070801.地球物理学+080202.机械设计制造及其自动化+080901.计算机科学与技术+080801.自动化+070701.海洋科学）', 3::integer, '5850元/学年'),
   (2022::integer, 'physics', '中国地质大学', '（205）', '地质学类（菁英班）（070901.地质学+070902.地球化学+070801.地球物理学+081202.遥感科学与技术）', 2::integer, '4500元/学年'),
@@ -14360,7 +14359,8 @@ FROM (VALUES
   (2022::integer, 'physics', '华北电力大学', '（203）', '能源动力类（能动）（080501.能源与动力工程）（北京校区）', NULL::integer, '5500元/学年'),
   (2022::integer, 'physics', '华北电力大学', '（203）', '能源动力类（储能）（080504.储能科学与工程）（北京校区）', NULL::integer, '5500元/学年'),
   (2022::integer, 'physics', '华北电力大学', '（203）', '水利类（081101.水利水电工程+081102.水文与水资源工程）（北京校区）', 3::integer, '5500元/学年'),
-  (2022::integer, 'physics', '华北电力大学', '（203）', '土木类（081002.建筑环境与能源应用工程）（北京校区）', NULL::integer, '5500元/学年')
+  (2022::integer, 'physics', '华北电力大学', '（203）', '土木类（081002.建筑环境与能源应用工程）（北京校区）', NULL::integer, '5500元/学年'),
+  (2022::integer, 'physics', '华北电力大学', '（203）', '数学类（070102.信息与计算科学+080910.数据科学与大数据技术）（北京校区）', NULL::integer, '5500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -14374,7 +14374,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '华北电力大学', '（203）', '数学类（070102.信息与计算科学+080910.数据科学与大数据技术）（北京校区）', NULL::integer, '5500元/学年'),
   (2022::integer, 'physics', '华北电力大学', '（203）', '物流管理与工程类（供应链）（120604.供应链管理）（北京校区）', 1::integer, '5000元/学年'),
   (2022::integer, 'physics', '华北电力大学', '（203）', '工商管理类（120203.会计学+120204.财务管理+120201.工商管理+120206.人力资源管理+120202.市场营销）（北京校区）', 6::integer, '5000元/学年'),
   (2022::integer, 'physics', '华北电力大学', '（203）', '法学类（030101.法学）（北京校区）', 1::integer, '5000元/学年'),
@@ -14873,7 +14872,8 @@ FROM (VALUES
   (2022::integer, 'physics', '华南农业大学', '（231）', '生态学', 13::integer, '6853元/学年'),
   (2022::integer, 'physics', '华南农业大学', '（221）', '动物科学（温氏班）', NULL::integer, '5480元/学年'),
   (2022::integer, 'physics', '华南农业大学', '（214）', '工业设计', 52::integer, '6853元/学年'),
-  (2022::integer, 'physics', '华南农业大学', '（214）', '生物工程', 12::integer, '6853元/学年')
+  (2022::integer, 'physics', '华南农业大学', '（214）', '生物工程', 12::integer, '6853元/学年'),
+  (2022::integer, 'physics', '华南农业大学', '（214）', '土地资源管理', 10::integer, '6061元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -14887,7 +14887,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '华南农业大学', '（214）', '土地资源管理', 10::integer, '6061元/学年'),
   (2022::integer, 'physics', '华南农业大学', '（214）', '农林经济管理（乡村振兴）', 10::integer, '6061元/学年'),
   (2022::integer, 'physics', '华南农业大学', '（214）', '机械设计制造及其自动化', 95::integer, '6853元/学年'),
   (2022::integer, 'physics', '华南农业大学', '（214）', '信息管理与信息系统', 91::integer, '6061元/学年'),
@@ -15386,7 +15385,8 @@ FROM (VALUES
   (2022::integer, 'physics', '南京林业大学', '（202）', '土木类（081001.土木工程+081003.给排水科学与工程）（南京校区）', 4::integer, '5800元/学年'),
   (2022::integer, 'physics', '南京林业大学', '（202）', '机械电子工程（南京校区）', 3::integer, '5800元/学年'),
   (2022::integer, 'physics', '南京林业大学', '（203）', '生态学（南京校区）', NULL::integer, '6050元/学年'),
-  (2022::integer, 'physics', '南京林业大学', '（203）', '生物科学（南京校区）', NULL::integer, '6050元/学年')
+  (2022::integer, 'physics', '南京林业大学', '（203）', '生物科学（南京校区）', NULL::integer, '6050元/学年'),
+  (2022::integer, 'physics', '南京林业大学', '（203）', '生物工程类（083001.生物工程+083002.生物制药）（南京校区）', NULL::integer, '5800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -15400,7 +15400,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '南京林业大学', '（203）', '生物工程类（083001.生物工程+083002.生物制药）（南京校区）', NULL::integer, '5800元/学年'),
   (2022::integer, 'physics', '南京林业大学', '（202）', '家具设计与工程（南京校区）', 8::integer, '6380元/学年'),
   (2022::integer, 'physics', '南京林业大学', '（202）', '森林工程（南京校区）', 2::integer, '6380元/学年'),
   (2022::integer, 'physics', '南京林业大学', '（202）', '农林经济管理（南京校区）', 3::integer, '5200元/学年'),
@@ -15899,7 +15898,8 @@ FROM (VALUES
   (2022::integer, 'physics', '华侨大学', '（209）', '给排水科学与工程（培养城镇智能水系统人才）（厦门校区）', 4::integer, '5460元/学年'),
   (2022::integer, 'physics', '华侨大学', '（209）', '土木类（081001.土木工程+081005.城市地下空间工程+120103.工程管理）（厦门校区）', 15::integer, '5460元/学年'),
   (2022::integer, 'physics', '华侨大学', '（209）', '智能制造工程（厦门校区）', NULL::integer, '5460元/学年'),
-  (2022::integer, 'physics', '华侨大学', '（210）', '环境工程（厦门校区）', NULL::integer, '5460元/学年')
+  (2022::integer, 'physics', '华侨大学', '（210）', '环境工程（厦门校区）', NULL::integer, '5460元/学年'),
+  (2022::integer, 'physics', '华侨大学', '（210）', '药学（培养生物与医药人才）（泉州校区）', NULL::integer, '6760元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -15913,7 +15913,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '华侨大学', '（210）', '药学（培养生物与医药人才）（泉州校区）', NULL::integer, '6760元/学年'),
   (2022::integer, 'physics', '华侨大学', '（210）', '化工与制药类（081301.化学工程与工艺+081302.制药工程）（厦门校区）', 4::integer, '6760元/学年'),
   (2022::integer, 'history', '华侨大学', '（204）', '新闻传播学类（050301.新闻学+050302.广播电视学+050303.广告学）（厦门校区）', NULL::integer, '5460元/学年'),
   (2022::integer, 'history', '华侨大学', '（204）', '中国语言文学类（050101.汉语言文学+050106.应用语言学）（泉州校区）', NULL::integer, '5460元/学年'),
@@ -16412,7 +16411,8 @@ FROM (VALUES
   (2022::integer, 'physics', '成都理工大学', '（209）', '石油工程', 2::integer, '4920元/学年'),
   (2022::integer, 'physics', '成都理工大学', '（209）', '新闻传播学类（050303.广告学+050302.广播电视学）', 4::integer, '4440元/学年'),
   (2022::integer, 'physics', '成都理工大学', '（208）', '应用化学', 2::integer, '4920元/学年'),
-  (2022::integer, 'physics', '成都理工大学', '（213）', '软件工程（中外合作办学）（与英国牛津布鲁克斯大学中外合作办学项目，4+0培养模式；同时颁发合作大学的软件工程理学学士学位证书）（中外合作办学）', NULL::integer, '68000元/学年')
+  (2022::integer, 'physics', '成都理工大学', '（213）', '软件工程（中外合作办学）（与英国牛津布鲁克斯大学中外合作办学项目，4+0培养模式；同时颁发合作大学的软件工程理学学士学位证书）（中外合作办学）', NULL::integer, '68000元/学年'),
+  (2022::integer, 'physics', '成都理工大学', '（207）', '环境科学与工程类（082502.环境工程+082504.环境生态工程）', 4::integer, '4920元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -16426,7 +16426,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '成都理工大学', '（207）', '环境科学与工程类（082502.环境工程+082504.环境生态工程）', 4::integer, '4920元/学年'),
   (2022::integer, 'physics', '成都理工大学', '（205）', '土木工程', 6::integer, '4920元/学年'),
   (2022::integer, 'physics', '成都理工大学', '（205）', '化学工程与工艺', 4::integer, '4920元/学年'),
   (2022::integer, 'physics', '成都理工大学', '（205）', '核工程类（082202.辐射防护与核安全+082201.核工程与核技术）', 10::integer, '4920元/学年'),
@@ -16925,7 +16924,8 @@ FROM (VALUES
   (2022::integer, 'physics', '湖南科技大学', '（208）', '集成电路设计与集成系统', 3::integer, '5900元/学年'),
   (2022::integer, 'physics', '湖南科技大学', '（208）', '会计学', 2::integer, '5000元/学年'),
   (2022::integer, 'physics', '湖南科技大学', '（208）', '机器人工程', 2::integer, '5900元/学年'),
-  (2022::integer, 'physics', '湖南科技大学', '（208）', '自动化', 2::integer, '5900元/学年')
+  (2022::integer, 'physics', '湖南科技大学', '（208）', '自动化', 2::integer, '5900元/学年'),
+  (2022::integer, 'physics', '湖南科技大学', '（208）', '机械设计制造及其自动化', 4::integer, '5900元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -16939,7 +16939,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '湖南科技大学', '（208）', '机械设计制造及其自动化', 4::integer, '5900元/学年'),
   (2022::integer, 'physics', '湖南科技大学', '（208）', '教育学（师范）', 1::integer, '4000元/学年'),
   (2022::integer, 'physics', '湖南科技大学', '（208）', '电子信息科学与技术', 4::integer, '5900元/学年'),
   (2022::integer, 'physics', '湖南科技大学', '（206）', '翻译', 1::integer, '4500元/学年'),
@@ -17438,7 +17437,8 @@ FROM (VALUES
   (2022::integer, 'physics', '山东理工大学', '（202）', '自动化', 2::integer, '待定'),
   (2022::integer, 'physics', '山东理工大学', '（202）', '国际经济与贸易', 1::integer, '待定'),
   (2022::integer, 'physics', '山东理工大学', '（205）', '车辆工程', 2::integer, '待定'),
-  (2022::integer, 'physics', '山东理工大学', '（205）', '材料科学与工程', 2::integer, '待定')
+  (2022::integer, 'physics', '山东理工大学', '（205）', '材料科学与工程', 2::integer, '待定'),
+  (2022::integer, 'physics', '山东理工大学', '（204）', '食品科学与工程', 2::integer, '待定')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -17452,7 +17452,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '山东理工大学', '（204）', '食品科学与工程', 2::integer, '待定'),
   (2022::integer, 'physics', '山东理工大学', '（206）', '化学工程与工艺（矫正视力≥4.8,不招色盲色弱）', 2::integer, '待定'),
   (2022::integer, 'physics', '山东理工大学', '（203）', '测控技术与仪器（矫正视力≥4.8）', 4::integer, '待定'),
   (2022::integer, 'physics', '山东理工大学', '（203）', '农业机械化及其自动化（矫正视力≥4.8）', 2::integer, '待定'),
@@ -17951,7 +17950,8 @@ FROM (VALUES
   (2022::integer, 'physics', '东莞理工学院', '（202）', '网络工程（东莞市外）（松山湖校区）', 53::integer, '5710元/学年'),
   (2022::integer, 'physics', '东莞理工学院', '（204）', '软件工程（东莞市内）（教育部“卓越工程师计划”试点专业）（松山湖校区）', 35::integer, '5710元/学年'),
   (2022::integer, 'physics', '东莞理工学院', '（202）', '电子信息工程（东莞市外）（教育部“卓越工程师计划”试点专业；因用人单位可能对考生身体素质有要求，请单色识别不全的考生慎重报考）（松山湖校区）', 83::integer, '5710元/学年'),
-  (2022::integer, 'physics', '东莞理工学院', '（202）', '电气工程及其自动化（东莞市外）（因用人单位可能对考生身体素质有要求，请色盲的考生慎重报考）（松山湖校区）', 55::integer, '5710元/学年')
+  (2022::integer, 'physics', '东莞理工学院', '（202）', '电气工程及其自动化（东莞市外）（因用人单位可能对考生身体素质有要求，请色盲的考生慎重报考）（松山湖校区）', 55::integer, '5710元/学年'),
+  (2022::integer, 'physics', '东莞理工学院', '（202）', '网络空间安全（东莞市外）（松山湖校区）', 51::integer, '5710元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -17965,7 +17965,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '东莞理工学院', '（202）', '网络空间安全（东莞市外）（松山湖校区）', 51::integer, '5710元/学年'),
   (2022::integer, 'physics', '东莞理工学院', '（215）', '软件工程（地方专项计划）（教育部“卓越工程师计划”试点专业）（松山湖校区）', 9::integer, '5710元/学年'),
   (2022::integer, 'physics', '东莞理工学院', '（202）', '英语（东莞市外）（含商务英语实验班）（松山湖校区）', 6::integer, '5710元/学年'),
   (2022::integer, 'physics', '东莞理工学院', '（202）', '自动化（东莞市外）（因用人单位可能对考生身体素质有要求，请色盲的考生慎重报考）（松山湖校区）', 43::integer, '5710元/学年'),
@@ -18464,7 +18463,8 @@ FROM (VALUES
   (2022::integer, 'physics', '西华大学', '（202）', '建筑类（082801.建筑学+082803.风景园林）', 2::integer, '5500元/学年'),
   (2022::integer, 'physics', '西华大学', '（204）', '本科预科班（边防子女 ）', 3::integer, '12000元/学年'),
   (2022::integer, 'history', '西华大学', '（203）', '本科预科班（边防子女 ）', NULL::integer, '12000元/学年'),
-  (2022::integer, 'physics', '上海海关学院', '（108）', '海关稽查（只招女生,女身高≥158CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 5::integer, '5000元/学年')
+  (2022::integer, 'physics', '上海海关学院', '（108）', '海关稽查（只招女生,女身高≥158CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 5::integer, '5000元/学年'),
+  (2022::integer, 'physics', '上海海关学院', '（108）', '海关管理（只招女生,女身高≥158CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 22::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -18478,7 +18478,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '上海海关学院', '（108）', '海关管理（只招女生,女身高≥158CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 22::integer, '5000元/学年'),
   (2022::integer, 'physics', '上海海关学院', '（108）', '海关检验检疫安全（只招女生,女身高≥158CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 7::integer, '5000元/学年'),
   (2022::integer, 'physics', '上海海关学院', '（107）', '海关管理（只招男生,男身高≥168CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 53::integer, '5000元/学年'),
   (2022::integer, 'physics', '上海海关学院', '（107）', '海关稽查（只招男生,男身高≥168CM,矫正视力≥4.8）（其他要求详见学校招生章程）', 12::integer, '5000元/学年'),
@@ -18977,7 +18976,8 @@ FROM (VALUES
   (2022::integer, 'physics', '辽宁科技大学', '（201）', '无机非金属材料工程', 1::integer, '5200元/学年'),
   (2022::integer, 'physics', '辽宁科技大学', '（204）', '冶金工程（中外合作办学）（与俄罗斯利佩茨克国立技术大学中外合作办学项目，具体培养模式和学习费用请查看学校网站）（中外合作办学）', 10::integer, '25000元/学年'),
   (2022::integer, 'physics', '洛阳师范学院', '（202）', '数学与应用数学（师范）', 4::integer, '5000元/学年'),
-  (2022::integer, 'physics', '洛阳师范学院', '（202）', '物理学（师范）', 4::integer, '5000元/学年')
+  (2022::integer, 'physics', '洛阳师范学院', '（202）', '物理学（师范）', 4::integer, '5000元/学年'),
+  (2022::integer, 'physics', '洛阳师范学院', '（203）', '化学（师范）', 4::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -18991,7 +18991,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '洛阳师范学院', '（203）', '化学（师范）', 4::integer, '5000元/学年'),
   (2022::integer, 'physics', '湖北师范大学', '（202）', '电气工程及其自动化', 1::integer, '5200元/学年'),
   (2022::integer, 'physics', '湖北师范大学', '（203）', '生物科学类（071001.生物科学+071002.生物技术）', 2::integer, '5200元/学年'),
   (2022::integer, 'physics', '湖北师范大学', '（203）', '化学类（070301.化学+070302.应用化学）', 2::integer, '5200元/学年'),
@@ -19490,7 +19489,8 @@ FROM (VALUES
   (2022::integer, 'history', '仲恺农业工程学院', '（208）', '英语（白云校区）', NULL::integer, '5710元/学年'),
   (2022::integer, 'history', '仲恺农业工程学院', '（210）', '会计学（白云校区）', NULL::integer, '5050元/学年'),
   (2022::integer, 'history', '仲恺农业工程学院', '（211）', '植物保护（白云校区）', NULL::integer, '4570元/学年'),
-  (2022::integer, 'history', '仲恺农业工程学院', '（211）', '园艺（白云校区）', NULL::integer, '4570元/学年')
+  (2022::integer, 'history', '仲恺农业工程学院', '（211）', '园艺（白云校区）', NULL::integer, '4570元/学年'),
+  (2022::integer, 'history', '仲恺农业工程学院', '（209）', '食品营养与健康（白云校区）', NULL::integer, '5710元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -19504,7 +19504,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'history', '仲恺农业工程学院', '（209）', '食品营养与健康（白云校区）', NULL::integer, '5710元/学年'),
   (2022::integer, 'history', '仲恺农业工程学院', '（209）', '园林（白云校区）', NULL::integer, '4570元/学年'),
   (2022::integer, 'history', '仲恺农业工程学院', '（211）', '农学（白云校区）', NULL::integer, '4570元/学年'),
   (2022::integer, 'history', '仲恺农业工程学院', '（209）', '城乡规划（白云校区）', NULL::integer, '5710元/学年'),
@@ -20003,7 +20002,8 @@ FROM (VALUES
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '机械设计制造及其自动化', 1::integer, '5390元/学年'),
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '数据科学与大数据技术', 1::integer, '4900元/学年'),
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '物流管理', 1::integer, '5060元/学年'),
-  (2022::integer, 'physics', '北华航天工业学院', '（202）', '电子信息工程', 1::integer, '5390元/学年')
+  (2022::integer, 'physics', '北华航天工业学院', '（202）', '电子信息工程', 1::integer, '5390元/学年'),
+  (2022::integer, 'physics', '北华航天工业学院', '（202）', '飞行器制造工程', 1::integer, '5390元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -20017,7 +20017,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '北华航天工业学院', '（202）', '飞行器制造工程', 1::integer, '5390元/学年'),
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '电气工程与智能控制', 1::integer, '4900元/学年'),
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '人力资源管理', 1::integer, '4600元/学年'),
   (2022::integer, 'physics', '北华航天工业学院', '（202）', '土木工程', 1::integer, '4900元/学年'),
@@ -20516,7 +20515,8 @@ FROM (VALUES
   (2022::integer, 'physics', '韶关学院', '（219）', '药学（医学院校区）', 25::integer, '5800元/学年'),
   (2022::integer, 'physics', '韶关学院', '（226）', '数据科学与大数据技术（韶乐园）', 26::integer, '5190元/学年'),
   (2022::integer, 'physics', '韶关学院', '（226）', '通信工程（韶乐园）', 24::integer, '5190元/学年'),
-  (2022::integer, 'physics', '韶关学院', '（226）', '数字媒体技术（第一学年黄田坝校区，第二至四学年校本部）', 30::integer, '5190元/学年')
+  (2022::integer, 'physics', '韶关学院', '（226）', '数字媒体技术（第一学年黄田坝校区，第二至四学年校本部）', 30::integer, '5190元/学年'),
+  (2022::integer, 'physics', '韶关学院', '（224）', '法学（第一学年黄田坝校区，第二至四学年校本部）', 15::integer, '4590元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -20530,7 +20530,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '韶关学院', '（224）', '法学（第一学年黄田坝校区，第二至四学年校本部）', 15::integer, '4590元/学年'),
   (2022::integer, 'physics', '韶关学院', '（221）', '电子信息科学与技术（韶乐园）', 28::integer, '5190元/学年'),
   (2022::integer, 'physics', '韶关学院', '（226）', '自动化（韶乐园）', 30::integer, '5190元/学年'),
   (2022::integer, 'physics', '韶关学院', '（226）', '信息与计算科学（韶乐园）', 26::integer, '5190元/学年'),
@@ -21029,7 +21028,8 @@ FROM (VALUES
   (2022::integer, 'physics', '上海政法学院', '（206）', '法学（培养刑事司法人才）', NULL::integer, '6500元/学年'),
   (2022::integer, 'physics', '上海政法学院', '（206）', '法学（培养法庭科学人才）', NULL::integer, '6500元/学年'),
   (2022::integer, 'physics', '上海政法学院', '（206）', '法学（培养国际经济法人才）', NULL::integer, '6500元/学年'),
-  (2022::integer, 'physics', '上海政法学院', '（205）', '翻译（英语）', 2::integer, '5000元/学年')
+  (2022::integer, 'physics', '上海政法学院', '（205）', '翻译（英语）', 2::integer, '5000元/学年'),
+  (2022::integer, 'physics', '上海政法学院', '（206）', '行政管理', NULL::integer, '6500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -21043,7 +21043,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '上海政法学院', '（206）', '行政管理', NULL::integer, '6500元/学年'),
   (2022::integer, 'physics', '上海杉达学院', '（202）', '计算机科学与技术（第一学年嘉善校区，第二至四学年金海校区）', 1::integer, '29000元/学年'),
   (2022::integer, 'physics', '上海杉达学院', '（202）', '软件工程（第一学年嘉善校区，第二至四学年金海校区）', 1::integer, '29000元/学年'),
   (2022::integer, 'physics', '上海杉达学院', '（205）', '国际经济与贸易（中外合作办学）（与美国瑞德大学中外合作办学项目，具体培养模式和学习费用请查看学校网站）（第一学年嘉善校区，第二至四学年金海校区）（中外合作办学）', 1::integer, '42000元/学年'),
@@ -21542,7 +21541,8 @@ FROM (VALUES
   (2022::integer, 'physics', '南京审计大学', '（202）', '金融学', NULL::integer, '5200元/学年'),
   (2022::integer, 'physics', '南京审计大学', '（202）', '保险学', 5222::integer, '5200元/学年'),
   (2022::integer, 'physics', '南京审计大学', '（202）', '物流管理', 3::integer, '5200元/学年'),
-  (2022::integer, 'physics', '南京审计大学', '（202）', '工程审计', NULL::integer, '5200元/学年')
+  (2022::integer, 'physics', '南京审计大学', '（202）', '工程审计', NULL::integer, '5200元/学年'),
+  (2022::integer, 'physics', '南京审计大学', '（202）', '国际经济与贸易', NULL::integer, '5200元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -21556,7 +21556,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '南京审计大学', '（202）', '国际经济与贸易', NULL::integer, '5200元/学年'),
   (2022::integer, 'physics', '南京审计大学', '（202）', '工商管理', 3::integer, '5200元/学年'),
   (2022::integer, 'physics', '南京审计大学', '（206）', '审计学（中外合作办学）（与法国SKEMA商学院中外合作办学项目，具体培养模式和学习费用请查看学校网站）（中外合作办学）', 4::integer, '56000元/学年'),
   (2022::integer, 'physics', '南京审计大学', '（206）', '金融工程（中外合作办学）（与法国SKEMA商学院中外合作办学项目，具体培养模式和学习费用请查看学校网站）（中外合作办学）', 3::integer, '56000元/学年'),
@@ -22055,7 +22054,8 @@ FROM (VALUES
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '电气工程及其自动化', 3::integer, '23000元/学年'),
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '软件工程（培养智能技术开发人才）', NULL::integer, '23000元/学年'),
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '计算机科学与技术（培养大数据技术与应用人才）', NULL::integer, '23000元/学年'),
-  (2022::integer, 'physics', '天津仁爱学院', '（204）', '数据科学与大数据技术', NULL::integer, '23000元/学年')
+  (2022::integer, 'physics', '天津仁爱学院', '（204）', '数据科学与大数据技术', NULL::integer, '23000元/学年'),
+  (2022::integer, 'physics', '天津仁爱学院', '（204）', '物联网工程', NULL::integer, '23000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -22069,7 +22069,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '天津仁爱学院', '（204）', '物联网工程', NULL::integer, '23000元/学年'),
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '机械设计制造及其自动化', 2::integer, '23000元/学年'),
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '化学工程与工艺', 3::integer, '23000元/学年'),
   (2022::integer, 'physics', '天津仁爱学院', '（204）', '通信工程', 2::integer, '23000元/学年'),
@@ -22568,7 +22567,8 @@ FROM (VALUES
   (2022::integer, 'physics', '广东理工学院', '（205）', '软件工程（培养物联网人才）', NULL::integer, '38900元/学年'),
   (2022::integer, 'physics', '广东理工学院', '（205）', '软件工程（培养人工智能人才）', NULL::integer, '38900元/学年'),
   (2022::integer, 'physics', '广东理工学院', '（205）', '电子信息工程（培养智能物联网与嵌入式人才）', NULL::integer, '38900元/学年'),
-  (2022::integer, 'physics', '广东理工学院', '（204）', '服装设计与工程', 110::integer, '30800元/学年')
+  (2022::integer, 'physics', '广东理工学院', '（204）', '服装设计与工程', 110::integer, '30800元/学年'),
+  (2022::integer, 'physics', '广东理工学院', '（205）', '机械设计制造及其自动化（培养智能机器人人才）', 50::integer, '34800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -22582,7 +22582,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '广东理工学院', '（205）', '机械设计制造及其自动化（培养智能机器人人才）', 50::integer, '34800元/学年'),
   (2022::integer, 'physics', '广东理工学院', '（205）', '电子信息工程（培养云计算技术人才）', NULL::integer, '38900元/学年'),
   (2022::integer, 'physics', '广东理工学院', '（205）', '电子商务（培养新媒体营销人才）', NULL::integer, '34800元/学年'),
   (2022::integer, 'physics', '广东理工学院', '（205）', '计算机科学与技术（培养物联网人才）', NULL::integer, '38900元/学年'),
@@ -23081,7 +23080,8 @@ FROM (VALUES
   (2022::integer, 'physics', '广州应用科技学院', '（203）', '法学（肇庆校区）', 57::integer, '29000元/学年'),
   (2022::integer, 'physics', '广州应用科技学院', '（203）', '国际经济与贸易（肇庆校区）', 25::integer, '29000元/学年'),
   (2022::integer, 'physics', '广州应用科技学院', '（203）', '金融科技（肇庆校区）', 50::integer, '29000元/学年'),
-  (2022::integer, 'physics', '广州应用科技学院', '（203）', '金融学（肇庆校区）', 25::integer, '29000元/学年')
+  (2022::integer, 'physics', '广州应用科技学院', '（203）', '金融学（肇庆校区）', 25::integer, '29000元/学年'),
+  (2022::integer, 'physics', '广州应用科技学院', '（204）', '财务管理（国际班，与澳大利亚商务管理学院联合培养项目，具体培养模式和学习费用请查看学校网站）（肇庆校区）', 5::integer, '39800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -23095,7 +23095,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '广州应用科技学院', '（204）', '财务管理（国际班，与澳大利亚商务管理学院联合培养项目，具体培养模式和学习费用请查看学校网站）（肇庆校区）', 5::integer, '39800元/学年'),
   (2022::integer, 'physics', '广州应用科技学院', '（204）', '会计学（国际班，与澳大利亚商务管理学院联合培养项目，具体培养模式和学习费用请查看学校网站）（肇庆校区）', 5::integer, '39800元/学年'),
   (2022::integer, 'physics', '广州应用科技学院', '（204）', '人力资源管理（国际班，与英国伦敦里士满美国国际大学联合培养项目，具体培养模式和学习费用请查看学校网站）（肇庆校区）', 5::integer, '39800元/学年'),
   (2022::integer, 'physics', '广州应用科技学院', '（204）', '新闻学（国际班，与英国伦敦里士满美国国际大学联合培养项目，具体培养模式和学习费用请查看学校网站）（肇庆校区）', 5::integer, '39800元/学年'),
@@ -23594,7 +23593,8 @@ FROM (VALUES
   (2022::integer, 'physics', '武汉工商学院', '（201）', '计算机科学与技术', 2::integer, '23800元/学年'),
   (2022::integer, 'physics', '武汉工商学院', '（201）', '金融学', 2::integer, '24800元/学年'),
   (2022::integer, 'physics', '武汉工程大学邮电与信息工程学院', '（204）', '高分子材料与工程', 2::integer, '19000元/学年'),
-  (2022::integer, 'physics', '武汉工程大学邮电与信息工程学院', '（203）', '计算机科学与技术', 2::integer, '19000元/学年')
+  (2022::integer, 'physics', '武汉工程大学邮电与信息工程学院', '（203）', '计算机科学与技术', 2::integer, '19000元/学年'),
+  (2022::integer, 'physics', '武汉晴川学院', '（203）', '计算机科学与技术', 1::integer, '22000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -23608,7 +23608,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '武汉晴川学院', '（203）', '计算机科学与技术', 1::integer, '22000元/学年'),
   (2022::integer, 'physics', '武汉晴川学院', '（203）', '电气工程及其自动化', 1::integer, '22000元/学年'),
   (2022::integer, 'physics', '武汉晴川学院', '（203）', '网络与新媒体', 1::integer, '21000元/学年'),
   (2022::integer, 'physics', '武汉生物工程学院', '（203）', '药学', 5::integer, '19800元/学年'),
@@ -24107,7 +24106,8 @@ FROM (VALUES
   (2022::integer, 'physics', '湖南交通工程学院', '（204）', '交通工程', 2::integer, '27180元/学年'),
   (2022::integer, 'physics', '湖南医药学院', '（203）', '临床医学（西校区）', 2::integer, '7150元/学年'),
   (2022::integer, 'physics', '湖南医药学院', '（203）', '药学（西校区）', 2::integer, '7150元/学年'),
-  (2022::integer, 'physics', '湖南医药学院', '（204）', '医学影像技术（西校区）', 1::integer, '5500元/学年')
+  (2022::integer, 'physics', '湖南医药学院', '（204）', '医学影像技术（西校区）', 1::integer, '5500元/学年'),
+  (2022::integer, 'physics', '湖南医药学院', '（204）', '医学检验技术（西校区）', 1::integer, '5500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -24121,7 +24121,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '湖南医药学院', '（204）', '医学检验技术（西校区）', 1::integer, '5500元/学年'),
   (2022::integer, 'physics', '湖南工业大学科技学院', '（202）', '计算机科学与技术（工学院校区）', NULL::integer, '13000元/学年'),
   (2022::integer, 'physics', '湖南工业大学科技学院', '（202）', '电气工程及其自动化（工学院校区）', NULL::integer, '13000元/学年'),
   (2022::integer, 'physics', '湖南工业大学科技学院', '（202）', '数字媒体技术（工学院校区）', NULL::integer, '13000元/学年'),
@@ -24620,7 +24619,8 @@ FROM (VALUES
   (2022::integer, 'physics', '重庆医科大学', '（204）', '麻醉学', NULL::integer, '6250元/学年'),
   (2022::integer, 'physics', '重庆医科大学', '（204）', '儿科学', NULL::integer, '6250元/学年'),
   (2022::integer, 'physics', '重庆医科大学', '（204）', '临床医学（检验医师培养试验班）', NULL::integer, '6250元/学年'),
-  (2022::integer, 'physics', '重庆医科大学', '（204）', '医学影像技术', NULL::integer, '6250元/学年')
+  (2022::integer, 'physics', '重庆医科大学', '（204）', '医学影像技术', NULL::integer, '6250元/学年'),
+  (2022::integer, 'physics', '重庆医科大学', '（204）', '法医学', NULL::integer, '6250元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -24634,7 +24634,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '重庆医科大学', '（204）', '法医学', NULL::integer, '6250元/学年'),
   (2022::integer, 'physics', '重庆医科大学', '（204）', '临床药学', NULL::integer, '6250元/学年'),
   (2022::integer, 'physics', '重庆医科大学', '（204）', '医学检验技术', NULL::integer, '6250元/学年'),
   (2022::integer, 'physics', '重庆医科大学', '（203）', '护理学', 1::integer, '6250元/学年'),
@@ -25133,7 +25132,8 @@ FROM (VALUES
   (2022::integer, 'physics', '广州中医药大学', '（164）', '中医学（卫生专项）（定向至揭阳市揭西县）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 6::integer, '免费'),
   (2022::integer, 'physics', '广州中医药大学', '（154）', '中医学（卫生专项）（定向至清远市英德市）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 3::integer, '免费'),
   (2022::integer, 'physics', '广州中医药大学', '（137）', '中医学（卫生专项）（定向至汕尾市海丰县）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 3::integer, '免费'),
-  (2022::integer, 'physics', '广州中医药大学', '（112）', '中医学（卫生专项）（定向至韶关市乐昌市）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 2::integer, '免费')
+  (2022::integer, 'physics', '广州中医药大学', '（112）', '中医学（卫生专项）（定向至韶关市乐昌市）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 2::integer, '免费'),
+  (2022::integer, 'physics', '广州中医药大学', '（106）', '中医学（卫生专项）（定向至汕头市潮南区）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 3::integer, '免费')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -25147,7 +25147,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'physics', '广州中医药大学', '（106）', '中医学（卫生专项）（定向至汕头市潮南区）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 3::integer, '免费'),
   (2022::integer, 'physics', '广州中医药大学', '（113）', '中医学（卫生专项）（定向至韶关市南雄市）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 2::integer, '免费'),
   (2022::integer, 'physics', '广州中医药大学', '（165）', '中医学（卫生专项）（定向至揭阳市惠来县）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 6::integer, '免费'),
   (2022::integer, 'physics', '广州中医药大学', '（168）', '中医学（卫生专项）（定向至湛江市吴川市）（地方免费医学生）（定向培养考生须与定向县（市、区）的卫生健康行政部门、人力资源和社会保障局签订《农村订单定向医学生免费培养定向就业协议书》，毕业后派遣到指定的定向县（市、区）定向服务单位连续工作6年）', 7::integer, '免费'),
@@ -25646,7 +25645,8 @@ FROM (VALUES
   (2022::integer, 'history', '广东医科大学', '（207）', '护理学（东莞校区）', NULL::integer, '6960元/学年'),
   (2022::integer, 'history', '广东医科大学', '（207）', '助产学（东莞校区）', NULL::integer, '6960元/学年'),
   (2022::integer, 'history', '广东医科大学', '（207）', '统计学（东莞校区）', NULL::integer, '6230元/学年'),
-  (2022::integer, 'history', '广东医科大学', '（207）', '健康服务与管理（东莞校区）', NULL::integer, '5510元/学年')
+  (2022::integer, 'history', '广东医科大学', '（207）', '健康服务与管理（东莞校区）', NULL::integer, '5510元/学年'),
+  (2022::integer, 'history', '广东医科大学', '（207）', '护理学（湛江校区）', NULL::integer, '6960元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -25660,7 +25660,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'history', '广东医科大学', '（207）', '护理学（湛江校区）', NULL::integer, '6960元/学年'),
   (2022::integer, 'history', '广东医科大学', '（205）', '口腔医学技术（东莞校区）', NULL::integer, '6960元/学年'),
   (2022::integer, 'history', '广东医科大学', '（207）', '国际经济与贸易（东莞校区）', NULL::integer, '5510元/学年'),
   (2022::integer, 'history', '广东医科大学', '（205）', '医学检验技术（东莞校区）', NULL::integer, '6960元/学年'),
@@ -26159,7 +26158,8 @@ FROM (VALUES
   (2022::integer, 'history', '重庆外语外事学院', '（202）', '法语（綦江校区）', NULL::integer, '15000元/学年'),
   (2022::integer, 'history', '重庆对外经贸学院', '（203）', '网络与新媒体（铜梁校区）', NULL::integer, '15000元/学年'),
   (2022::integer, 'history', '重庆对外经贸学院', '（202）', '数字经济（合川B校区）', NULL::integer, '15000元/学年'),
-  (2022::integer, 'history', '重庆工商大学', '（206）', '新闻传播学类（050301.新闻学+050302.广播电视学+050303.广告学+050306.网络与新媒体）（江北校区）', NULL::integer, '4500元/学年')
+  (2022::integer, 'history', '重庆工商大学', '（206）', '新闻传播学类（050301.新闻学+050302.广播电视学+050303.广告学+050306.网络与新媒体）（江北校区）', NULL::integer, '4500元/学年'),
+  (2022::integer, 'history', '重庆工商大学', '（205）', '法学类（030101.法学+030102.知识产权）（江北校区）', NULL::integer, '4500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -26173,7 +26173,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2022::integer, 'history', '重庆工商大学', '（205）', '法学类（030101.法学+030102.知识产权）（江北校区）', NULL::integer, '4500元/学年'),
   (2022::integer, 'history', '重庆工商大学', '（205）', '金融学类（020301.金融学+020302.金融工程+020303.保险学+020304.投资学）（江北校区）', NULL::integer, '4500元/学年'),
   (2022::integer, 'history', '重庆工商大学', '（204）', '工商管理类（120201.工商管理+120206.人力资源管理+120202.市场营销+120205.国际商务）（江北校区）', NULL::integer, '4500元/学年'),
   (2022::integer, 'history', '重庆工商大学', '（205）', '电子商务（江北校区）', NULL::integer, '4500元/学年'),
@@ -26672,7 +26671,8 @@ FROM (VALUES
   (2023::integer, 'history', '中国传媒大学', '（204）', '传播学（中外合作办学，与美国密苏里哥伦比亚大学中外合作办学项目，具体培养模式和学习费用请查看学校网站（与美国密苏里哥伦比亚大学中外合作办学项目，具体培养模式和学习费用请查看学校网站，住宿费：待定；办学地点：北京市）（中外合作办学）', NULL::integer, '65000元/学年'),
   (2023::integer, 'history', '河南中医药大学', '（201）', '中医骨伤科学（住宿费：待定；特征要求：不招色盲色弱；办学地点：龙子湖校区）', NULL::integer, '6000元/学年'),
   (2023::integer, 'history', '河南中医药大学', '（201）', '针灸推拿学（住宿费：待定；特征要求：不招色盲色弱；办学地点：龙子湖校区）', NULL::integer, '6000元/学年'),
-  (2023::integer, 'history', '重庆交通大学', '（201）', '外国语言文学类（含英语、翻译专业，住宿费：待定；外语语种：英语；办学地点：科学城校区）', NULL::integer, '6800元/学年')
+  (2023::integer, 'history', '重庆交通大学', '（201）', '外国语言文学类（含英语、翻译专业，住宿费：待定；外语语种：英语；办学地点：科学城校区）', NULL::integer, '6800元/学年'),
+  (2023::integer, 'history', '重庆交通大学', '（202）', '建筑类（含建筑学、风景园林、城乡规划专业（含建筑学、风景园林、城乡规划专业，住宿费：待定；办学地点：南岸校区）', NULL::integer, '6600元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -26686,7 +26686,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'history', '重庆交通大学', '（202）', '建筑类（含建筑学、风景园林、城乡规划专业（含建筑学、风景园林、城乡规划专业，住宿费：待定；办学地点：南岸校区）', NULL::integer, '6600元/学年'),
   (2023::integer, 'history', '重庆交通大学', '（202）', '知识产权（住宿费：待定；办学地点：第一、二学年科学城校区，第三、四学年南岸校区）', NULL::integer, '5625元/学年'),
   (2023::integer, 'history', '重庆交通大学', '（202）', '物流管理（住宿费：待定；办学地点：第一、二学年科学城校区，第三、四学年南岸校区）', NULL::integer, '5600元/学年'),
   (2023::integer, 'history', '重庆交通大学', '（202）', '工商管理类（含工商管理、会计学、市场营销专业（含工商管理、会计学、市场营销专业，住宿费：待定；办学地点：第一、二学年科学城校区，第三、四学年南岸校区）', NULL::integer, '5600元/学年'),
@@ -27185,7 +27184,8 @@ FROM (VALUES
   (2023::integer, 'history', '中南林业科技大学', '（204）', '人力资源管理（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '5000元/学年'),
   (2023::integer, 'history', '中南林业科技大学', '（204）', '市场营销（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '5000元/学年'),
   (2023::integer, 'history', '中南林业科技大学', '（204）', '保险学（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '5000元/学年'),
-  (2023::integer, 'history', '中南林业科技大学', '（204）', '旅游管理类（含旅游管理、酒店管理、会展经济与管理专业（含旅游管理、酒店管理、会展经济与管理专业，住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '5000元/学年')
+  (2023::integer, 'history', '中南林业科技大学', '（204）', '旅游管理类（含旅游管理、酒店管理、会展经济与管理专业（含旅游管理、酒店管理、会展经济与管理专业，住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '5000元/学年'),
+  (2023::integer, 'history', '北京林业大学', '（201）', '农林经济管理（梁希实验班）', NULL::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -27199,7 +27199,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'history', '北京林业大学', '（201）', '农林经济管理（梁希实验班）', NULL::integer, '5000元/学年'),
   (2023::integer, 'history', '北京林业大学', '（201）', '风景园林（梁希实验班）', NULL::integer, '5500元/学年'),
   (2023::integer, 'history', '北京林业大学', '（201）', '法学', NULL::integer, '5000元/学年'),
   (2023::integer, 'history', '北京林业大学', '（201）', '食品科学与工程', NULL::integer, '5500元/学年'),
@@ -27698,7 +27697,8 @@ FROM (VALUES
   (2023::integer, 'history', '浙江农林大学', '（201）', '国际经济与贸易（住宿费：待定；办学地点：衣锦校区）', NULL::integer, '5300元/学年'),
   (2023::integer, 'history', '浙江农林大学', '（201）', '电子商务（住宿费：待定；办学地点：衣锦校区）', NULL::integer, '5300元/学年'),
   (2023::integer, 'history', '湖北第二师范学院', '（201）', '财务管理（住宿费：待定；办学地点：校本部）', NULL::integer, '5200元/学年'),
-  (2023::integer, 'history', '湖北第二师范学院', '（203）', '学前教育（中外合作办学，师范，与美国东北州立大学中外合作办学项目；具体培养模式和学习费用请查看学校网站；英文授课，请非英语语种的考生慎重报考；住宿费：待定；办学地点：校本部）（中外合作办学）', NULL::integer, '25000元/学年')
+  (2023::integer, 'history', '湖北第二师范学院', '（203）', '学前教育（中外合作办学，师范，与美国东北州立大学中外合作办学项目；具体培养模式和学习费用请查看学校网站；英文授课，请非英语语种的考生慎重报考；住宿费：待定；办学地点：校本部）（中外合作办学）', NULL::integer, '25000元/学年'),
+  (2023::integer, 'history', '南京医科大学', '（201）', '公共事业管理（培养公共事业管理人才；住宿费：待定；办学地点：江宁校区）', NULL::integer, '5200元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -27712,7 +27712,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'history', '南京医科大学', '（201）', '公共事业管理（培养公共事业管理人才；住宿费：待定；办学地点：江宁校区）', NULL::integer, '5200元/学年'),
   (2023::integer, 'history', '文华学院', '（202）', '法学（住宿费：待定；办学地点：校本部）', NULL::integer, '24750元/学年'),
   (2023::integer, 'history', '文华学院', '（202）', '财务管理（住宿费：待定；办学地点：校本部）', NULL::integer, '24750元/学年'),
   (2023::integer, 'history', '防灾科技学院', '（201）', '网络与新媒体（住宿费：待定；办学地点：校本部）', NULL::integer, '4600元/学年'),
@@ -28211,7 +28210,8 @@ FROM (VALUES
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '金融工程（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '数字经济（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '会计学（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
-  (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '国际经济与贸易（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '49800元/学年')
+  (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '国际经济与贸易（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '49800元/学年'),
+  (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '汉语言文学（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -28225,7 +28225,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '汉语言文学（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '传播学（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '人力资源管理（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
   (2023::integer, 'history', '华南农业大学珠江学院', '（201）', '英语（住宿费：3500~5000元/学年；办学地点：广州市从化区）', NULL::integer, '35000元/学年'),
@@ -28724,7 +28723,8 @@ FROM (VALUES
   (2023::integer, 'physics', '电子科技大学', '（201）', '电子信息类（清水河校区）', 38::integer, ''),
   (2023::integer, 'physics', '电子科技大学', '（201）', '工科试验班（电子工程类，清水河校区）', 38::integer, ''),
   (2023::integer, 'physics', '电子科技大学', '（201）', '经济管理试验班（清水河校区）', 9::integer, '4900元/学年'),
-  (2023::integer, 'physics', '电子科技大学', '（201）', '金融学（清水河校区）', 6::integer, '')
+  (2023::integer, 'physics', '电子科技大学', '（201）', '金融学（清水河校区）', 6::integer, ''),
+  (2023::integer, 'physics', '电子科技大学', '（201）', '集成电路设计与集成系统（国家示范性微电子学院办学地点:清水河校区（国家示范性微电子学院办学地点:清水河校区，住宿费：待定）', NULL::integer, '9800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -28738,7 +28738,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '电子科技大学', '（201）', '集成电路设计与集成系统（国家示范性微电子学院办学地点:清水河校区（国家示范性微电子学院办学地点:清水河校区，住宿费：待定）', NULL::integer, '9800元/学年'),
   (2023::integer, 'physics', '电子科技大学', '（201）', '软件工程（互联网交叉培养实验班（互联网交叉培养实验班，住宿费：待定；办学地点：沙河校区河校区）', NULL::integer, '9800元/学年'),
   (2023::integer, 'physics', '电子科技大学', '（201）', '软件工程（国家示范性软件学院（国家示范性软件学院，住宿费：待定；办学地点：沙河校区河校区）', NULL::integer, '9800元/学年'),
   (2023::integer, 'physics', '电子科技大学', '（202）', '电子信息类（中外合作办学，电子信息，含电子信息工程专业与英国格拉斯哥大学中外合作办学项目（含电子信息工程专业与英国格拉斯哥大学中外合作办学项目，住宿费：待定；办学地点：清水校区；备注：具体培养模式和学习费用请查看学校网站）（中外合作办学）', NULL::integer, '100000元/学年'),
@@ -29237,7 +29236,8 @@ FROM (VALUES
   (2023::integer, 'physics', '深圳大学', '（230）', '法学（住宿费800～150元/学年，办学地点：丽湖校区）', 25::integer, '5510元/学年'),
   (2023::integer, 'physics', '深圳大学', '（244）', '临床医学（5年卓越班，住宿费800～1500元/学年特征要求不招色盲色弱，办学地点：丽湖校区）', NULL::integer, '6960元/学年'),
   (2023::integer, 'physics', '深圳大学', '（224）', '核工程与核技术（住宿费800～1500元/学年，办学地点：粤海校区）', 45::integer, '6230元/学年'),
-  (2023::integer, 'physics', '深圳大学', '（224）', '地理空间信息工程（培养智慧城市人才（住宿费800～1500元/学年，办学地点：粤海校区）', 44::integer, '6230元/学年')
+  (2023::integer, 'physics', '深圳大学', '（224）', '地理空间信息工程（培养智慧城市人才（住宿费800～1500元/学年，办学地点：粤海校区）', 44::integer, '6230元/学年'),
+  (2023::integer, 'physics', '深圳大学', '（242）', '生物科学（卓越班（住宿费800～1500元/学年，办学地点：丽湖校区）', 16::integer, '6853元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -29251,7 +29251,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '深圳大学', '（242）', '生物科学（卓越班（住宿费800～1500元/学年，办学地点：丽湖校区）', 16::integer, '6853元/学年'),
   (2023::integer, 'physics', '深圳大学', '（235）', '汉语言文学（师范，住宿费800～1500元/学年，办学地点：粤海校区）', 9::integer, '5510元/学年'),
   (2023::integer, 'physics', '深圳大学', '（243）', '生物医学工程类（含生物医学工程、生物医学工程（创新班专业第二学期专业分流，住宿费800～1500元/学年，办学地点：丽湖校区）', NULL::integer, '6230元/学年'),
   (2023::integer, 'physics', '深圳大学', '（229）', '金融学（办学地点：丽湖校区）', NULL::integer, '5510元/学年'),
@@ -29750,7 +29749,8 @@ FROM (VALUES
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '法学类（住宿费：待定；办学地点：首义校区）', 24::integer, '5850元/学年'),
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '财政学类（住宿费：待定；办学地点：首义校区）', 5::integer, '5850元/学年'),
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '经济学类（住宿费：待定；办学地点：首义校区）', 4::integer, '4500元/学年'),
-  (2023::integer, 'physics', '中南财经政法大学', '（210）', '金融学类（住宿费：待定；办学地点：首义校区，专业代码：034）', NULL::integer, '5850元/学年')
+  (2023::integer, 'physics', '中南财经政法大学', '（210）', '金融学类（住宿费：待定；办学地点：首义校区，专业代码：034）', NULL::integer, '5850元/学年'),
+  (2023::integer, 'physics', '中南财经政法大学', '（210）', '金融学类（住宿费：待定；办学地点：首义校区，专业代码：033）', NULL::integer, '5850元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -29764,7 +29764,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '中南财经政法大学', '（210）', '金融学类（住宿费：待定；办学地点：首义校区，专业代码：033）', NULL::integer, '5850元/学年'),
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '统计学类（住宿费：待定；办学地点：首义校区）', NULL::integer, '4500元/学年'),
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '经济与贸易类（住宿费：待定；办学地点：首义校区）', NULL::integer, '5850元/学年'),
   (2023::integer, 'physics', '中南财经政法大学', '（210）', '哲学（住宿费：待定）', 1::integer, '4500元/学年'),
@@ -30263,7 +30262,8 @@ FROM (VALUES
   (2023::integer, 'physics', '云南大学', '（204）', '生物技术（国家生命科学与技术基地班；住宿费：待定；办学地点：呈贡校区）', 2::integer, '4500元/学年'),
   (2023::integer, 'physics', '云南大学', '（205）', '药学（住宿费：待定；办学地点：呈贡校区）', 1::integer, '4500元/学年'),
   (2023::integer, 'physics', '云南大学', '（205）', '化学类（含化学、高分子材料与工程、化学工程与工艺、制药工程专业具体培养模式和学习费用请查看学校网站；住宿费：待定；办学地点：呈贡校区）', 3::integer, '4500元/学年'),
-  (2023::integer, 'physics', '云南大学', '（205）', '材料科学与工程（住宿费：待定；办学地点：呈贡校区）', 4::integer, '4500元/学年')
+  (2023::integer, 'physics', '云南大学', '（205）', '材料科学与工程（住宿费：待定；办学地点：呈贡校区）', 4::integer, '4500元/学年'),
+  (2023::integer, 'physics', '云南大学', '（209）', '土木工程（中外合作办学，与英国思克莱德大学中外合作办学项目，具体培养模式和学习费用请查看学校网站；住宿费：待定；办学地点呈贡校区）（中外合作办学）', 5::integer, '35000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -30277,7 +30277,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '云南大学', '（209）', '土木工程（中外合作办学，与英国思克莱德大学中外合作办学项目，具体培养模式和学习费用请查看学校网站；住宿费：待定；办学地点呈贡校区）（中外合作办学）', 5::integer, '35000元/学年'),
   (2023::integer, 'physics', '重庆医科大学', '（202）', '预防医学（校本部，矫正视力≥0.0不招色盲色弱）', 1::integer, '6250元/学年'),
   (2023::integer, 'physics', '重庆医科大学', '（202）', '护理学（校本部，矫正视力≥0.0不招色盲色弱）', 1::integer, '6250元/学年'),
   (2023::integer, 'physics', '重庆医科大学', '（203）', '口腔医学（校本部，矫正视力≥0.0不招色盲色弱）', 1::integer, '6250元/学年'),
@@ -30776,7 +30775,8 @@ FROM (VALUES
   (2023::integer, 'physics', '山东师范大学', '（204）', '数学与应用数学', 1::integer, '6600元/学年'),
   (2023::integer, 'physics', '山东师范大学', '（204）', '法学', 1::integer, '5280元/学年'),
   (2023::integer, 'physics', '山东师范大学', '（204）', '心理学类（心理学、应用心理学）', 1::integer, '6600元/学年'),
-  (2023::integer, 'physics', '山东师范大学', '（204）', '小学教育', 1::integer, '5060元/学年')
+  (2023::integer, 'physics', '山东师范大学', '（204）', '小学教育', 1::integer, '5060元/学年'),
+  (2023::integer, 'physics', '山东师范大学', '（204）', '计算机类（计算机科学与技术、物联网工程、网络空间安全）', 8::integer, '6600元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -30790,7 +30790,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '山东师范大学', '（204）', '计算机类（计算机科学与技术、物联网工程、网络空间安全）', 8::integer, '6600元/学年'),
   (2023::integer, 'physics', '山东师范大学', '（204）', '中国语言文学类（汉语言文学、汉语言、秘书学）', 3::integer, '5280元/学年'),
   (2023::integer, 'physics', '山东师范大学', '（204）', '工商管理类（工商管理、会计学）', 2::integer, '6600元/学年'),
   (2023::integer, 'physics', '山东师范大学', '（204）', '金融学类（金融学、国际经济与贸易、经济学）', 3::integer, '6600元/学年'),
@@ -31289,7 +31288,8 @@ FROM (VALUES
   (2023::integer, 'physics', '华南师范大学', '（216）', '管理科学（地方专项计划，广州校区大学城校园）', 5::integer, '6060元/学年'),
   (2023::integer, 'physics', '华南师范大学', '（203）', '科学教育（师范，住宿费：800-1600元/学年；办学地点：汕尾校区滨海校园；备注：人学后只允许在汕尾校区各专业间申请转专业）', 100::integer, '6060元/学年'),
   (2023::integer, 'physics', '华南师范大学', '（220）', '大数据管理与应用（中外联合培养创新班（住宿费800～1600元/学年，办学地点：佛山校区南海校园；备注：在国内学习期间，需另缴纳中外联合培养专业培训费18000元/学年；具体培养模式且学习费用请查看学校网站）（中外合作办学）', 40::integer, '6060元/学年'),
-  (2023::integer, 'physics', '华南师范大学', '（203）', '学前教育（师范，住宿费：800-1600元/学年；办学地点：汕尾校区滨海校园；备注：人学后只允许在汕尾校区各专业间申请转专业）', 12::integer, '6060元/学年')
+  (2023::integer, 'physics', '华南师范大学', '（203）', '学前教育（师范，住宿费：800-1600元/学年；办学地点：汕尾校区滨海校园；备注：人学后只允许在汕尾校区各专业间申请转专业）', 12::integer, '6060元/学年'),
+  (2023::integer, 'physics', '华南师范大学', '（219）', '金融学（中外合作办学与英国阿伯丁大学中外合作项目，具体培养模式且学习费用请查看学校网站学制：4年；学费：27600元/学年；住宿费：800～1600元/学年；办学地点：佛山校区南海校园）（中外合作办学）', 50::integer, '27600元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -31303,7 +31303,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '华南师范大学', '（219）', '金融学（中外合作办学与英国阿伯丁大学中外合作项目，具体培养模式且学习费用请查看学校网站学制：4年；学费：27600元/学年；住宿费：800～1600元/学年；办学地点：佛山校区南海校园）（中外合作办学）', 50::integer, '27600元/学年'),
   (2023::integer, 'physics', '华南师范大学', '（204）', '材料物理（住宿费：800-1600元/学年；办学地点：汕尾校区滨海校园；备注：人学后只允许在汕尾校区各专业间申请转专业）', 70::integer, '6850元/学年'),
   (2023::integer, 'physics', '华南师范大学', '（204）', '金融科技（学费:6060元/学年，学费:6060元/学年，住宿费：800-1600元/学年；办学地点：汕尾校区滨海校园；备注：人学后只允许在汕尾校区各专业间申请转专业）', 60::integer, '6060元/学年'),
   (2023::integer, 'physics', '华南师范大学', '（220）', '财务管理（中外联合培养创新班（住宿费800～1600元/学年，办学地点：佛山校区南海校园；备注：在国内学习期间，需另缴纳中外联合培养专业培训费18000元/学年；具体培养模式且学习费用请查看学校网站）（中外合作办学）', 40::integer, '6060元/学年'),
@@ -31802,7 +31801,8 @@ FROM (VALUES
   (2023::integer, 'physics', '湖南师范大学', '（202）', '旅游管理类（学费：5500元/学年含旅游管理、酒店管理、会展经济与管理专业，住宿费待定，办学地点：湖南省长沙市）', 3::integer, '5500元/学年'),
   (2023::integer, 'physics', '湖南师范大学', '（215）', '计算机科学与技术（学费：6500元/学年不招单色识别不全者，住宿费待定，办学地点：咸嘉湖校区含化学工程与工艺、制药工程专业学制：4年；学费：6500元/学年；住宿费：待定；特征要求：不招色盲色弱；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年'),
   (2023::integer, 'physics', '湖南师范大学', '（204）', '化学（师范，学费：4000元/学年办学地点：湖南省长沙市含世承书院浩青班，住宿费待定）', 2::integer, '4000元/学年'),
-  (2023::integer, 'physics', '湖南师范大学', '（215）', '工商管理（学费：5500元/学年不招单色识别不全者，住宿费待定，办学地点：咸嘉湖校区含化学工程与工艺、制药工程专业学制：4年；学费：6500元/学年；住宿费：待定；特征要求：不招色盲色弱；办学地点：湖南省长沙市）', NULL::integer, '5500元/学年')
+  (2023::integer, 'physics', '湖南师范大学', '（215）', '工商管理（学费：5500元/学年不招单色识别不全者，住宿费待定，办学地点：咸嘉湖校区含化学工程与工艺、制药工程专业学制：4年；学费：6500元/学年；住宿费：待定；特征要求：不招色盲色弱；办学地点：湖南省长沙市）', NULL::integer, '5500元/学年'),
+  (2023::integer, 'physics', '湖南师范大学', '（204）', '医学检验技术（住宿费待定，办学地点：咸嘉湖校区）', 2::integer, '7800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -31816,7 +31816,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '湖南师范大学', '（204）', '医学检验技术（住宿费待定，办学地点：咸嘉湖校区）', 2::integer, '7800元/学年'),
   (2023::integer, 'physics', '湖南师范大学', '（203）', '生物科学类（学费：4000元/学年含生物科学、生物技术专业办学地点：湖南省长沙市含世承书院国家生命科学与技术人才培养基地班，具体培养模式且学习费用请查看学校网站，住宿费待定）', 2::integer, '4000元/学年'),
   (2023::integer, 'physics', '湖南师范大学', '（204）', '康复治疗学（住宿费待定，办学地点：咸嘉湖校区）', 2::integer, '7800元/学年'),
   (2023::integer, 'physics', '湖南师范大学', '（215）', '经济学（学费：5500元/学年不招单色识别不全者，住宿费待定，办学地点：咸嘉湖校区含化学工程与工艺、制药工程专业学制：4年；学费：6500元/学年；住宿费：待定；特征要求：不招色盲色弱；办学地点：湖南省长沙市）', NULL::integer, '5500元/学年'),
@@ -32315,7 +32314,8 @@ FROM (VALUES
   (2023::integer, 'physics', '江西财经大学', '（204）', '信息管理与信息系统（学费:5220元/学年培养金融智能人才，学费:5220元/学年培养金融智能人才，住宿费：待定；办学地点：江西省南昌市）', 3::integer, '5220元/学年'),
   (2023::integer, 'physics', '江西财经大学', '（212）', '市场营销（培养国际营销人才（培养国际营销人才，住宿费：待定；办学地点：江西省南昌市）', 3::integer, '14000元/学年'),
   (2023::integer, 'physics', '江西财经大学', '（204）', '税收学（培养数字税收人才（培养数字税收人才，住宿费：待定；办学地点：江西省南昌市）', 3::integer, '4660元/学年'),
-  (2023::integer, 'physics', '江西财经大学', '（204）', '保险学（培养精算人才（培养精算人才，住宿费：待定；办学地点：江西省南昌市）', 2::integer, '4660元/学年')
+  (2023::integer, 'physics', '江西财经大学', '（204）', '保险学（培养精算人才（培养精算人才，住宿费：待定；办学地点：江西省南昌市）', 2::integer, '4660元/学年'),
+  (2023::integer, 'physics', '江西财经大学', '（204）', '数据科学与大数据技术（学费:5220元/学年，学费:5220元/学年，住宿费：待定；办学地点：江西省南昌市）', 3::integer, '5220元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -32329,7 +32329,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '江西财经大学', '（204）', '数据科学与大数据技术（学费:5220元/学年，学费:5220元/学年，住宿费：待定；办学地点：江西省南昌市）', 3::integer, '5220元/学年'),
   (2023::integer, 'physics', '江西财经大学', '（204）', '数字经济（住宿费：待定；办学地点：江西省南昌市）', 1::integer, '4660元/学年'),
   (2023::integer, 'physics', '江西财经大学', '（209）', '数字经济（中外合作办学，与俄罗斯圣彼得堡国立经济大学中外合作办学项目，具体培养模式和学习费用请查看学校网站（与俄罗斯圣彼得堡国立经济大学中外合作办学项目，具体培养模式和学习费用请查看学校网站，住宿费：待定；办学地点：江西省南昌市）（中外合作办学）', 2::integer, '27000元/学年'),
   (2023::integer, 'physics', '江西财经大学', '（204）', '物流管理（培养智慧供应链人才（培养智慧供应链人才，住宿费：待定；办学地点：江西省南昌市）', 4::integer, '4660元/学年'),
@@ -32828,7 +32827,8 @@ FROM (VALUES
   (2023::integer, 'physics', '中北大学', '（203）', '弹药工程与爆炸技术（住宿费待定，办学地点：校本部）', 2::integer, '5500元/学年'),
   (2023::integer, 'physics', '中北大学', '（203）', '信息对抗技术（住宿费待定，办学地点：校本部）', 2::integer, '5500元/学年'),
   (2023::integer, 'physics', '中北大学', '（203）', '测控技术与仪器（住宿费待定，办学地点：校本部）', 4::integer, '5500元/学年'),
-  (2023::integer, 'physics', '中北大学', '（203）', '电子信息工程（住宿费待定，办学地点：校本部）', 3::integer, '5500元/学年')
+  (2023::integer, 'physics', '中北大学', '（203）', '电子信息工程（住宿费待定，办学地点：校本部）', 3::integer, '5500元/学年'),
+  (2023::integer, 'physics', '中北大学', '（203）', '智能无人系统技术（住宿费待定，办学地点：校本部）', 1::integer, '5500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -32842,7 +32842,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '中北大学', '（203）', '智能无人系统技术（住宿费待定，办学地点：校本部）', 1::integer, '5500元/学年'),
   (2023::integer, 'physics', '中北大学', '（203）', '探测制导与控制技术（住宿费待定，办学地点：校本部）', 1::integer, '5500元/学年'),
   (2023::integer, 'physics', '中北大学', '（203）', '集成电路设计与集成系统（住宿费待定，办学地点：校本部）', 1::integer, '5500元/学年'),
   (2023::integer, 'physics', '中北大学', '（203）', '通信工程（住宿费待定，办学地点：校本部）', 4::integer, '5500元/学年'),
@@ -33342,7 +33341,8 @@ FROM (VALUES
   (2023::integer, 'physics', '哈尔滨医科大学', '（203）', '眼视光医学（5年，学费：待定，住宿费待定，办学地点：校本部）', 1::integer, '待定'),
   (2023::integer, 'physics', '哈尔滨医科大学', '（203）', '麻醉学（5年，住宿费待定，办学地点：校本部）', 1::integer, '4800元/学年'),
   (2023::integer, 'physics', '哈尔滨医科大学', '（203）', '医学影像学（5年，学费：5000元/学年，住宿费待定，办学地点：校本部）', 1::integer, '5000元/学年'),
-  (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '药学（住宿费待定，办学地点：校本部）', 1::integer, '4800元/学年')
+  (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '药学（住宿费待定，办学地点：校本部）', 1::integer, '4800元/学年'),
+  (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '基础医学（本硕连读，7年，住宿费待定，办学地点：校本部）', 2::integer, '4800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -33356,7 +33356,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '基础医学（本硕连读，7年，住宿费待定，办学地点：校本部）', 2::integer, '4800元/学年'),
   (2023::integer, 'physics', '哈尔滨医科大学', '（205）', '生物信息学（5年学费：5000元/学年；住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 2::integer, '5000元/学年'),
   (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '预防医学（5年，学费：4000元/学年，住宿费待定，办学地点：校本部）', 2::integer, '4000元/学年'),
   (2023::integer, 'physics', '哈尔滨医科大学', '（204）', '临床药学（5年，学费：5000元/学年，住宿费待定，办学地点：校本部）', 2::integer, '5000元/学年'),
@@ -33855,7 +33854,8 @@ FROM (VALUES
   (2023::integer, 'physics', '四川外国语大学', '（204）', '财务管理（住宿费：待定；办学地点：校本部）', 1::integer, '5500元/学年'),
   (2023::integer, 'physics', '四川外国语大学', '（204）', '中国语言文学类（含汉语国际教育、汉语言文学专业）', 1::integer, '4000元/学年'),
   (2023::integer, 'physics', '四川外国语大学', '（204）', '审计学（住宿费：待定；办学地点：校本部）', 1::integer, '4500元/学年'),
-  (2023::integer, 'physics', '四川外国语大学', '（204）', '物流管理（住宿费：待定；办学地点：校本部）', 1::integer, '5500元/学年')
+  (2023::integer, 'physics', '四川外国语大学', '（204）', '物流管理（住宿费：待定；办学地点：校本部）', 1::integer, '5500元/学年'),
+  (2023::integer, 'physics', '四川外国语大学', '（204）', '国际经济与贸易（住宿费：待定；办学地点：校本部）', 1::integer, '5500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -33869,7 +33869,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '四川外国语大学', '（204）', '国际经济与贸易（住宿费：待定；办学地点：校本部）', 1::integer, '5500元/学年'),
   (2023::integer, 'physics', '四川外国语大学', '（208）', '物流管理（中外合作办学，与法国斯特拉斯堡大学合作办学项目，具体培养模式和学习费用请查看学校网站；住宿费：待定；办学地点：校本部；住宿费：待定；办学地点：柳林校区）（中外合作办学）', 2::integer, '35000元/学年'),
   (2023::integer, 'physics', '四川外国语大学', '（207）', '商务英语（中外合作办学，与澳大利亚纽卡斯尔大学合作办学项目，具体培养模式和学习费用请查看学校网站；住宿费：待定；外语语种英语；办学地点：校本部）（中外合作办学）', 3::integer, ''),
   (2023::integer, 'physics', '重庆科技大学', '（202）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', NULL::integer, '5625元/学年'),
@@ -34368,7 +34367,8 @@ FROM (VALUES
   (2023::integer, 'physics', '广东医科大学', '（202）', '预防医学（5年，住宿费1000～1500元/学年，办学地点：东莞校区）', 186::integer, '7656元/学年'),
   (2023::integer, 'physics', '广东医科大学', '（211）', '药学（联合学士学位培养与东莞理工学院材料科学与工程专业联合学士学位培养项目，实行跨校跨学科培养模式学制：4年；学费：7656元/学年；住宿费：1000～1500元/学年；特征要求：不招色盲色弱；办学地点：东莞校区）', NULL::integer, '7656元/学年'),
   (2023::integer, 'physics', '广东医科大学', '（203）', '口腔医学技术（住宿费1000～1500元/学年，办学地点：东莞校区）', 38::integer, '6960元/学年'),
-  (2023::integer, 'physics', '广东医科大学', '（202）', '生物技术（学费：6230元/学年，住宿费1000～1500元/学年，办学地点：东莞校区）', 68::integer, '6230元/学年')
+  (2023::integer, 'physics', '广东医科大学', '（202）', '生物技术（学费：6230元/学年，住宿费1000～1500元/学年，办学地点：东莞校区）', 68::integer, '6230元/学年'),
+  (2023::integer, 'physics', '广东医科大学', '（202）', '中药学（学费：6960元/学年，住宿费1000～1500元/学年，办学地点：东莞校区）', 119::integer, '6960元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -34382,7 +34382,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '广东医科大学', '（202）', '中药学（学费：6960元/学年，住宿费1000～1500元/学年，办学地点：东莞校区）', 119::integer, '6960元/学年'),
   (2023::integer, 'physics', '广东医科大学', '（202）', '药物分析（住宿费1000～1500元/学年，办学地点：东莞校区）', 72::integer, '7656元/学年'),
   (2023::integer, 'physics', '广东医科大学', '（203）', '眼视光学（住宿费1000～1500元/学年，办学地点：东莞校区）', 79::integer, '6960元/学年'),
   (2023::integer, 'physics', '广东医科大学', '（202）', '中药制药（学费：6960元/学年，住宿费1000～1500元/学年，办学地点：东莞校区）', 66::integer, '6960元/学年'),
@@ -34881,7 +34880,8 @@ FROM (VALUES
   (2023::integer, 'physics', '广东金融学院', '（222）', '会计学（中澳班，“2+2”培养模式，与澳大利亚西澳大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年，以及一次性缴纳中外联合培养费用5000元和项目管理费23600元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年'),
   (2023::integer, 'physics', '广东金融学院', '（222）', '计算机科学与技术（金融计算机应用）（中澳班，“2+2”培养模式，与澳大利亚西澳大学、悉尼科技大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费30000元/学年，以及一次性缴纳中外联合培养费用5000元和项目管理费23600元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', 30::integer, '30000元/学年'),
   (2023::integer, 'physics', '广东金融学院', '（222）', '金融学（国际班，“3+X”培养模式，与澳大利亚新南威尔士大学、澳大利亚西澳大学、英国埃塞克斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年'),
-  (2023::integer, 'physics', '广东金融学院', '（222）', '金融学（国际班，“2+2”培养模式，与澳大利亚蒙纳士大学、英国贝尔法斯特女王大学、美国罗格斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年')
+  (2023::integer, 'physics', '广东金融学院', '（222）', '金融学（国际班，“2+2”培养模式，与澳大利亚蒙纳士大学、英国贝尔法斯特女王大学、美国罗格斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年'),
+  (2023::integer, 'physics', '广东金融学院', '（222）', '会计学（国际班，“2+2”培养模式，与澳大利亚蒙纳士大学、英国贝尔法斯特女王大学、美国罗格斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -34895,7 +34895,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '广东金融学院', '（222）', '会计学（国际班，“2+2”培养模式，与澳大利亚蒙纳士大学、英国贝尔法斯特女王大学、美国罗格斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年'),
   (2023::integer, 'physics', '广东金融学院', '（222）', '会计学（国际班，“3+X”培养模式，与澳大利亚新南威尔士大学、澳大利亚西澳大学、英国埃塞克斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费25000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', NULL::integer, '25000元/学年'),
   (2023::integer, 'physics', '广东金融学院', '（222）', '金融科技（国际班，“2+2”培养模式，与英国萨塞克斯大学等高校中外学分互认双学位项目，国内学习期间，除学费外须另行缴纳专业培训费30000元/学年和一次性缴纳中外联合培养费用15000元；住宿费：900～1900元/学年；办学地点：校本部；备注：具体培养模式和学习费用请查看学校网站；部分课程英文授课和考核，请非英语语种的考生慎重报考）（中外合作办学）', 30::integer, '30000元/学年'),
   (2023::integer, 'physics', '天津外国语大学', '（204）', '金融学（住宿费待定，办学地点：滨海校区）', 1::integer, '4400元/学年'),
@@ -35394,7 +35393,8 @@ FROM (VALUES
   (2023::integer, 'physics', '江西农业大学', '（205）', '茶学（住宿费：待定；办学地点：南北校区）', 1::integer, '4090元/学年'),
   (2023::integer, 'physics', '江西农业大学', '（207）', '食品科学与工程（住宿费：待定；办学地点：南北校区）', 2::integer, '4940元/学年'),
   (2023::integer, 'physics', '江西农业大学', '（207）', '食品质量与安全（住宿费：待定；办学地点：南北校区）', 3::integer, '4940元/学年'),
-  (2023::integer, 'physics', '江西农业大学', '（207）', '生物工程（住宿费：待定；办学地点：南北校区）', 2::integer, '4940元/学年')
+  (2023::integer, 'physics', '江西农业大学', '（207）', '生物工程（住宿费：待定；办学地点：南北校区）', 2::integer, '4940元/学年'),
+  (2023::integer, 'physics', '江西农业大学', '（207）', '水产养殖学（学费:4090元/学年，学费:4090元/学年）', 4::integer, '4090元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -35408,7 +35408,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '江西农业大学', '（207）', '水产养殖学（学费:4090元/学年，学费:4090元/学年）', 4::integer, '4090元/学年'),
   (2023::integer, 'physics', '江西农业大学', '（207）', '应用化学（住宿费：待定；办学地点：南北校区）', 4::integer, '4940元/学年'),
   (2023::integer, 'physics', '江西农业大学', '（207）', '生物技术（住宿费：待定；办学地点：南北校区）', 4::integer, '4940元/学年'),
   (2023::integer, 'physics', '江西农业大学', '（208）', '环境科学与工程（与澳大利亚麦考瑞大学“2+2”联合培养项目，具体培养模式和学习费用请查看学校网站;请非英语语种的考生慎重报考（与澳大利亚麦考瑞大学“2+2”联合培养项目，具体培养模式和学习费用请查看学校网站;请非英语语种的考生慎重报考，住宿费：待定；成绩要求：外语≥105分；特征要求：不招色盲色弱；办学地点：南北校区）', 2::integer, '4940元/学年'),
@@ -35907,7 +35906,8 @@ FROM (VALUES
   (2023::integer, 'physics', '广州南方学院', '（203）', '数字媒体技术（住宿费：1900元/学年；办学地点：校本部）', 74::integer, '32050元/学年'),
   (2023::integer, 'physics', '广州南方学院', '（203）', '日语（住宿费：1900元/学年；办学地点：校本部）', 7::integer, '31225元/学年'),
   (2023::integer, 'physics', '广州南方学院', '（203）', '智能科学与技术（住宿费：1900元/学年；办学地点：校本部）', 45::integer, '32650元/学年'),
-  (2023::integer, 'physics', '广州南方学院', '（203）', '数据科学与大数据技术（住宿费：1900元/学年；办学地点：校本部）', 41::integer, '32650元/学年')
+  (2023::integer, 'physics', '广州南方学院', '（203）', '数据科学与大数据技术（住宿费：1900元/学年；办学地点：校本部）', 41::integer, '32650元/学年'),
+  (2023::integer, 'physics', '广州南方学院', '（203）', '健康服务与管理（住宿费：1900元/学年；办学地点：校本部）', 18::integer, '31825元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -35921,7 +35921,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '广州南方学院', '（203）', '健康服务与管理（住宿费：1900元/学年；办学地点：校本部）', 18::integer, '31825元/学年'),
   (2023::integer, 'physics', '广州南方学院', '（203）', '财务管理（住宿费：1900元/学年；办学地点：校本部）', 25::integer, '31225元/学年'),
   (2023::integer, 'physics', '广州南方学院', '（203）', '会计学（ACCA班，具体培养模式和学习费用请查看学校网站，ACCA班，具体培养模式和学习费用请查看学校网站，住宿费：1900元/学年；办学地点：校本部）', NULL::integer, '31225元/学年'),
   (2023::integer, 'physics', '广州南方学院', '（203）', '行政管理（住宿费：1900元/学年；办学地点：校本部）', 11::integer, '31225元/学年'),
@@ -36420,7 +36419,8 @@ FROM (VALUES
   (2023::integer, 'physics', '西北师范大学', '（207）', '环境工程（学费：4500元/学年，住宿费待定，办学地点：校本部）', 1::integer, '4500元/学年'),
   (2023::integer, 'physics', '西北师范大学', '（208）', '人文地理与城乡规划（住宿费待定，办学地点：校本部）', 2::integer, '4300元/学年'),
   (2023::integer, 'physics', '西北师范大学', '（207）', '生物技术（住宿费待定，办学地点：校本部）', 1::integer, '4300元/学年'),
-  (2023::integer, 'physics', '浙江农林大学', '（202）', '电子信息工程（住宿费：待定；办学地点：东湖校区）', 3::integer, '6000元/学年')
+  (2023::integer, 'physics', '浙江农林大学', '（202）', '电子信息工程（住宿费：待定；办学地点：东湖校区）', 3::integer, '6000元/学年'),
+  (2023::integer, 'physics', '浙江农林大学', '（202）', '金融工程（住宿费：待定；办学地点：衣锦校区）', 2::integer, '5300元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -36434,7 +36434,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '浙江农林大学', '（202）', '金融工程（住宿费：待定；办学地点：衣锦校区）', 2::integer, '5300元/学年'),
   (2023::integer, 'physics', '浙江农林大学', '（202）', '应用统计学（住宿费：待定；办学地点：东湖校区）', 2::integer, '5300元/学年'),
   (2023::integer, 'physics', '浙江农林大学', '（202）', '电子商务（住宿费：待定；办学地点：衣锦校区）', 1::integer, '5300元/学年'),
   (2023::integer, 'physics', '浙江农林大学', '（202）', '城乡规划（住宿费：待定；办学地点：东湖校区）', 2::integer, '6000元/学年'),
@@ -36933,7 +36932,8 @@ FROM (VALUES
   (2023::integer, 'physics', '长春中医药大学', '（201）', '医学信息工程', 1::integer, '5400元/学年'),
   (2023::integer, 'physics', '北部湾大学', '（203）', '机械工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
   (2023::integer, 'physics', '北部湾大学', '（203）', '土木工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
-  (2023::integer, 'physics', '北部湾大学', '（203）', '船舶与海洋工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年')
+  (2023::integer, 'physics', '北部湾大学', '（203）', '船舶与海洋工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
+  (2023::integer, 'physics', '北部湾大学', '（203）', '金融工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -36947,7 +36947,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '北部湾大学', '（203）', '金融工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
   (2023::integer, 'physics', '北部湾大学', '（203）', '油气储运工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
   (2023::integer, 'physics', '北部湾大学', '（203）', '高分子材料与工程（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
   (2023::integer, 'physics', '北部湾大学', '（203）', '城市管理（住宿费：待定；办学地点：校本部）', 1::integer, '4600元/学年'),
@@ -37446,7 +37445,8 @@ FROM (VALUES
   (2023::integer, 'physics', '浙江海洋大学', '（204）', '船舶与海洋工程（中外合作办学，与俄罗斯圣彼得堡国立海洋技术大学中外合作办学项目，具体培养模式和学习费用请查看学校网站（与俄罗斯圣彼得堡国立海洋技术大学中外合作办学项目，具体培养模式和学习费用请查看学校网站，住宿费：待定；成绩要求外语≥105分；办学地点：第一学年定海校区，第二至四学年新城校区）（中外合作办学）', 4::integer, '25000元/学年'),
   (2023::integer, 'physics', '黑龙江工程学院', '（202）', '电气工程及其自动化（住宿费：待定；办学地点：校本部）', 2::integer, '4000元/学年'),
   (2023::integer, 'physics', '黑龙江工程学院', '（202）', '计算机类（含计算机科学与技术、软件工程专业；请非英语语种的考生慎重报考；住宿费：待定；办学地点：校本部）', 3::integer, '5000元/学年'),
-  (2023::integer, 'physics', '黑龙江工程学院', '（202）', '社会工作（住宿费：待定；办学地点：校本部）', NULL::integer, '4000元/学年')
+  (2023::integer, 'physics', '黑龙江工程学院', '（202）', '社会工作（住宿费：待定；办学地点：校本部）', NULL::integer, '4000元/学年'),
+  (2023::integer, 'physics', '黑龙江工程学院', '（202）', '电子信息工程（住宿费：待定；办学地点：校本部）', 2::integer, '4000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -37460,7 +37460,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '黑龙江工程学院', '（202）', '电子信息工程（住宿费：待定；办学地点：校本部）', 2::integer, '4000元/学年'),
   (2023::integer, 'physics', '黑龙江工程学院', '（202）', '数据科学与大数据技术（请非英语语种的考生慎重报考；住宿费：待定；办学地点：校本部）', NULL::integer, '5000元/学年'),
   (2023::integer, 'physics', '黑龙江工程学院', '（202）', '人工智能（请非英语语种的考生慎重报考；住宿费：待定；办学地点：校本部）', 4::integer, '5000元/学年'),
   (2023::integer, 'physics', '黑龙江工程学院', '（202）', '机械设计制造及其自动化（住宿费：待定；办学地点：校本部）', 3::integer, '3500元/学年'),
@@ -37959,7 +37958,8 @@ FROM (VALUES
   (2023::integer, 'physics', '玉林师范学院', '（204）', '制药工程（住宿费待定，办学地点：东校区）', NULL::integer, '4600元/学年'),
   (2023::integer, 'physics', '玉林师范学院', '（205）', '材料化学（住宿费待定，办学地点：东校区）', NULL::integer, '4600元/学年'),
   (2023::integer, 'physics', '玉林师范学院', '（204）', '食品科学与工程（住宿费待定，办学地点：东校区）', NULL::integer, '4600元/学年'),
-  (2023::integer, 'physics', '玉林师范学院', '（204）', '园艺（学费：3800元/学年，住宿费待定，办学地点：东校区）', NULL::integer, '3800元/学年')
+  (2023::integer, 'physics', '玉林师范学院', '（204）', '园艺（学费：3800元/学年，住宿费待定，办学地点：东校区）', NULL::integer, '3800元/学年'),
+  (2023::integer, 'physics', '玉林师范学院', '（204）', '智慧农业（学费：3800元/学年，住宿费待定，办学地点：东校区）', NULL::integer, '3800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -37973,7 +37973,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '玉林师范学院', '（204）', '智慧农业（学费：3800元/学年，住宿费待定，办学地点：东校区）', NULL::integer, '3800元/学年'),
   (2023::integer, 'physics', '湖南工学院', '（201）', '软件工程（住宿费：待定；办学地点：主校区）', 3::integer, '5900元/学年'),
   (2023::integer, 'physics', '湖南工学院', '（201）', '电气工程及其自动化（住宿费：待定；办学地点：主校区）', 3::integer, '5900元/学年'),
   (2023::integer, 'physics', '湖南工学院', '（201）', '高分子材料与工程（住宿费：待定；办学地点：主校区）', 2::integer, '4800元/学年'),
@@ -38472,7 +38471,8 @@ FROM (VALUES
   (2023::integer, 'physics', '长治医学院', '（203）', '麻醉学（5年，住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年'),
   (2023::integer, 'physics', '长治医学院', '（202）', '医学影像学（5年，住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年'),
   (2023::integer, 'physics', '长治医学院', '（202）', '口腔医学（5年，住宿费待定，办学地点：校本部）', 2::integer, '5480元/学年'),
-  (2023::integer, 'physics', '长治医学院', '（202）', '药学（住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年')
+  (2023::integer, 'physics', '长治医学院', '（202）', '药学（住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年'),
+  (2023::integer, 'physics', '长治医学院', '（202）', '护理学（住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -38486,7 +38486,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '长治医学院', '（202）', '护理学（住宿费待定，办学地点：校本部）', 1::integer, '5480元/学年'),
   (2023::integer, 'physics', '中国矿业大学徐海学院', '（203）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', 3::integer, '15000元/学年'),
   (2023::integer, 'physics', '中国矿业大学徐海学院', '（203）', '机械工程（住宿费：待定；办学地点：校本部）', 2::integer, '15000元/学年'),
   (2023::integer, 'physics', '中国矿业大学徐海学院', '（203）', '工业设计（住宿费：待定；办学地点：校本部）', 2::integer, '15000元/学年'),
@@ -38985,7 +38984,8 @@ FROM (VALUES
   (2023::integer, 'physics', '广州华商学院', '（212）', '中药学（住宿费：2000~4800元/学年；办学地点：广州增城校区；备注：因用人单位可能对考生身体素质有要求，请色盲色弱的考生慎重报考）', 100::integer, '33000元/学年'),
   (2023::integer, 'physics', '广州华商学院', '（212）', '化妆品科学与技术（住宿费：2000~4800元/学年；办学地点：广州增城校区；备注：因用人单位可能对考生身体素质有要求，请色盲色弱的考生慎重报考）', 80::integer, '33000元/学年'),
   (2023::integer, 'physics', '广州华商学院', '（212）', '药学（住宿费：2000~4800元/学年；办学地点：广州增城校区；备注：因用人单位可能对考生身体素质有要求，请色盲色弱的考生慎重报考）', 100::integer, '33000元/学年'),
-  (2023::integer, 'physics', '广州华商学院', '（213）', '学前教育（师范，含粤港澳大湾区国际学校师资人才培养班、国际班;其中国际班与英国哈德斯菲尔德大学、思克莱德大学学分互认项目（含粤港澳大湾区国际学校师资人才培养班、国际班;其中国际班与英国哈德斯菲尔德大学、思克莱德大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 6::integer, '42000元/学年')
+  (2023::integer, 'physics', '广州华商学院', '（213）', '学前教育（师范，含粤港澳大湾区国际学校师资人才培养班、国际班;其中国际班与英国哈德斯菲尔德大学、思克莱德大学学分互认项目（含粤港澳大湾区国际学校师资人才培养班、国际班;其中国际班与英国哈德斯菲尔德大学、思克莱德大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 6::integer, '42000元/学年'),
+  (2023::integer, 'physics', '广州华商学院', '（213）', '国际经济与贸易（国际班;与澳大利亚堪培拉大学学分互认项目（国际班;与澳大利亚堪培拉大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 6::integer, '42000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -38999,7 +38999,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '广州华商学院', '（213）', '国际经济与贸易（国际班;与澳大利亚堪培拉大学学分互认项目（国际班;与澳大利亚堪培拉大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 6::integer, '42000元/学年'),
   (2023::integer, 'physics', '广州华商学院', '（213）', '市场营销（含跨境市场营销人才培养班、国际班;其中国际班与新西兰奥塔哥大学学分互认项目（含跨境市场营销人才培养班、国际班;其中国际班与新西兰奥塔哥大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 5::integer, '42000元/学年'),
   (2023::integer, 'physics', '广州华商学院', '（213）', '英语（含涉外机构人才培养班、TESOL国际班;其中国际班与英国哈德斯菲尔德大学学分互认项目，含涉外机构人才培养班、TESOL国际班;其中国际班与英国哈德斯菲尔德大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 6::integer, '42000元/学年'),
   (2023::integer, 'physics', '广州华商学院', '（213）', '会计学（含ACCA国际班、CPAA国际班;与英国哈德斯菲尔德大学、澳大利亚堪培拉大学学分互认项目（含ACCA国际班、CPAA国际班;与英国哈德斯菲尔德大学、澳大利亚堪培拉大学学分互认项目，住宿费：2000~办学地点：广州增城校区；备注：具体培养模式和学习费用请查看学校网站）', 8::integer, '42000元/学年'),
@@ -39498,7 +39497,8 @@ FROM (VALUES
   (2023::integer, 'physics', '浙江越秀外国语学院', '（203）', '商务英语（住宿费：待定；外语语种：英语；办学地点：稽山校区）', 1::integer, '32000元/学年'),
   (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '国际经济与贸易（住宿费：待定；办学地点：镜湖校区）', 2::integer, '31000元/学年'),
   (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '时尚传播（住宿费：待定；办学地点：镜湖校区）', 2::integer, '32000元/学年'),
-  (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '德语（住宿费：待定；办学地点：稽山校区）', 1::integer, '32000元/学年')
+  (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '德语（住宿费：待定；办学地点：稽山校区）', 1::integer, '32000元/学年'),
+  (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '大数据管理与应用（住宿费：待定；办学地点：镜湖校区）', 2::integer, '32000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -39512,7 +39512,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '大数据管理与应用（住宿费：待定；办学地点：镜湖校区）', 2::integer, '32000元/学年'),
   (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '法语（住宿费：待定；办学地点：稽山校区）', 2::integer, '32000元/学年'),
   (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '朝鲜语（住宿费：待定；办学地点：稽山校区）', 2::integer, '32000元/学年'),
   (2023::integer, 'physics', '浙江越秀外国语学院', '（204）', '俄语（住宿费：待定；办学地点：稽山校区）', 2::integer, '30000元/学年'),
@@ -40011,7 +40010,8 @@ FROM (VALUES
   (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '工程造价（住宿费：待定；办学地点：校本部）', 4::integer, '13000元/学年'),
   (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '大数据管理与应用（住宿费：待定；办学地点：校本部）', 3::integer, '14500元/学年'),
   (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '工程管理（住宿费：待定；办学地点：校本部）', 2::integer, '13000元/学年'),
-  (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '金融科技（住宿费：待定；办学地点：校本部）', 2::integer, '13000元/学年')
+  (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '金融科技（住宿费：待定；办学地点：校本部）', 2::integer, '13000元/学年'),
+  (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '工程审计（住宿费：待定；办学地点：校本部）', 4::integer, '13000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -40025,7 +40025,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '工程审计（住宿费：待定；办学地点：校本部）', 4::integer, '13000元/学年'),
   (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '数字经济（住宿费：待定；办学地点：校本部）', 1::integer, '14500元/学年'),
   (2023::integer, 'physics', '江西财经大学现代经济管理学院', '（204）', '资产评估（住宿费：待定；办学地点：校本部）', 2::integer, '13000元/学年'),
   (2023::integer, 'physics', '南昌师范学院', '（203）', '电子商务（学费：3880元/学年，住宿费待定，办学地点：主校区）', NULL::integer, '3880元/学年'),
@@ -40524,7 +40523,8 @@ FROM (VALUES
   (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '国际经济与贸易（住宿费：待定；办学地点：江西省赣州市）', NULL::integer, '12000元/学年'),
   (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '日语（住宿费：待定；办学地点：江西省赣州市）', NULL::integer, '12000元/学年'),
   (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '学前教育（师范，住宿费：待定；办学地点：江西省赣州市）', 2::integer, '12000元/学年'),
-  (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '电子信息工程（住宿费：待定；办学地点：江西省赣州市）', 3::integer, '13500元/学年')
+  (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '电子信息工程（住宿费：待定；办学地点：江西省赣州市）', 3::integer, '13500元/学年'),
+  (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '计算机科学与技术（师范，住宿费：待定；办学地点：江西省赣州市）', 3::integer, '13500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -40538,7 +40538,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '计算机科学与技术（师范，住宿费：待定；办学地点：江西省赣州市）', 3::integer, '13500元/学年'),
   (2023::integer, 'physics', '赣南师范大学科技学院', '（204）', '财务管理（住宿费：待定；办学地点：江西省赣州市）', NULL::integer, '12000元/学年'),
   (2023::integer, 'physics', '湖南工业大学科技学院', '（202）', '电气工程及其自动化（住宿费：待定；办学地点：工学院校区）', 2::integer, '13000元/学年'),
   (2023::integer, 'physics', '湖南工业大学科技学院', '（202）', '机械设计制造及其自动化（住宿费：待定；办学地点：工学院校区）', 2::integer, '14950元/学年'),
@@ -41037,7 +41036,8 @@ FROM (VALUES
   (2024::integer, 'physics', '北京林业大学', '（208）', '城乡规划（不招色盲；住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '北京林业大学', '（217）', '园林（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', NULL::integer, '5000元/学年'),
   (2024::integer, 'physics', '北京林业大学', '（212）', '林学类（不招色盲色弱含林学、林学城市林业、森林保护、经济林专业；住宿费：待定；办学地点：校本部）', 4::integer, '2500元/学年'),
-  (2024::integer, 'physics', '北京林业大学', '（213）', '食品科学与工程（不招色盲色弱；住宿费：待定；办学地点：校本部）', 3::integer, '5500元/学年')
+  (2024::integer, 'physics', '北京林业大学', '（213）', '食品科学与工程（不招色盲色弱；住宿费：待定；办学地点：校本部）', 3::integer, '5500元/学年'),
+  (2024::integer, 'physics', '北京林业大学', '（212）', '园艺（不招色盲色弱；住宿费：待定；办学地点：校本部）', 2::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -41051,7 +41051,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '北京林业大学', '（212）', '园艺（不招色盲色弱；住宿费：待定；办学地点：校本部）', 2::integer, '5000元/学年'),
   (2024::integer, 'physics', '北京林业大学', '（212）', '水土保持与荒漠化防治（住宿费：待定；办学地点：校本部）', 2::integer, '2500元/学年'),
   (2024::integer, 'physics', '北京林业大学', '（213）', '林业工程类（不招色盲色弱含林产化工、林产化工制浆造纸工程、林产化工生物质能源科学与工程、木材科学与工程、木材科学与工程木结构材料与工程、家具设计与工程专业；住宿费：待定；办学地点：校本部）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '北京林业大学', '（213）', '环境工程（不招色盲色弱；住宿费：待定；办学地点：校本部）', NULL::integer, '5500元/学年'),
@@ -41550,7 +41549,8 @@ FROM (VALUES
   (2024::integer, 'physics', '大连外国语大学', '（204）', '俄语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
   (2024::integer, 'physics', '大连外国语大学', '（204）', '日语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
   (2024::integer, 'physics', '大连外国语大学', '（205）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', 2::integer, '16000元/学年'),
-  (2024::integer, 'physics', '大连外国语大学', '（204）', '西班牙语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年')
+  (2024::integer, 'physics', '大连外国语大学', '（204）', '西班牙语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
+  (2024::integer, 'physics', '大连外国语大学', '（204）', '德语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -41564,7 +41564,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '大连外国语大学', '（204）', '德语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
   (2024::integer, 'physics', '大连外国语大学', '（204）', '法语（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
   (2024::integer, 'physics', '大连外国语大学', '（204）', '旅游管理（学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
   (2024::integer, 'physics', '大连外国语大学', '（204）', '朝鲜语（只招收非朝鲜族考生；学制：4年；学费8000元/学年；住宿费：待定；办学地点：校本部）', 1::integer, '8000元/学年'),
@@ -42063,7 +42062,8 @@ FROM (VALUES
   (2024::integer, 'physics', '佛山大学', '（214）', '机械设计制造及其自动化', 160::integer, '5710元/学年'),
   (2024::integer, 'physics', '佛山大学', '（212）', '思想政治教育（师范）', 10::integer, '5050元/学年'),
   (2024::integer, 'physics', '佛山大学', '（203）', '光电信息科学与工程（创新实验班）（创新实验班）', NULL::integer, '5710元/学年'),
-  (2024::integer, 'physics', '佛山大学', '（206）', '数字媒体技术', 30::integer, '5710元/学年')
+  (2024::integer, 'physics', '佛山大学', '（206）', '数字媒体技术', 30::integer, '5710元/学年'),
+  (2024::integer, 'physics', '佛山大学', '（207）', '英语（师范）', 25::integer, '5710元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -42077,7 +42077,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '佛山大学', '（207）', '英语（师范）', 25::integer, '5710元/学年'),
   (2024::integer, 'physics', '佛山大学', '（203）', '光源与照明（卓越工程师班）（卓越工程师班）', NULL::integer, '5710元/学年'),
   (2024::integer, 'physics', '佛山大学', '（203）', '光电信息科学与工程', NULL::integer, '5710元/学年'),
   (2024::integer, 'physics', '佛山大学', '（211）', '汉语言文学（师范）', 50::integer, '5050元/学年'),
@@ -42576,7 +42575,8 @@ FROM (VALUES
   (2024::integer, 'history', '广东工商职业技术大学', '（209）', '婴幼儿发展与健康管理（住宿费：2000~2500元/学年；办学地点：星湖校区）', NULL::integer, '32800元/学年'),
   (2024::integer, 'history', '广东工商职业技术大学', '（210）', '法律（住宿费：2000~2500元/学年；办学地点：星湖校区）', NULL::integer, '32800元/学年'),
   (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '数字媒体技术（住宿费：2000~2500元/学年；办学地点：星湖校区）', 160::integer, '32800元/学年'),
-  (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '网络与新媒体（住宿费：2000~2500元/学年；办学地点：星湖校区）', 80::integer, '32800元/学年')
+  (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '网络与新媒体（住宿费：2000~2500元/学年；办学地点：星湖校区）', 80::integer, '32800元/学年'),
+  (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '学前教育（住宿费：2000~2500元/学年；办学地点：星湖校区）', 80::integer, '32800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -42590,7 +42590,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '学前教育（住宿费：2000~2500元/学年；办学地点：星湖校区）', 80::integer, '32800元/学年'),
   (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '工程造价（住宿费：2000~2500元/学年；办学地点：星湖校区）', 80::integer, '32800元/学年'),
   (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '人力资源管理（住宿费：2000~2500元/学年；办学地点：星湖校区）', 50::integer, '32800元/学年'),
   (2024::integer, 'physics', '广东工商职业技术大学', '（205）', '电子商务（住宿费：2000~2500元/学年；办学地点：星湖校区）', 50::integer, '32800元/学年'),
@@ -43089,7 +43088,8 @@ FROM (VALUES
   (2024::integer, 'physics', '广东金融学院', '（228）', '会计学（2+2国际班）（中外联合培养（中外联合培养）', NULL::integer, '待定'),
   (2024::integer, 'physics', '广东金融学院', '（228）', '会计学（3+x国际班）（中外联合培养（中外联合培养）', NULL::integer, '待定'),
   (2024::integer, 'physics', '广东金融学院', '（228）', '金融学（2+2国际班）（中外联合培养（中外联合培养）', NULL::integer, '待定'),
-  (2024::integer, 'physics', '广东金融学院', '（228）', '金融学（2+2中澳班）（中外联合培养（中外联合培养）', NULL::integer, '待定')
+  (2024::integer, 'physics', '广东金融学院', '（228）', '金融学（2+2中澳班）（中外联合培养（中外联合培养）', NULL::integer, '待定'),
+  (2024::integer, 'physics', '广东金融学院', '（228）', '金融学（3+x国际班）（中外联合培养（中外联合培养）', NULL::integer, '待定')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -43103,7 +43103,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '广东金融学院', '（228）', '金融学（3+x国际班）（中外联合培养（中外联合培养）', NULL::integer, '待定'),
   (2024::integer, 'history', '广东警官学院', '（202）', '法学（住宿费：1300~1700元/学年；办学地点：嘉禾校区）', NULL::integer, '4590元/学年'),
   (2024::integer, 'history', '广东警官学院', '（202）', '社会工作（住宿费：1300~1700元/学年；办学地点：嘉禾校区）', NULL::integer, '4590元/学年'),
   (2024::integer, 'history', '广东警官学院', '（202）', '行政管理（住宿费：1300~1700元/学年；办学地点：嘉禾校区）', NULL::integer, '4590元/学年'),
@@ -43602,7 +43601,8 @@ FROM (VALUES
   (2024::integer, 'physics', '广西师范大学', '（209）', '生物技术（住宿费：待定；办学地点：雁山校区）', 1::integer, '5500元/学年'),
   (2024::integer, 'physics', '广西师范大学', '（210）', '生物科学（师范）（办学地点：雁山校区；住宿费：待定；特征要求：不招色盲色弱，转氨酶正常）', 1::integer, '5500元/学年'),
   (2024::integer, 'physics', '广西师范大学', '（208）', '地理科学（师范）（住宿费：待定；特征要求：不招色盲，转氨酶正常；办学地点：雁山校区）', 2::integer, '5500元/学年'),
-  (2024::integer, 'physics', '广西师范大学', '（211）', '计算机科学与技术（办学地点：雁山校区；住宿费：待定；特征要求：不招单色识别不全者）', 2::integer, '7600元/学年')
+  (2024::integer, 'physics', '广西师范大学', '（211）', '计算机科学与技术（办学地点：雁山校区；住宿费：待定；特征要求：不招单色识别不全者）', 2::integer, '7600元/学年'),
+  (2024::integer, 'physics', '广西师范大学', '（210）', '化学（师范）（住宿费：待定；特征要求：不招色盲色弱，转氨酶正常；办学地点：育才校区）', 2::integer, '5500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -43616,7 +43616,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '广西师范大学', '（210）', '化学（师范）（住宿费：待定；特征要求：不招色盲色弱，转氨酶正常；办学地点：育才校区）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '广西师范大学', '（210）', '应用化学（不招色盲色弱；住宿费：待定；特征要求：不招色盲色弱，转氨酶正常；办学地点：育才校区）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '广西师范大学', '（211）', '软件工程（办学地点：雁山校区；住宿费：待定；特征要求：不招单色识别不全者）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '广西师范大学', '（211）', '人工智能（住宿费：待定；特征要求：不招单色识别不全者；办学地点：育才校区）', 2::integer, '5500元/学年'),
@@ -44115,7 +44114,8 @@ FROM (VALUES
   (2024::integer, 'physics', '广州新华学院', '（203）', '网络与新媒体（因用人单位可能对考生身体素质有要求，请色盲色弱的考生慎重报考；住宿费：3180元/学年；办学地点：东莞校区）', 82::integer, '31980元/学年'),
   (2024::integer, 'physics', '广州新华学院', '（203）', '西班牙语（住宿费：3180元/学年；办学地点：东莞校区）', 10::integer, '31980元/学年'),
   (2024::integer, 'physics', '广州新华学院', '（203）', '人力资源管理（住宿费：3180元/学年；办学地点：东莞校区）', 10::integer, '31980元/学年'),
-  (2024::integer, 'physics', '广州新华学院', '（203）', '互联网金融（住宿费：3180元/学年；办学地点：东莞校区）', 15::integer, '31980元/学年')
+  (2024::integer, 'physics', '广州新华学院', '（203）', '互联网金融（住宿费：3180元/学年；办学地点：东莞校区）', 15::integer, '31980元/学年'),
+  (2024::integer, 'physics', '广州新华学院', '（203）', '传播学（住宿费：3180元/学年；办学地点：东莞校区）', 10::integer, '31980元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -44129,7 +44129,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '广州新华学院', '（203）', '传播学（住宿费：3180元/学年；办学地点：东莞校区）', 10::integer, '31980元/学年'),
   (2024::integer, 'physics', '广州新华学院', '（203）', '健康服务与管理（住宿费：2000~2300元/学年；办学地点：广州校区因用人单位可能对考生身体素质有要求，请色盲色弱、弱视的考生慎重报考）', 15::integer, '31980元/学年'),
   (2024::integer, 'physics', '广州新华学院', '（203）', '葡萄牙语（住宿费：3180元/学年；办学地点：东莞校区）', 10::integer, '31980元/学年'),
   (2024::integer, 'physics', '广州新华学院', '（203）', '英语（住宿费：3180元/学年；办学地点：东莞校区）', 60::integer, '31980元/学年'),
@@ -44628,7 +44627,8 @@ FROM (VALUES
   (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '眼视光医学', NULL::integer, '待定'),
   (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '基础医学', NULL::integer, '4800元/学年'),
   (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '临床药学', NULL::integer, '5000元/学年'),
-  (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '儿科学', NULL::integer, '5000元/学年')
+  (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '儿科学', NULL::integer, '5000元/学年'),
+  (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '预防医学', NULL::integer, '4000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -44642,7 +44642,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '预防医学', NULL::integer, '4000元/学年'),
   (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '生物信息学', NULL::integer, '5000元/学年'),
   (2024::integer, 'physics', '哈尔滨医科大学', '（202）', '药学', NULL::integer, '4800元/学年'),
   (2024::integer, 'physics', '哈尔滨远东理工学院', '（201）', '电气工程及其自动化（住宿费：待定；办学地点：黑龙江省哈尔滨市）', 16::integer, '25800元/学年'),
@@ -45141,7 +45140,8 @@ FROM (VALUES
   (2024::integer, 'history', '河南工业大学', '（202）', '网络与新媒体（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年'),
   (2024::integer, 'history', '河南工业大学', '（202）', '新闻学（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年'),
   (2024::integer, 'history', '河南工业大学', '（202）', '工商管理（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年'),
-  (2024::integer, 'history', '河南工业大学', '（202）', '国际经济与贸易（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年')
+  (2024::integer, 'history', '河南工业大学', '（202）', '国际经济与贸易（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年'),
+  (2024::integer, 'history', '河南工业大学', '（202）', '会计学（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -45155,7 +45155,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'history', '河南工业大学', '（202）', '会计学（住宿费：待定；办学地点：嵩山路校区）', NULL::integer, '4400元/学年'),
   (2024::integer, 'physics', '河南工业大学', '（203）', '经济学（住宿费：待定；办学地点：嵩山路校区）', 1::integer, '4400元/学年'),
   (2024::integer, 'physics', '河南工业大学', '（203）', '法学（住宿费：待定；办学地点：嵩山路校区）', 1::integer, '4840元/学年'),
   (2024::integer, 'physics', '河南工业大学', '（203）', '网络与新媒体（住宿费：待定；办学地点：嵩山路校区）', 2::integer, '4400元/学年'),
@@ -45654,7 +45653,8 @@ FROM (VALUES
   (2024::integer, 'physics', '湖南大学', '（203）', '大数据管理与应用（可分流至：大数据管理与应用、电子商务、信息管理与信息系统；该专业录取有体检要求，具体参见学校招生章程；住宿费：待定；办学地点：湖南省长沙市）', 4::integer, '5500元/学年'),
   (2024::integer, 'physics', '湖南大学', '（203）', '工程管理（该专业录取有体检要求，具体参见学校招生章程；住宿费：待定；办学地点：湖南省长沙市）', 2::integer, '6500元/学年'),
   (2024::integer, 'physics', '湖南大学', '（204）', '计算机科学与技术（可分流至：计算机科学与技术、数据科学与大数据技术；该专业录取有体检要求，具体参见学校招生章程；住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年'),
-  (2024::integer, 'physics', '湖南大学', '（204）', '计算机科学与技术（智能班；可分流至：智能科学与技术、物联网工程；该专业录取有体检要求，具体参见学校招生章程；住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年')
+  (2024::integer, 'physics', '湖南大学', '（204）', '计算机科学与技术（智能班；可分流至：智能科学与技术、物联网工程；该专业录取有体检要求，具体参见学校招生章程；住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年'),
+  (2024::integer, 'physics', '湖南大学', '（204）', '电气工程及其自动化（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -45668,7 +45668,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '湖南大学', '（204）', '电气工程及其自动化（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年'),
   (2024::integer, 'physics', '湖南大学', '（204）', '软件工程（可分流至：软件工程、数字媒体技术；住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '8950元/学年'),
   (2024::integer, 'physics', '湖南大学', '（204）', '电子信息工程（住宿费：待定；办学地点：湖南省长沙市）', NULL::integer, '6500元/学年'),
   (2024::integer, 'physics', '湖南大学', '（204）', '信息安全（可分流至：信息安全、保密技术；住宿费：待定；办学地点：湖南省长沙市）', 3::integer, '6500元/学年'),
@@ -46167,7 +46166,8 @@ FROM (VALUES
   (2024::integer, 'physics', '华东交通大学', '（210）', '软件工程（培养铁道运输工程人才；住宿费：待定；办学地点：校本部）', NULL::integer, '10000元/学年'),
   (2024::integer, 'physics', '华东交通大学', '（209）', '电气工程及其自动化（住宿费：待定；办学地点：校本部）', 7::integer, '5220元/学年'),
   (2024::integer, 'physics', '华东交通大学', '（209）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', 2::integer, '5220元/学年'),
-  (2024::integer, 'physics', '华东交通大学', '（209）', '自动化（住宿费：待定；办学地点：校本部）', 5::integer, '5220元/学年')
+  (2024::integer, 'physics', '华东交通大学', '（209）', '自动化（住宿费：待定；办学地点：校本部）', 5::integer, '5220元/学年'),
+  (2024::integer, 'physics', '华东交通大学', '（209）', '轨道交通信号与控制（住宿费：待定；办学地点：校本部）', 4::integer, '5220元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -46181,7 +46181,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '华东交通大学', '（209）', '轨道交通信号与控制（住宿费：待定；办学地点：校本部）', 4::integer, '5220元/学年'),
   (2024::integer, 'physics', '华东交通大学', '（210）', '软件工程（住宿费：待定；办学地点：校本部）', NULL::integer, '10000元/学年'),
   (2024::integer, 'physics', '华东交通大学', '（210）', '软件工程（培养轨道信号人才；住宿费：待定；办学地点：校本部）', NULL::integer, '10000元/学年'),
   (2024::integer, 'physics', '华东交通大学', '（209）', '通信工程（住宿费：待定；办学地点：校本部）', 4::integer, '5220元/学年'),
@@ -46680,7 +46679,8 @@ FROM (VALUES
   (2024::integer, 'physics', '华中科技大学', '（203）', '生物科学类（含生物科学、生物技术、生物制药专业；住宿费：待定；办学地点：校本部）', 5::integer, '5850元/学年'),
   (2024::integer, 'physics', '华中科技大学', '（204）', '临床医学（八年制）（住宿费：待定；办学地点：同济医学院以上专业学费：5850元/学年；住宿费：待定；办学地点：同济医学院）', 2::integer, '5850元/学年'),
   (2024::integer, 'physics', '华中科技大学', '（204）', '临床医学（以上专业学制：1年；住宿费：待定；办学地点：同济医学院）', NULL::integer, '5850元/学年'),
-  (2024::integer, 'physics', '华中科技大学', '（212）', '化学类（含化学、应用化学专业；住宿费：待定；办学地点：校本部）', 3::integer, '4500元/学年')
+  (2024::integer, 'physics', '华中科技大学', '（212）', '化学类（含化学、应用化学专业；住宿费：待定；办学地点：校本部）', 3::integer, '4500元/学年'),
+  (2024::integer, 'physics', '华中科技大学', '（212）', '材料类（含材料成型及控制工程、材料科学与工程、电子封装技术专业；住宿费：待定；办学地点：校本部）', 9::integer, '5850元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -46694,7 +46694,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '华中科技大学', '（212）', '材料类（含材料成型及控制工程、材料科学与工程、电子封装技术专业；住宿费：待定；办学地点：校本部）', 9::integer, '5850元/学年'),
   (2024::integer, 'physics', '华中科技大学', '（212）', '水利水电工程（住宿费：待定；办学地点：校本部）', 3::integer, '4500元/学年'),
   (2024::integer, 'physics', '华中科技大学', '（212）', '船舶与海洋工程（住宿费：待定；办学地点：校本部）', 3::integer, '5850元/学年'),
   (2024::integer, 'physics', '华中科技大学', '（212）', '环境科学与工程类（含环境工程、给排水科学与工程、建筑环境与能源应用工程专业；住宿费：待定；办学地点：校本部）', 2::integer, '4500元/学年'),
@@ -47193,7 +47192,8 @@ FROM (VALUES
   (2024::integer, 'history', '嘉应学院', '（216）', '地理科学（师范）（住宿费：850~1800元/学年；特征要求：不招色盲；办学地点：江北校区）', NULL::integer, '5190元/学年'),
   (2024::integer, 'history', '嘉应学院', '（218）', '思想政治教育（师范）（住宿费：850~1800元/学年；办学地点：江北校区）', NULL::integer, '4590元/学年'),
   (2024::integer, 'history', '嘉应学院', '（222）', '心理学（师范）（住宿费：850~1800元/学年；特征要求：不招色盲色弱；办学地点：程江校区）', NULL::integer, '5190元/学年'),
-  (2024::integer, 'history', '嘉应学院', '（221）', '法学（办学地点：江北校区；住宿费：850~1800元/学年）', NULL::integer, '4590元/学年')
+  (2024::integer, 'history', '嘉应学院', '（221）', '法学（办学地点：江北校区；住宿费：850~1800元/学年）', NULL::integer, '4590元/学年'),
+  (2024::integer, 'history', '嘉应学院', '（217）', '地理信息科学（住宿费：850~1800元/学年；办学地点：江北校区）', NULL::integer, '5190元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -47207,7 +47207,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'history', '嘉应学院', '（217）', '地理信息科学（住宿费：850~1800元/学年；办学地点：江北校区）', NULL::integer, '5190元/学年'),
   (2024::integer, 'history', '嘉应学院', '（220）', '汉语言文学（师范）（住宿费：850~1800元/学年；办学地点：第一学年程江校区，第二至第四学年江北校区）', NULL::integer, '4590元/学年'),
   (2024::integer, 'history', '嘉应学院', '（221）', '历史学（师范）（办学地点：江北校区；住宿费：850~1800元/学年）', NULL::integer, '4590元/学年'),
   (2024::integer, 'history', '嘉应学院', '（221）', '国际经济与贸易（住宿费：850~1800元/学年；办学地点：第一学年程江校区，第二至第四学年江北校区）', NULL::integer, '4590元/学年'),
@@ -47706,7 +47705,8 @@ FROM (VALUES
   (2024::integer, 'physics', '金陵科技学院', '（202）', '工程管理（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5200元/学年'),
   (2024::integer, 'physics', '金陵科技学院', '（202）', '建筑学（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
   (2024::integer, 'physics', '金陵科技学院', '（202）', '城乡规划（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
-  (2024::integer, 'physics', '金陵科技学院', '（203）', '信息工程（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年')
+  (2024::integer, 'physics', '金陵科技学院', '（203）', '信息工程（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
+  (2024::integer, 'physics', '金陵科技学院', '（203）', '信息安全（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -47720,7 +47720,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '金陵科技学院', '（203）', '信息安全（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
   (2024::integer, 'physics', '金陵科技学院', '（203）', '自动化（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
   (2024::integer, 'physics', '金陵科技学院', '（203）', '宝石及材料工艺学（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
   (2024::integer, 'physics', '金陵科技学院', '（203）', '机械设计制造及其自动化（住宿费：待定；办学地点：江宁校区）', NULL::integer, '5800元/学年'),
@@ -48219,7 +48218,8 @@ FROM (VALUES
   (2024::integer, 'physics', '闽南师范大学', '（201）', '心理学（中美人才培养计划实验班）（中外合作办学）（英语成绩不低于90分；“中美121项目”，须按普通专业标准向我校缴纳四年学费；第二、三学年须赴美国合作高校学习，出国期间还须按美方合作高校当年标准向美方合作高校缴纳学费，详见招生章程。）（中外合作办学）', 3::integer, '5460元/学年'),
   (2024::integer, 'physics', '闽南师范大学', '（203）', '数据计算及应用（中美人才培养计划实验班）（中外合作办学）（英语成绩不低于90分；“中美121项目”，须按普通专业标准向我校缴纳四年学费；第二、三学年须赴美国合作高校学习，出国期间还须按美方合作高校当年标准向美方合作高校缴纳学费，详见招生章程。）（中外合作办学）', 3::integer, '5460元/学年'),
   (2024::integer, 'physics', '牡丹江师范学院', '（203）', '工商管理（住宿费：待定；办学地点：校本部）', 2::integer, '4000元/学年'),
-  (2024::integer, 'physics', '牡丹江师范学院', '（204）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', 2::integer, '4500元/学年')
+  (2024::integer, 'physics', '牡丹江师范学院', '（204）', '计算机科学与技术（住宿费：待定；办学地点：校本部）', 2::integer, '4500元/学年'),
+  (2024::integer, 'physics', '牡丹江师范学院', '（204）', '电气工程及其自动化（住宿费：待定；办学地点：校本部）', 4::integer, '5000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -48233,7 +48233,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '牡丹江师范学院', '（204）', '电气工程及其自动化（住宿费：待定；办学地点：校本部）', 4::integer, '5000元/学年'),
   (2024::integer, 'physics', '牡丹江师范学院', '（204）', '物理学（师范）（住宿费：待定；办学地点：校本部）', 2::integer, '2500元/学年'),
   (2024::integer, 'physics', '牡丹江师范学院', '（205）', '园林（住宿费：待定；办学地点：校本部）', 2::integer, '4500元/学年'),
   (2024::integer, 'physics', '牡丹江师范学院', '（204）', '电子信息科学与技术（住宿费：待定；办学地点：校本部）', 3::integer, '4000元/学年'),
@@ -48732,7 +48731,8 @@ FROM (VALUES
   (2024::integer, 'physics', '南京农业大学', '（205）', '园艺', 4::integer, '2750元/学年'),
   (2024::integer, 'physics', '南京农业大学', '（205）', '植物保护', 5::integer, '2750元/学年'),
   (2024::integer, 'physics', '南京农业大学', '（205）', '动物科学', 5::integer, '2750元/学年'),
-  (2024::integer, 'physics', '南京农业大学', '（204）', '工商管理类', 2::integer, '5200元/学年')
+  (2024::integer, 'physics', '南京农业大学', '（204）', '工商管理类', 2::integer, '5200元/学年'),
+  (2024::integer, 'physics', '南京农业大学', '（204）', '公共管理类', 2::integer, '5720元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -48746,7 +48746,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '南京农业大学', '（204）', '公共管理类', 2::integer, '5720元/学年'),
   (2024::integer, 'physics', '南京农业大学', '（204）', '工业工程', 3::integer, '5200元/学年'),
   (2024::integer, 'physics', '南京农业大学', '（204）', '农林经济管理', 2::integer, '5720元/学年'),
   (2024::integer, 'physics', '南京农业大学', '（204）', '信息资源管理', 3::integer, '5200元/学年'),
@@ -49245,7 +49244,8 @@ FROM (VALUES
   (2024::integer, 'physics', '齐齐哈尔大学', '（204）', '城乡规划（住宿费：待定；办学地点：校本部）', 3::integer, '4500元/学年'),
   (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '计算机类（含计算机科学与技术、软件工程专业；住宿费：待定；办学地点：校本部）', 2::integer, '5500元/学年'),
   (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '电气工程及其自动化（住宿费：待定；办学地点：校本部）', 3::integer, '5000元/学年'),
-  (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '电子信息类（含电子信息工程、通信工程专业；住宿费：待定；办学地点：校本部）', 3::integer, '4400元/学年')
+  (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '电子信息类（含电子信息工程、通信工程专业；住宿费：待定；办学地点：校本部）', 3::integer, '4400元/学年'),
+  (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '自动化（住宿费：待定；办学地点：校本部）', 3::integer, '4400元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -49259,7 +49259,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '自动化（住宿费：待定；办学地点：校本部）', 3::integer, '4400元/学年'),
   (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '人工智能（住宿费：待定；办学地点：校本部）', 2::integer, '5000元/学年'),
   (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '物联网工程（住宿费：待定；办学地点：校本部）', 2::integer, '4800元/学年'),
   (2024::integer, 'physics', '齐齐哈尔大学', '（206）', '数据科学与大数据技术（住宿费：待定；办学地点：校本部）', 3::integer, '5000元/学年'),
@@ -49758,7 +49757,8 @@ FROM (VALUES
   (2024::integer, 'physics', '山东协和学院', '（204）', '中药学（住宿费：待定；特征要求：不招色盲色弱；办学地点：郭店校区）', 5::integer, '28800元/学年'),
   (2024::integer, 'physics', '山东协和学院', '（204）', '康复治疗学（住宿费：待定；特征要求：不招色盲色弱；办学地点：郭店校区）', 5::integer, '22800元/学年'),
   (2024::integer, 'physics', '山东协和学院', '（205）', '护理学（住宿费：待定；办学地点郭店校区）', 7::integer, '23800元/学年'),
-  (2024::integer, 'physics', '山东英才学院', '（201）', '智能车辆工程（住宿费：待定；办学地点：北校区）', 1::integer, '28000元/学年')
+  (2024::integer, 'physics', '山东英才学院', '（201）', '智能车辆工程（住宿费：待定；办学地点：北校区）', 1::integer, '28000元/学年'),
+  (2024::integer, 'physics', '山东英才学院', '（201）', '通信工程（住宿费：待定；办学地点：北校区）', 2::integer, '28000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -49772,7 +49772,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '山东英才学院', '（201）', '通信工程（住宿费：待定；办学地点：北校区）', 2::integer, '28000元/学年'),
   (2024::integer, 'physics', '山东英才学院', '（201）', '智能制造工程（住宿费：待定；办学地点：北校区）', 2::integer, '28000元/学年'),
   (2024::integer, 'physics', '山东中医药大学', '（202）', '中医学（住宿费：待定；特征要求：不招色盲色弱；办学地点：长清校区）', 2::integer, '7900元/学年'),
   (2024::integer, 'physics', '山东中医药大学', '（202）', '药学（住宿费：待定；特征要求：不招色盲色弱；办学地点：长清校区）', 1::integer, '7500元/学年'),
@@ -50271,7 +50270,8 @@ FROM (VALUES
   (2024::integer, 'physics', '韶关学院', '（214）', '应用化学', NULL::integer, '5190元/学年'),
   (2024::integer, 'physics', '韶关学院', '（223）', '汉语言文学（师范）', NULL::integer, '4590元/学年'),
   (2024::integer, 'physics', '韶关学院', '（222）', '思想政治教育（师范）', NULL::integer, '4590元/学年'),
-  (2024::integer, 'physics', '韶关学院', '（215）', '地理科学（师范）', NULL::integer, '5190元/学年')
+  (2024::integer, 'physics', '韶关学院', '（215）', '地理科学（师范）', NULL::integer, '5190元/学年'),
+  (2024::integer, 'physics', '韶关学院', '（254）', '数学与应用数学（师范）', NULL::integer, '5190元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -50285,7 +50285,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '韶关学院', '（254）', '数学与应用数学（师范）', NULL::integer, '5190元/学年'),
   (2024::integer, 'physics', '韶关学院', '（257）', '计算机科学与技术', NULL::integer, '5190元/学年'),
   (2024::integer, 'physics', '韶关学院', '（233）', '物理学（师范）', NULL::integer, '5190元/学年'),
   (2024::integer, 'physics', '韶关学院', '（221）', '电子信息科学与技术', NULL::integer, '5190元/学年'),
@@ -50784,7 +50783,8 @@ FROM (VALUES
   (2024::integer, 'physics', '四川师范大学', '（213）', '生物技术（不招色盲色弱）', 2::integer, '6240元/学年'),
   (2024::integer, 'physics', '四川师范大学', '（206）', '英语', 3::integer, '5760元/学年'),
   (2024::integer, 'physics', '四川师范大学', '（206）', '法学', 2::integer, '5760元/学年'),
-  (2024::integer, 'physics', '四川师范大学', '（206）', '教育学', 1::integer, '5760元/学年')
+  (2024::integer, 'physics', '四川师范大学', '（206）', '教育学', 1::integer, '5760元/学年'),
+  (2024::integer, 'physics', '四川师范大学', '（211）', '化学（不招色盲色弱）', 4::integer, '6240元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -50798,7 +50798,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '四川师范大学', '（211）', '化学（不招色盲色弱）', 4::integer, '6240元/学年'),
   (2024::integer, 'physics', '四川师范大学', '（206）', '审计学', NULL::integer, '3700元/学年'),
   (2024::integer, 'physics', '四川师范大学', '（206）', '大数据管理与应用', NULL::integer, '待定'),
   (2024::integer, 'physics', '四川师范大学', '（206）', '哲学', 1::integer, '4800元/学年'),
@@ -51297,7 +51296,8 @@ FROM (VALUES
   (2024::integer, 'physics', '天津医科大学临床医学院', '（205）', '口腔医学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 3::integer, '20000元/学年'),
   (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '康复治疗学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 2::integer, '20000元/学年'),
   (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '药学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 2::integer, '20000元/学年'),
-  (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '护理学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', NULL::integer, '20000元/学年')
+  (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '护理学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', NULL::integer, '20000元/学年'),
+  (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '眼视光学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 6::integer, '20000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -51311,7 +51311,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '天津医科大学临床医学院', '（204）', '眼视光学（住宿费：待定；特征要求：不招色盲色弱；办学地点：校本部）', 6::integer, '20000元/学年'),
   (2024::integer, 'physics', '天津职业技术师范大学', '（201）', '英语（师范）（住宿费：待定；外语语种：英语；办学地点：校本部）', 2::integer, '5400元/学年'),
   (2024::integer, 'physics', '天津职业技术师范大学', '（203）', '数字媒体技术（师范）（住宿费：待定；办学地点：校本部）', 2::integer, '5400元/学年'),
   (2024::integer, 'physics', '天津职业技术师范大学', '（203）', '电气工程及其自动化（师范）（住宿费：待定；办学地点：校本部）', 2::integer, '5400元/学年'),
@@ -51810,7 +51809,8 @@ FROM (VALUES
   (2024::integer, 'physics', '西安建筑科技大学', '（204）', '建筑电气与智能化（住宿费：待定；办学地点：草堂校区）', 3::integer, '6480元/学年'),
   (2024::integer, 'physics', '西安建筑科技大学', '（204）', '土木工程（住宿费：待定；办学地点：草堂校区）', 3::integer, '6480元/学年'),
   (2024::integer, 'physics', '西安建筑科技大学', '（204）', '智能建造（住宿费：待定；办学地点：草堂校区）', 2::integer, '6480元/学年'),
-  (2024::integer, 'physics', '西安建筑科技大学', '（207）', '信息管理与信息系统（住宿费：待定；办学地点：草堂校区）', 2::integer, '5400元/学年')
+  (2024::integer, 'physics', '西安建筑科技大学', '（207）', '信息管理与信息系统（住宿费：待定；办学地点：草堂校区）', 2::integer, '5400元/学年'),
+  (2024::integer, 'physics', '西安建筑科技大学', '（204）', '材料类（含材料科学与工程、资源循环科学与工程、功能材料、纳米材料与技术专业生态与新能源材料；住宿费：待定；办学地点：草堂校区）', NULL::integer, '6480元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -51824,7 +51824,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '西安建筑科技大学', '（204）', '材料类（含材料科学与工程、资源循环科学与工程、功能材料、纳米材料与技术专业生态与新能源材料；住宿费：待定；办学地点：草堂校区）', NULL::integer, '6480元/学年'),
   (2024::integer, 'physics', '西安建筑科技大学', '（206）', '计算机科学与技术（中外合作办学）（与澳大利亚南澳大学中外合作办学项目；住宿费：待定；办学地点：草堂校区；备注：具体培养模式和学习费用请查看学校网站）', 2::integer, '50000元/学年'),
   (2024::integer, 'physics', '西安建筑科技大学', '（204）', '材料类（含冶金工程、新能源材料与器件、金属材料工程专业先进材料智造；住宿费：待定；办学地点：草堂校区）', NULL::integer, '6480元/学年'),
   (2024::integer, 'physics', '西安建筑科技大学', '（204）', '环境科学（办学地点：雁塔校区衔接培养，拔尖创新人才培养班；住宿费：待定）', 2::integer, '6480元/学年'),
@@ -52323,7 +52322,8 @@ FROM (VALUES
   (2024::integer, 'history', '西南政法大学', '（202）', '知识产权（住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
   (2024::integer, 'history', '西南政法大学', '（202）', '金融学（住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
   (2024::integer, 'history', '西南政法大学', '（202）', '行政管理（住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
-  (2024::integer, 'physics', '西南政法大学', '（204）', '英语（住宿费：待定；外语语种：英语；办学地点：渝北校区）', 4::integer, '6800元/学年')
+  (2024::integer, 'physics', '西南政法大学', '（204）', '英语（住宿费：待定；外语语种：英语；办学地点：渝北校区）', 4::integer, '6800元/学年'),
+  (2024::integer, 'physics', '西南政法大学', '（205）', '法学（培养“法学-金融学”双学士学位复合型人才；住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -52337,7 +52337,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '西南政法大学', '（205）', '法学（培养“法学-金融学”双学士学位复合型人才；住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
   (2024::integer, 'physics', '西南政法大学', '（205）', '法学（培养“法学-英语”双学士：学位复合型人才；住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
   (2024::integer, 'physics', '西南政法大学', '（205）', '法学（培养“法学-审计学”双学士学位复合型人才；住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
   (2024::integer, 'physics', '西南政法大学', '（205）', '法学（培养“法学-国际经济与贸易”双学士学位复合型人才；住宿费：待定；办学地点：渝北校区）', NULL::integer, '5600元/学年'),
@@ -52836,7 +52835,8 @@ FROM (VALUES
   (2024::integer, 'physics', '枣庄学院', '（201）', '人工智能（住宿费：待定；办学地点：市中校区）', 5::integer, '5500元/学年'),
   (2024::integer, 'history', '湛江科技学院', '（204）', '网络与新媒体（住宿费：2800~3900元/学年；办学地点：新湖校区）', NULL::integer, '33800元/学年'),
   (2024::integer, 'history', '湛江科技学院', '（206）', '园林（住宿费：2800~3900元/学年；办学地点：新湖校区）', NULL::integer, '27000元/学年'),
-  (2024::integer, 'physics', '湛江科技学院', '（201）', '审计学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 40::integer, '32000元/学年')
+  (2024::integer, 'physics', '湛江科技学院', '（201）', '审计学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 40::integer, '32000元/学年'),
+  (2024::integer, 'physics', '湛江科技学院', '（201）', '会计学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 90::integer, '32000元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -52850,7 +52850,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '湛江科技学院', '（201）', '会计学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 90::integer, '32000元/学年'),
   (2024::integer, 'physics', '湛江科技学院', '（201）', '财务管理（住宿费：2800~3900元/学年；办学地点：新湖校区）', 70::integer, '32000元/学年'),
   (2024::integer, 'physics', '湛江科技学院', '（201）', '经济学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 60::integer, '32000元/学年'),
   (2024::integer, 'physics', '湛江科技学院', '（201）', '汉语言文学（住宿费：2800~3900元/学年；办学地点：新湖校区）', 100::integer, '33800元/学年'),
@@ -53349,7 +53348,8 @@ FROM (VALUES
   (2024::integer, 'physics', '浙江工业大学', '（205）', '药学类（2011计划创新实验区）（含制药工程、生物制药、中药学、药学专业；住宿费：待定；办学地点：第一学年朝晖校区，第二至四学年莫干山校区）', 5::integer, '6000元/学年'),
   (2024::integer, 'physics', '浙江工业大学', '（205）', '生物工程类（含生物工程、生物技术专业；住宿费：待定；办学地点：第一学年朝晖校区，第二至四学年莫干山校区）', 5::integer, '6000元/学年'),
   (2024::integer, 'physics', '浙江工业大学', '（202）', '国际经济与贸易（住宿费：待定；办学地点：朝晖校区）', 2::integer, '5300元/学年'),
-  (2024::integer, 'physics', '浙江工业大学', '（205）', '环境科学与工程类（含环境工程、环境科学专业；住宿费：待定；办学地点：第一学年朝晖校区，第二至四学年莫干山校区）', 5::integer, '6000元/学年')
+  (2024::integer, 'physics', '浙江工业大学', '（205）', '环境科学与工程类（含环境工程、环境科学专业；住宿费：待定；办学地点：第一学年朝晖校区，第二至四学年莫干山校区）', 5::integer, '6000元/学年'),
+  (2024::integer, 'physics', '浙江工业大学', '（202）', '工商管理类（含工商管理、财务管理专业；住宿费：待定；办学地点：朝晖校区）', 2::integer, '5300元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -53363,7 +53363,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '浙江工业大学', '（202）', '工商管理类（含工商管理、财务管理专业；住宿费：待定；办学地点：朝晖校区）', 2::integer, '5300元/学年'),
   (2024::integer, 'physics', '浙江工业大学', '（203）', '应用心理学（住宿费：待定；特征要求：不招色盲色弱；办学地点：朝晖校区）', 5::integer, '5300元/学年'),
   (2024::integer, 'physics', '浙江工业大学', '（202）', '金融学（住宿费：待定；办学地点：朝晖校区）', 3::integer, '5300元/学年'),
   (2024::integer, 'physics', '浙江工业大学', '（202）', '法学（住宿费：待定；办学地点：朝晖校区）', 4::integer, '5300元/学年'),
@@ -53862,7 +53861,8 @@ FROM (VALUES
   (2024::integer, 'physics', '中国劳动关系学院', '（202）', '财务管理', 1::integer, '4200元/学年'),
   (2024::integer, 'physics', '中国劳动关系学院', '（202）', '社会学', 1::integer, '4200元/学年'),
   (2024::integer, 'physics', '中国劳动关系学院', '（202）', '劳动经济学', 2::integer, '4200元/学年'),
-  (2024::integer, 'physics', '中国劳动关系学院', '（202）', '社会工作', 1::integer, '4200元/学年')
+  (2024::integer, 'physics', '中国劳动关系学院', '（202）', '社会工作', 1::integer, '4200元/学年'),
+  (2024::integer, 'physics', '中国劳动关系学院', '（202）', '人力资源管理', 2::integer, '4200元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -53876,7 +53876,6 @@ SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '中国劳动关系学院', '（202）', '人力资源管理', 2::integer, '4200元/学年'),
   (2024::integer, 'physics', '中国劳动关系学院', '（202）', '旅游管理', 1::integer, '4200元/学年'),
   (2024::integer, 'physics', '中国劳动关系学院', '（202）', '酒店管理', 5::integer, '4200元/学年'),
   (2024::integer, 'physics', '中国劳动关系学院', '（204）', '计算机科学与技术', 2::integer, '4600元/学年'),
@@ -54375,7 +54374,8 @@ FROM (VALUES
   (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '包装工程（不招色盲；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '5710元/学年'),
   (2024::integer, 'physics', '仲恺农业工程学院', '（204）', '园林（住宿费：600~1500元/学年；特征要求：不招色盲色弱；办学地点：白云校区）', NULL::integer, '4570元/学年'),
   (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '草业科学（不招色盲色弱；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '4570元/学年'),
-  (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '生物科学（不招色盲色弱；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '5710元/学年')
+  (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '生物科学（不招色盲色弱；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '5710元/学年'),
+  (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '水产养殖学（住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '4570元/学年')
 ) AS v(year, subject, school, major_group, major, plan_count, tuition)
 WHERE s.year = v.year
   AND s.subject = v.subject
@@ -54383,13 +54383,12 @@ WHERE s.year = v.year
   AND s.major_group = v.major_group
   AND s.major = v.major;
 
--- Batch 107 (299 rows)
+-- Batch 107 (298 rows)
 UPDATE schools AS s
 SET
   plan_count = COALESCE(s.plan_count, v.plan_count),
   tuition = CASE WHEN COALESCE(s.tuition, '') = '' THEN v.tuition ELSE s.tuition END
 FROM (VALUES
-  (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '水产养殖学（住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '4570元/学年'),
   (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '农学（不招色盲色弱；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '4570元/学年'),
   (2024::integer, 'physics', '仲恺农业工程学院', '（205）', '生物工程（住宿费：600~1500元/学年；特征要求：不招色盲色弱；办学地点：白云校区）', NULL::integer, '5710元/学年'),
   (2024::integer, 'physics', '仲恺农业工程学院', '（203）', '动物科学（不招色盲色弱；住宿费：600~1500元/学年；办学地点：白云校区）', NULL::integer, '4570元/学年'),
