@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Globe, Moon, Sun, Sunrise, Sunset } from 'lucide-react'
 import { HoverArrow, RollingNumber } from './StripePrimitives'
 import { formatNumber } from '../utils/predict'
+import { TIER_RISK_UNAVAILABLE, TIER_SHORT_DESC } from '../utils/tierCopy'
 
 const TIME_THEMES = [
   { id: 'night', label: '星夜', mode: 'dark', icon: Moon },
@@ -63,7 +64,8 @@ const HUB_VECS = HUB_NODES.map((n) => ({ ...n, ...latLonToVec3(n.lat, n.lon) }))
  * - 4 Time-of-Day atmosphere themes smoothly toggle dark/light section modes
  * - Always redraws on resize, drag, tab switch, or theme switch (never blank)
  */
-export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier }) {
+export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier, dataStatus = 'ready' }) {
+  const riskCopyReady = dataStatus === 'ready'
   const [activeTab, setActiveTab] = useState(0)
   const [hoverTab, setHoverTab] = useState(null)
   const [themeId, setThemeId] = useState('night')
@@ -88,21 +90,21 @@ export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier })
       value: counts.chong,
       suffix: ' 所',
       label: '冲刺梯队 · 冲',
-      sub: '预测排位领先当前位次，聚焦跃升名校',
+      sub: riskCopyReady ? TIER_SHORT_DESC.冲 : TIER_RISK_UNAVAILABLE,
       tier: '冲'
     },
     {
       value: counts.wen,
       suffix: ' 所',
       label: '稳妥梯队 · 稳',
-      sub: '核心录取带，3D 概率分布曲线最密集区间',
+      sub: riskCopyReady ? TIER_SHORT_DESC.稳 : TIER_RISK_UNAVAILABLE,
       tier: '稳'
     },
     {
       value: counts.bao,
       suffix: ' 所',
       label: '保底梯队 · 保',
-      sub: '高置信度安全缓冲，构筑稳健志愿底座',
+      sub: riskCopyReady ? TIER_SHORT_DESC.保 : TIER_RISK_UNAVAILABLE,
       tier: '保'
     }
   ]

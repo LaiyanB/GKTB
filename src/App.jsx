@@ -34,6 +34,8 @@ const RECOMMEND_INFO = (
   <span className="info-tooltip-list">
     <span className="info-tooltip-item"><strong>预测排位</strong>：按近 4 年真实最低排位（越近权重越高）与冷热趋势估算。</span>
     <span className="info-tooltip-item"><strong>录取概率</strong>：由等效分差换算的相对把握参考，不构成录取承诺。</span>
+    <span className="info-tooltip-item"><strong>梯度参考</strong>：仅基于历年位次估算的相对低风险参考，不代表不会滑档，不保证投档或录取。</span>
+    <span className="info-tooltip-item"><strong>影响因素</strong>：选科要求、招生计划变动、专业调剂和年份差异均可能影响录取结果，请以当年招生目录为准。</span>
   </span>
 )
 
@@ -219,6 +221,7 @@ export default function App() {
 
   const targetYear = DEFAULT_TARGET_YEAR
   const offline = useOfflineAdmissions()
+  const dataReady = offline.status === 'ready'
   const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => setCandidate(state => editCandidate(state, patch, reference.exact))
   const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
@@ -601,6 +604,7 @@ export default function App() {
         <StripeTopNav
           favoritesCount={favorites.length}
           counts={counts}
+          dataStatus={offline.status}
           subject={subject}
           score={score}
           rank={rank}
@@ -712,7 +716,9 @@ export default function App() {
                       </div>
 
                       <p className="stripe-hero-lead">
-                        融合 2021–2024 历年投档位次与一分一段等效换算，用可视化概率分层帮你在几分钟内构建稳健的「冲 · 稳 · 保」志愿组合。
+                        {dataReady
+                          ? '融合 2021–2024 历年投档位次与一分一段等效换算，用可视化概率分层帮你在几分钟内构建稳健的「冲 · 稳 · 保」志愿组合。'
+                          : '真实录取数据尚未就绪，暂不展示推荐与梯度信息。'}
                       </p>
 
                       <div className="stripe-hero-actions">
@@ -782,11 +788,15 @@ export default function App() {
                       <p className="stripe-eyebrow">Recommendation Matrix</p>
                       <h2 className="stripe-section-title">
                         冲稳保智能推荐清单
-                        <InfoTooltip label="推荐说明" content={RECOMMEND_INFO} />
+                        {dataReady && <InfoTooltip label="推荐说明" content={RECOMMEND_INFO} />}
                         <span className="stripe-title-count tabular-nums">{counts.total} 所匹配院校</span>
                       </h2>
                     </div>
-                    <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
+                    <p className="stripe-section-hint">
+                      {dataReady
+                        ? `点击任意院校卡片查看历年排位趋势与 ${targetYear} 预测曲线（基于 2021–2024 历史数据估算）`
+                        : '真实录取数据尚未就绪，暂不展示预测与梯度信息。'}
+                    </p>
                   </div>
 
                   {/* Mobile Sliding Indicator Tabs */}
@@ -858,6 +868,7 @@ export default function App() {
                   counts={counts}
                   rank={rank}
                   subject={subject}
+                  dataStatus={offline.status}
                   onJumpToTier={(tier) => handleJumpToSection('results', tier)}
                 />
               </>

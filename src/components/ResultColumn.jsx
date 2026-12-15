@@ -5,15 +5,15 @@ import { RESULT_CARD_LIMIT, RESULT_CARD_INITIAL_LIMIT, getVisibleItems } from '.
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 const TIER_DESC = {
-  冲: '高于当前排位 · 搏取跃升',
-  稳: '吻合预测位次 · 核心匹配',
-  保: '低于当前排位 · 稳健兜底'
+  冲: '高于当前排位 · 冲刺参考',
+  稳: '吻合预测位次 · 相对稳妥参考',
+  保: '低于当前排位 · 相对低风险参考'
 }
 
 const TIER_HINTS = {
-  冲: '预测线比你高 4～15 分，适合放前段搏一搏',
-  稳: '预测线与你相差 -7～+3 分，志愿表主力区间',
-  保: '预测线比你低 8～30 分，放后段兜底防滑档'
+  冲: '预测线比你高 4～15 分，属基于历年位次估算的冲刺参考，录取存在不确定性',
+  稳: '预测线与你相差 -7～+3 分，属基于历年位次估算的相对稳妥参考，不保证录取',
+  保: '预测线比你低 8～30 分，属基于历年位次估算的相对低风险，不保证投档或录取'
 }
 
 export default function ResultColumn({ title, items, onSelectSchool, onFavorite, isFavorited }) {
