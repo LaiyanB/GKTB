@@ -62,6 +62,7 @@ export default function StripeShowcaseSection({
   only211,
   onlyDoubleFirstClass,
   grouped,
+  statusLabel,
   favorites,
   onSelectSchool,
   onOpenFavorites,
@@ -234,7 +235,7 @@ export default function StripeShowcaseSection({
                     </span>
                   ))}
                 </div>
-                <div className="stripe-stage-funnel">
+                {statusLabel ? <p role="status">{statusLabel}</p> : <div className="stripe-stage-funnel">
                   <div className="stripe-funnel-row">
                     <span>过滤后匹配专业组</span>
                     <strong className="tabular-nums">{totalMatches} 所院校</strong>
@@ -249,12 +250,12 @@ export default function StripeShowcaseSection({
                     <span>稳 {grouped.稳.length}</span>
                     <span>保 {grouped.保.length}</span>
                   </div>
-                </div>
+                </div>}
               </div>
 
               {/* Stage 2: Probabilistic Tiering Preview */}
               <div className={`stripe-stage-pane ${activeStep === 2 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 2}>
-                <div className="stripe-stage-kicker">{totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果'}</div>
+                <div className="stripe-stage-kicker">{statusLabel || (totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果')}</div>
                 <div className="stripe-stage-tiers">
                   {[
                     { key: '冲', label: '略有挑战', item: sampleChong },

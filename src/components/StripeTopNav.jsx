@@ -240,7 +240,7 @@ export default function StripeTopNav({
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Smart Recommendation Tiers</span>
-                <span className="stripe-nav-meta">实时匹配 {counts.total} 所候选院校</span>
+                <span className="stripe-nav-meta">{counts.label || `实时匹配 ${counts.total} 所候选院校`}</span>
               </div>
               <div className="stripe-nav-grid-2">
                 <button
@@ -251,7 +251,7 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><TrendingUp size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      冲刺梯队 · 冲 <span className="stripe-count-pill">{counts.chong}</span>
+                      冲刺梯队 · 冲 <span className="stripe-count-pill">{counts.chong ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
                     <p>略高于当前排位，搏取理想名校机会</p>
@@ -265,7 +265,7 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><Compass size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      稳妥梯队 · 稳 <span className="stripe-count-pill">{counts.wen}</span>
+                      稳妥梯队 · 稳 <span className="stripe-count-pill">{counts.wen ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
                     <p>与预测排位高度吻合，核心录取区间</p>
@@ -279,7 +279,7 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><ShieldCheck size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      保底梯队 · 保 <span className="stripe-count-pill">{counts.bao}</span>
+                      保底梯队 · 保 <span className="stripe-count-pill">{counts.bao ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
                     <p>高概率安全垫，确保零滑档风险</p>

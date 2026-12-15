@@ -1,5 +1,5 @@
-// 与审核过的 admissions.json 同步更新。按科类、年份分别核对，防止 RLS
-// 或不完整导入使一个自洽的 count 掩盖缺失年份。仅统计通过下方规则的记录。
+// 与审核过的 admissions.json 同步更新。按科类、年份分别核对，防止总数相同但年份缺失。
+// 仅统计通过下方规则的记录。
 const expectedCounts = {
   physics: { 2021: 10713, 2022: 11400, 2023: 12286, 2024: 13215 },
   history: { 2021: 4542, 2022: 4698, 2023: 5015, 2024: 4884 }
@@ -18,52 +18,21 @@ export function isUndergraduateMajor(row) {
     String(row.requirement || '').startsWith('首选' + first) && /[，,]再选\S+$/.test(row.requirement)
 }
 
-function validateCoverage(rows) {
+export function validateCoverage(rows) {
   const remaining = {
     physics: { ...expectedCounts.physics },
     history: { ...expectedCounts.history }
   }
-  for (const { subject, year } of rows) {
+  const ids = new Set()
+  for (const { id, subject, year } of rows) {
+    if (!Number.isSafeInteger(id) || ids.has(id)) throw new Error('录取记录编号缺失或重复')
+    ids.add(id)
     if (!remaining[subject][year]) throw new Error('本科专业数据超出已核验的年份或数量，请核对数据版本')
     remaining[subject][year]--
   }
-  for (const counts of Object.values(remaining)) {
-    if (Object.values(counts).some(Boolean)) throw new Error('本科专业数据不完整，请核对年份和科类')
+  for (const [subject, counts] of Object.entries(remaining)) {
+    for (const [year, missing] of Object.entries(counts)) {
+      if (missing) throw new Error(`本科专业数据不完整：${subject} ${year} 缺少 ${missing} 条`)
+    }
   }
-}
-
-const PAGE_SIZE = 1000
-
-export async function loadAdmissions(client, signal) {
-  const majors = []
-  let total
-  let offset = 0
-  let lastId = -Infinity
-  do {
-    const { data, count, error } = await client.from('schools')
-      .select('*', { count: 'exact' })
-      .order('id', { ascending: true })
-      .range(offset, offset + PAGE_SIZE - 1)
-      .abortSignal(signal)
-    if (error) throw error
-    if (!Number.isSafeInteger(count) || count < 0 || (total !== undefined && count !== total)) {
-      throw new Error('无法确认录取记录总数或加载期间总数发生变化')
-    }
-    total = count
-    if (!Array.isArray(data) || data.length !== Math.min(PAGE_SIZE, total - offset)) {
-      throw new Error('录取数据分页被截断，请检查服务端行数上限')
-    }
-    for (const row of data) {
-      const id = Number(row?.id)
-      if (row?.id == null || !Number.isSafeInteger(id) || id <= lastId) {
-        throw new Error('录取记录编号缺失、重复或乱序')
-      }
-      lastId = id
-      if (isUndergraduateMajor(row)) majors.push(row)
-    }
-    offset += data.length
-  } while (offset < total)
-
-  if (total > 0) validateCoverage(majors)
-  return majors
 }

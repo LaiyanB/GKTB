@@ -563,8 +563,10 @@ export default function StripeDataViz3D({ counts, rank, subject, onJumpToTier })
               onMouseEnter={() => setHoverTab(idx)}
             >
               <div className="stripe-stat-value">
-                <RollingNumber value={st.value} formatter={formatNumber} />
-                <span className="stripe-stat-suffix">{st.suffix}</span>
+                {st.value == null ? '—' : <>
+                  <RollingNumber value={st.value} formatter={formatNumber} />
+                  <span className="stripe-stat-suffix">{st.suffix}</span>
+                </>}
               </div>
               <div className="stripe-stat-label">{st.label}</div>
               <div className="stripe-stat-desc">{st.sub}</div>
