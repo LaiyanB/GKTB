@@ -3,6 +3,7 @@ import { Search, SlidersHorizontal, BarChart3, ClipboardList, CheckCircle2, Spar
 import { HoverArrow, RollingNumber } from './StripePrimitives'
 import { formatNumber } from '../utils/predict'
 import { subjectLabels } from '../data'
+import { formatCitySelectionSummary } from '../utils/cityFilter'
 
 const STEPS = [
   {
@@ -115,7 +116,7 @@ export default function StripeShowcaseSection({
   const sampleBao = grouped.保[0]
 
   const activeFilters = [
-    city !== '不限' ? `城市：${city}` : null,
+    city && city.length ? `城市：${formatCitySelectionSummary(city)}` : null,
     major ? `专业：${major}` : null,
     electives.length ? `再选：${electives.join(' + ')}` : '再选：不限',
     publicOnly ? '只看公办' : null,

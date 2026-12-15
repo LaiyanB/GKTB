@@ -7,6 +7,7 @@ import { matchesElectives } from './utils/electives'
 import { recommendationState } from './utils/recommendationState.js'
 import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import { clearCandidateInfo, PREFERENCE_FILTER_DEFAULTS } from './utils/filterScope'
+import { buildCityFilterIndex, getUncoveredCities, matchesCitySelection } from './utils/cityFilter'
 import {
   buildFavoriteKey,
   getFavoritesSummary,
@@ -59,7 +60,8 @@ export default function App() {
   const { candidate, candidateStatus, favorites, status } = draft
   const { subject, score, electives } = candidate
   const canExport = canExportDraft(draft)
-  const [city, setCity] = useState(DEFAULT_FILTERS.city)
+  const [cityFilter, setCityFilter] = useState([])
+  const city = cityFilter.length === 0 ? '不限' : cityFilter.join('、')
   const [major, setMajor] = useState(DEFAULT_FILTERS.major)
   const [publicOnly, setPublicOnly] = useState(DEFAULT_FILTERS.publicOnly)
   const [noCoop, setNoCoop] = useState(DEFAULT_FILTERS.noCoop)
@@ -191,13 +193,22 @@ export default function App() {
     const members = groupIndex.get(key)
     return members && snapshotGroup(members, { targetYear, subject, electives, rank, rankToScoreFor })
   }, [groupIndex, targetYear, subject, electives, rank, rankToScoreFor])
+
+  const cityIndex = useMemo(
+    () => buildCityFilterIndex(sourceRecords, { subject }),
+    [sourceRecords, subject]
+  )
+  const uncoveredCities = useMemo(
+    () => getUncoveredCities(cityIndex, cityFilter),
+    [cityIndex, cityFilter]
+  )
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
     return sourceRecords
       .filter((item) => item.isCurrentActive !== false)
       .filter((item) => item.subject === subject)
-      .filter((item) => city === '不限' || item.city === city)
+      .filter((item) => matchesCitySelection(item, cityFilter))
       .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
       .filter((item) => matchesElectives(item.requirement, electives))
       .filter((item) => !publicOnly || item.type === '公办')
@@ -208,7 +219,7 @@ export default function App() {
       .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+  }, [sourceRecords, subject, cityFilter, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -375,17 +386,17 @@ export default function App() {
       setOnly211(true)
       setOnlyDoubleFirstClass(false)
       setOnly985(false)
-      setCity('不限')
+      setCityFilter([])
       setMajor('')
     } else if (preset === 'guangzhou') {
-      setCity('广州')
+      setCityFilter(['广州'])
       setPublicOnly(true)
       setNoCoop(true)
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
     } else if (preset === 'shenzhen') {
-      setCity('深圳')
+      setCityFilter(['深圳'])
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
@@ -393,7 +404,7 @@ export default function App() {
       setMajor('计算机')
     } else if (preset === 'reset') {
       // 只重置偏好筛选；首选科类、再选科目、分数、位次属于考生硬资格，必须保留。
-      setCity(DEFAULT_FILTERS.city)
+      setCityFilter([])
       setMajor(DEFAULT_FILTERS.major)
       setPublicOnly(DEFAULT_FILTERS.publicOnly)
       setNoCoop(DEFAULT_FILTERS.noCoop)
@@ -417,11 +428,14 @@ export default function App() {
   }, [candidate])
 
   const handleClearFilterChip = useCallback((key) => {
+    if (key === 'city') {
+      setCityFilter([])
+      return
+    }
     const next = clearFilterState(
       { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass },
       key
     )
-    setCity(next.city)
     setMajor(next.major)
     setPublicOnly(next.publicOnly)
     setNoCoop(next.noCoop)
@@ -431,7 +445,7 @@ export default function App() {
   }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
 
   const handleResetActiveFilters = useCallback(() => {
-    setCity(DEFAULT_FILTERS.city)
+    setCityFilter([])
     setMajor(DEFAULT_FILTERS.major)
     setPublicOnly(DEFAULT_FILTERS.publicOnly)
     setNoCoop(DEFAULT_FILTERS.noCoop)
@@ -529,8 +543,9 @@ export default function App() {
         scoreInvalid={scoreState === 'invalid'}
         rank={input}
         setRank={manualRank => updateCandidate({ manualRank })}
-        city={city}
-        setCity={setCity}
+        cityFilter={cityFilter}
+        setCityFilter={setCityFilter}
+        cityIndex={cityIndex}
         major={major}
         setMajor={setMajor}
         publicOnly={publicOnly}
@@ -832,6 +847,14 @@ export default function App() {
                     </div>
                   )}
 
+                  {offline.status === 'ready' && uncoveredCities.length > 0 && (
+                    <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
+                      <p className="empty-text">
+                        无覆盖：当前科类暂无「{uncoveredCities.join('、')}」的院校数据（当前覆盖 {cityIndex.totalCities} 个地市 · {cityIndex.totalSchools} 所院校）。请改选有覆盖的城市或切换科类。
+                      </p>
+                    </div>
+                  )}
+
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
                   {counts.total > 0 && <div className="result-grid">
                     <div className="desktop-columns">
@@ -854,7 +877,7 @@ export default function App() {
                   subject={subject}
                   score={summaryScore}
                   rank={rank}
-                  city={city}
+                  city={cityFilter}
                   major={major}
                   electives={electives}
                   publicOnly={publicOnly}
