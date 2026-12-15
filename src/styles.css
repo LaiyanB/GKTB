@@ -922,6 +922,24 @@ input:focus, select:focus {
   font-size: 12px;
 }
 
+.candidate-clear-btn {
+  width: 100%;
+  height: 30px;
+  margin-top: 10px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.candidate-clear-btn:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
 .major-input-wrap { position: relative; }
 .major-input-wrap input { padding-right: 26px; }
 .major-clear-btn {

@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
+import { clearCandidateInfo, PREFERENCE_FILTER_DEFAULTS } from './utils/filterScope'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import {
   buildFavoriteKey,
@@ -470,19 +471,25 @@ export default function App() {
     } else if (preset === 'cs_ai') {
       setMajor('计算机')
     } else if (preset === 'reset') {
-      setCity('不限')
-      setMajor('')
-      setPublicOnly(false)
-      setNoCoop(true)
-      setOnly985(false)
-      setOnly211(false)
-      setOnlyDoubleFirstClass(false)
-      setElectives([])
+      // 只重置偏好筛选；首选科类、再选科目、分数、位次属于考生硬资格，必须保留。
+      setCity(PREFERENCE_FILTER_DEFAULTS.city)
+      setMajor(PREFERENCE_FILTER_DEFAULTS.major)
+      setPublicOnly(PREFERENCE_FILTER_DEFAULTS.publicOnly)
+      setNoCoop(PREFERENCE_FILTER_DEFAULTS.noCoop)
+      setOnly985(PREFERENCE_FILTER_DEFAULTS.only985)
+      setOnly211(PREFERENCE_FILTER_DEFAULTS.only211)
+      setOnlyDoubleFirstClass(PREFERENCE_FILTER_DEFAULTS.onlyDoubleFirstClass)
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
   }, [])
+
+  const handleClearCandidateInfo = useCallback(() => {
+    const cleared = clearCandidateInfo({ ...candidate, electives })
+    setCandidate({ subject: cleared.subject, score: cleared.score, manualRank: cleared.manualRank })
+    setElectives(cleared.electives)
+  }, [candidate, electives])
 
   const handleFocusSearch = useCallback(() => {
     setShowFavorites(false)
@@ -595,6 +602,7 @@ export default function App() {
         rankHint={hint}
         showSidebar={showSidebar}
         onCloseSidebar={function () { setShowSidebar(false) }}
+        onClearCandidateInfo={handleClearCandidateInfo}
       />
 
       <div className="workspace-shell">
