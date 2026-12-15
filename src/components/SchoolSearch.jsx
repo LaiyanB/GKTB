@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
+import { searchSchools, summarizeRequirements } from '../utils/schoolSearch'
 import { HoverArrow } from './StripePrimitives'
 
 
@@ -264,21 +265,22 @@ export function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TAR
 
 export { SchoolBadges }
 
-function latestSubjectLine(subjectObj) {
+function latestSubjectEntry(subjectObj) {
   if (!subjectObj) return null
   var years = Object.keys(subjectObj).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
   if (years.length === 0) return null
-  return { ...subjectObj[String(years[0])], year: years[0] }
+  return { year: years[0], data: subjectObj[String(years[0])] }
 }
 
-function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
+function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType }) {
   var schoolFavPayload = { ...school, kind: 'school', displaySchool: school.school }
   var favorited = isFavorited ? isFavorited(schoolFavPayload) : false
   var subjKeys = Object.keys(school.subjects || {})
   var hasPhy = subjKeys.indexOf('physics') !== -1
   var hasHis = subjKeys.indexOf('history') !== -1
-  var physicsData = hasPhy && latestSubjectLine(school.subjects.physics)
-  var historyData = hasHis && latestSubjectLine(school.subjects.history)
+  var physicsEntry = hasPhy && latestSubjectEntry(school.subjects.physics)
+  var historyEntry = hasHis && latestSubjectEntry(school.subjects.history)
+  var requirementText = summarizeRequirements(school.requirements)
 
   return (
     <div className="sch-result-item" onClick={function () { onSelect(school) }}>
@@ -304,17 +306,26 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
       </div>
       <div className="sch-result-tags">
         <SchoolBadges school={school} />
+        {school.school_type && <span className="sch-badge sch-badge-type">{school.school_type}</span>}
+        {school.batch && <span className="sch-badge sch-badge-batch">{school.batch}</span>}
+        {matchType === 'city' && <span className="sch-badge sch-badge-city-match">城市匹配</span>}
       </div>
       <div className="sch-result-lines tabular-nums">
-        {(physicsData || historyData) && <span>本科批 · 各科类专业最低分及对应排位（含特殊项目）</span>}
         <span className="sch-line">点击校名选专业组 →</span>
-        {hasPhy && physicsData && (
-          <span className="sch-line">{physicsData.year} 物理类 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
+        {physicsEntry && (
+          <span className="sch-line"><span className="sch-line-year">{physicsEntry.year}</span> 物理 {physicsEntry.data.min_score || '-'}分 / {physicsEntry.data.min_rank ? formatNumber(physicsEntry.data.min_rank) : '-'}名</span>
         )}
-        {hasHis && historyData && (
-          <span className="sch-line">{historyData.year} 历史类 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
+        {historyEntry && (
+          <span className="sch-line"><span className="sch-line-year">{historyEntry.year}</span> 历史 {historyEntry.data.min_score || '-'}分 / {historyEntry.data.min_rank ? formatNumber(historyEntry.data.min_rank) : '-'}名</span>
         )}
       </div>
+      {(school.data_year || school.tuition_range || requirementText) && (
+        <div className="sch-result-meta tabular-nums">
+          {school.data_year && <span>数据年份 <strong>{school.data_year}</strong></span>}
+          {school.tuition_range && <span>学费区间 <strong>{school.tuition_range}</strong></span>}
+          {requirementText && <span>选科要求 {requirementText}</span>}
+        </div>
+      )}
     </div>
   )
 }
@@ -322,19 +333,11 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
 export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFavorited }) {
   var [query, setQuery] = useState('')
   var inputRef = useRef(null)
-  const lowerNames = useMemo(() => schools?.map(s => s.school.toLowerCase()) || [], [schools])
   var deferredQuery = useDeferredValue(query)
 
   var results = useMemo(function () {
-    var q = deferredQuery.trim().toLowerCase()
-    if (!q) return []
-    var names = lowerNames
-    var out = []
-    for (var i = 0; i < names.length && out.length < 10; i++) {
-      if (names[i].indexOf(q) !== -1) out.push(schools[i])
-    }
-    return out
-  }, [deferredQuery, schools, lowerNames])
+    return searchSchools(schools || [], deferredQuery)
+  }, [deferredQuery, schools])
 
   function handleSelect(school) {
     setQuery('')
@@ -350,7 +353,7 @@ export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFa
           ref={inputRef}
           className="sch-input"
           type="text"
-          placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学）…"
+          placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学；也可输入城市：湛江）…"
           value={query}
           onChange={function (e) { setQuery(e.target.value) }}
         />
@@ -376,8 +379,8 @@ export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFa
 
         {results.length > 0 && (
           <div className="sch-results">
-            {results.map(function (s) {
-              return <SchoolResultItem key={s.school} school={s} onSelect={handleSelect} onFavorite={onFavorite} isFavorited={isFavorited} />
+            {results.map(function (r) {
+              return <SchoolResultItem key={r.school.school} school={r.school} matchType={r.matchType} onSelect={handleSelect} onFavorite={onFavorite} isFavorited={isFavorited} />
             })}
           </div>
         )}

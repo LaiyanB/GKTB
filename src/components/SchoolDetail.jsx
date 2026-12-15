@@ -4,6 +4,7 @@ import { supabase } from '../supabase'
 import { matchesElectives } from '../utils/electives'
 import { classifyRecord, forecastRecord, formatNumber } from '../utils/predict'
 import { loadSchoolAdmissions } from '../utils/schoolAdmissions'
+import { summarizeRequirements } from '../utils/schoolSearch'
 import { SchoolBadges, SchoolRankChart } from './SchoolSearch'
 
 function GroupTable({ lines }) {
@@ -131,6 +132,15 @@ export default function SchoolDetail({ school, subject, targetYear, rank, rankTo
         <h4>{school.school} · {label}</h4>
         <p className="sch-meta">{[school.province, school.city, '本科批'].filter(Boolean).join(' · ')}</p>
         <SchoolBadges school={school} />
+        {(school.school_type || school.data_year || school.tuition_range || summarizeRequirements(school.requirements)) && (
+          <p className="sch-meta sch-detail-facts">
+            {school.school_type && <span>{school.school_type}</span>}
+            {school.batch && <span>{school.batch}</span>}
+            {school.data_year && <span>数据年份 {school.data_year}</span>}
+            {school.tuition_range && <span>学费区间 {school.tuition_range}</span>}
+            {summarizeRequirements(school.requirements) && <span>选科要求 {summarizeRequirements(school.requirements)}</span>}
+          </p>
+        )}
       </div>
       {groups.some(g => g.subject === subject) && onFavorite && (
         <section className="sch-group-list">
