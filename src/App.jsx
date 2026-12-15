@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react'
 
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
@@ -24,6 +24,7 @@ import {
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { canExportDraft, createApplicationDraft, emptyDraft } from './utils/applicationDraft.js'
 import { candidateResult, editCandidate } from './utils/scoreReference.js'
+import { getActiveFilterLabels, getRecommendationEmptyState } from './utils/emptyState.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import { buildActiveFilterChips, clearActiveFilter as clearFilterState, DEFAULT_FILTERS } from './utils/activeFilters'
 import Login from './components/Login'
@@ -32,6 +33,7 @@ import MobileCandidateCard from './components/MobileCandidateCard'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
 import ActiveFilterBar from './components/ActiveFilterBar'
+import RecommendationEmptyState from './components/RecommendationEmptyState'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch from './components/SchoolSearch'
 import SchoolDetail from './components/SchoolDetail'
@@ -170,7 +172,7 @@ export default function App() {
 
   const offline = useOfflineAdmissions()
   const dataReady = offline.status === 'ready'
-  const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
+  const { reference, status: segStatus, reload: reloadSegments } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => controller.current.setCandidate(editCandidate(candidate, patch, reference.exact))
   const { rank, input, hint, scoreState, scoreHint, summaryScore, estimateBy } = candidateResult(candidate, reference, segStatus)
   const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
@@ -241,6 +243,8 @@ export default function App() {
       batchCounts: admissionDataCounts.batches
     })
     : ''
+
+  const normalizedMajor = major.trim()
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
@@ -250,7 +254,7 @@ export default function App() {
       .filter((item) => matchesAdmissionLevel(item, admissionLevel))
       .filter((item) => matchesAdmissionBatch(item, admissionBatch))
       .filter((item) => matchesCitySelection(item, cityFilter))
-      .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
+      .filter((item) => !normalizedMajor || item.direction.includes(normalizedMajor) || item.major.includes(normalizedMajor))
       .filter((item) => matchesElectives(item.requirement, electives))
       .filter((item) => !publicOnly || item.type === '公办')
       .filter((item) => !noCoop || !item.coop)
@@ -260,7 +264,7 @@ export default function App() {
       .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, admissionLevel, admissionBatch, cityFilter, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+  }, [sourceRecords, subject, admissionLevel, admissionBatch, cityFilter, normalizedMajor, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -295,6 +299,37 @@ export default function App() {
 
   const counts = useMemo(() => recommendationState(offline.status, rank, grouped),
     [offline.status, rank, grouped])
+
+  const preferenceFilters = useMemo(() => ({
+    city,
+    major,
+    publicOnly,
+    noCoop,
+    only985,
+    only211,
+    onlyDoubleFirstClass
+  }), [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+
+  const activeFilterLabels = useMemo(
+    () => getActiveFilterLabels(preferenceFilters),
+    [preferenceFilters]
+  )
+  const hasActiveFilters = activeFilterLabels.length > 0
+
+  const emptyState = useMemo(() => getRecommendationEmptyState({
+    offlineStatus: offline.status,
+    offlineError: offline.error,
+    segStatus,
+    reference,
+    subject,
+    score,
+    rank,
+    rankInput: input,
+    totalMatches: counts.total,
+    filteredRowCount: rows.length,
+    filters: preferenceFilters,
+    electives
+  }), [offline.status, offline.error, segStatus, reference, subject, score, rank, input, counts.total, rows.length, preferenceFilters, electives])
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
@@ -474,6 +509,50 @@ export default function App() {
     }, 40)
   }, [rank, guideToRankInput])
 
+  const handleResetFilters = useCallback(() => {
+    setCityFilter([])
+    setMajor(DEFAULT_FILTERS.major)
+    setPublicOnly(DEFAULT_FILTERS.publicOnly)
+    setNoCoop(DEFAULT_FILTERS.noCoop)
+    setOnly985(DEFAULT_FILTERS.only985)
+    setOnly211(DEFAULT_FILTERS.only211)
+    setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
+    setAdmissionLevel('本科')
+    setAdmissionBatch('本科批')
+  }, [])
+
+  const handleClearMajor = useCallback(() => {
+    setMajor('')
+  }, [])
+
+  const handleRelaxCoop = useCallback(() => {
+    setNoCoop(false)
+  }, [])
+
+  const handleRetryData = useCallback(() => {
+    if (offline.status !== 'ready') offline.reload()
+    if (segStatus !== 'ready' || !reference?.year) reloadSegments()
+  }, [offline, segStatus, reference, reloadSegments])
+
+  const handleFocusRankInput = useCallback(() => {
+    if (window.innerWidth <= 768) {
+      setShowSidebar(true)
+    }
+    setTimeout(() => {
+      const el = document.getElementById('sidebar-rank-input')
+      if (el) {
+        el.focus()
+        el.select?.()
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }, 80)
+  }, [])
+
+  const handleClearRankInput = useCallback(() => {
+    updateCandidate({ score: '', manualRank: '' })
+    handleFocusRankInput()
+  }, [updateCandidate, handleFocusRankInput])
+
   const handleApplyPreset = useCallback((preset) => {
     setShowFavorites(false)
     setDetailSchool(null)
@@ -499,15 +578,7 @@ export default function App() {
       setMajor('计算机')
     } else if (preset === 'reset') {
       // 只重置偏好筛选；首选科类、再选科目、分数、位次属于考生硬资格，必须保留。
-      setCityFilter([])
-      setMajor(DEFAULT_FILTERS.major)
-      setPublicOnly(DEFAULT_FILTERS.publicOnly)
-      setNoCoop(DEFAULT_FILTERS.noCoop)
-      setOnly985(DEFAULT_FILTERS.only985)
-      setOnly211(DEFAULT_FILTERS.only211)
-      setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
-      setAdmissionLevel('本科')
-      setAdmissionBatch('本科批')
+      handleResetFilters()
     }
     if (!rank) {
       guideToRankInput('已应用快捷筛选，请先填写全省排位以生成推荐')
@@ -516,7 +587,7 @@ export default function App() {
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
-  }, [rank, guideToRankInput])
+  }, [rank, guideToRankInput, handleResetFilters])
 
   const handleClearCandidateInfo = useCallback(() => {
     const cleared = clearCandidateInfo(candidate)
@@ -545,15 +616,7 @@ export default function App() {
     setOnlyDoubleFirstClass(next.onlyDoubleFirstClass)
   }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
 
-  const handleResetActiveFilters = useCallback(() => {
-    setCityFilter([])
-    setMajor(DEFAULT_FILTERS.major)
-    setPublicOnly(DEFAULT_FILTERS.publicOnly)
-    setNoCoop(DEFAULT_FILTERS.noCoop)
-    setOnly985(DEFAULT_FILTERS.only985)
-    setOnly211(DEFAULT_FILTERS.only211)
-    setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
-  }, [])
+  const handleResetActiveFilters = handleResetFilters
 
   const handleSwitchSubject = useCallback(() => {
     setSubjectTouched(true)
@@ -676,6 +739,8 @@ export default function App() {
         candidateStatus={candidateStatus}
         targetYear={targetYear}
         rankHint={hint}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={handleResetFilters}
         showSidebar={showSidebar}
         onCloseSidebar={function () { setShowSidebar(false) }}
         onClearCandidateInfo={handleClearCandidateInfo}
@@ -698,6 +763,7 @@ export default function App() {
           favoritesSummary={favoritesSummary}
           counts={counts}
           dataStatus={offline.status}
+          emptyState={emptyState}
           subject={subject}
           score={summaryScore}
           rank={rank}
@@ -949,7 +1015,9 @@ export default function App() {
                       <h2 className="stripe-section-title">
                         冲稳保智能推荐清单
                         {dataReady && <InfoTooltip label="推荐说明" content={RECOMMEND_INFO} />}
-                        <span className="stripe-title-count tabular-nums">{counts.label || `${counts.total} 所匹配院校`}</span>
+                        <span className={`stripe-title-count tabular-nums${emptyState ? ` is-${emptyState.type}` : ''}`}>
+                          {emptyState ? emptyState.countLabel : (counts.label || `${counts.total} 所匹配院校`)}
+                        </span>
                       </h2>
                     </div>
                     <p className="stripe-section-hint">
@@ -968,46 +1036,6 @@ export default function App() {
                     onResetFilters={handleResetActiveFilters}
                   />
 
-                  {/* Mobile Sliding Indicator Tabs */}
-                  {counts.total > 0 && <div className="mobile-tabs" ref={mobileTabsRef}>
-                    <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
-                    {['冲', '稳', '保'].map((tier) => (
-                      <button
-                        key={tier}
-                        type="button"
-                        data-active={activeTab === tier ? 'true' : 'false'}
-                        className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
-                        onClick={() => setActiveTab(tier)}
-                      >
-                        <span className={`badge ${tier}`}>{tier}</span>
-                        <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
-                      </button>
-                    ))}
-                  </div>}
-
-                  {offline.status === 'loading' && (
-                    <div className="empty-state-box" role="status">
-                      正在加载 2021–2024 年物理类和历史类本科专业录取数据…
-                    </div>
-                  )}
-                  {offline.status === 'error' && (
-                    <div className="empty-state-box admissions-error" role="alert">
-                      <strong>2021–2024 年物理类和历史类本科专业数据加载失败，推荐已暂停。</strong>
-                      <p>{offline.error}</p>
-                      <button type="button" className="stripe-cta-primary" onClick={offline.retry}>重试加载</button>
-                      {schools?.length > 0 && (
-                        <button type="button" className="stripe-cta-secondary" onClick={handleFocusSearch}>
-                          查校（仅院校概况与投档摘要）
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {counts.total === 0 && (
-                    <div className="empty-state-box" role="status">
-                      当前位次和筛选条件下没有匹配院校，请尝试放宽城市或专业等筛选条件。
-                    </div>
-                  )}
-
                   {offline.status === 'ready' && uncoveredCities.length > 0 && (
                     <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
                       <p className="empty-text">
@@ -1022,35 +1050,53 @@ export default function App() {
                     </div>
                   )}
 
-                  {!rank && offline.status === 'ready' ? (
-                    <div className="empty-state-box empty-rank-guide" role="status">
-                      <p className="empty-rank-guide-title">请先填写全省排位，再查看冲·稳·保智能推荐</p>
-                      {hint && <p className="empty-text">{hint}</p>}
-                      <button
-                        type="button"
-                        className="stripe-cta-primary stripe-cta-sm empty-rank-guide-btn"
-                        onClick={() => guideToRankInput()}
-                      >
-                        <span>去填排位看推荐</span>
-                        <HoverArrow />
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="rank-auto-hint" role="status">{hint}</p>
-                  )}
-                  {counts.total > 0 && !admissionDataNotice && <div className="result-grid">
-                    <div className="desktop-columns">
-                      <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
-                    </div>
+                  {emptyState ? (
+                    <RecommendationEmptyState
+                      state={emptyState}
+                      onResetFilters={handleResetFilters}
+                      onClearMajor={handleClearMajor}
+                      onRelaxCoop={handleRelaxCoop}
+                      onRetryData={handleRetryData}
+                      onFocusRank={guideToRankInput}
+                      onClearRank={handleClearRankInput}
+                      onFocusSearch={handleFocusSearch}
+                    />
+                  ) : !admissionDataNotice && (
+                    <>
+                      {/* Mobile Sliding Indicator Tabs */}
+                      <div className="mobile-tabs" ref={mobileTabsRef}>
+                        <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
+                        {['冲', '稳', '保'].map((tier) => (
+                          <button
+                            key={tier}
+                            type="button"
+                            data-active={activeTab === tier ? 'true' : 'false'}
+                            className={`mobile-tab ${activeTab === tier ? 'active' : ''}`}
+                            onClick={() => setActiveTab(tier)}
+                          >
+                            <span className={`badge ${tier}`}>{tier}</span>
+                            <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
+                          </button>
+                        ))}
+                      </div>
 
-                    <div className="mobile-column">
-                      {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
-                    </div>
-                  </div>}
+                      <p className="rank-auto-hint" role="status">{hint}</p>
+
+                      <div className="result-grid">
+                        <div className="desktop-columns">
+                          <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />
+                          <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />
+                          <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />
+                        </div>
+
+                        <div className="mobile-column">
+                          {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />}
+                          {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />}
+                          {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </section>
 
                 {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
@@ -1073,6 +1119,14 @@ export default function App() {
                   statusLabel={counts.label}
                   favorites={volunteers}
                   favoritesSummary={favoritesSummary}
+                  emptyState={emptyState}
+                  onResetFilters={handleResetFilters}
+                  onClearMajor={handleClearMajor}
+                  onRelaxCoop={handleRelaxCoop}
+                  onRetryData={handleRetryData}
+                  onFocusRank={guideToRankInput}
+                  onClearRank={handleClearRankInput}
+                  onFocusSearch={handleFocusSearch}
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}
                   onJumpToResults={() => handleJumpToSection('results')}

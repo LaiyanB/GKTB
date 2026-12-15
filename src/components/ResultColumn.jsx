@@ -16,7 +16,15 @@ const TIER_HINTS = {
   保: '预测线比你低 8～30 分，属基于历年位次估算的相对低风险，不保证投档或录取'
 }
 
-export default function ResultColumn({ title, items, onSelectSchool, onFavorite, isFavorited }) {
+export default function ResultColumn({
+  title,
+  items,
+  onSelectSchool,
+  onFavorite,
+  isFavorited,
+  hasActiveFilters = false,
+  onResetFilters
+}) {
   const [expanded, setExpanded] = useState(false)
   const limit = expanded ? RESULT_CARD_LIMIT : RESULT_CARD_INITIAL_LIMIT
   const { visibleItems, hiddenCount } = getVisibleItems(items, limit)
@@ -37,7 +45,17 @@ export default function ResultColumn({ title, items, onSelectSchool, onFavorite,
 
       {items.length === 0 && (
         <div className="empty-state-box">
-          <p className="empty-text">暂无匹配结果，可尝试放宽左侧筛选条件</p>
+          <p className="empty-text">当前「{title}」梯队暂无匹配院校</p>
+          <p className="empty-subtext">
+            {hasActiveFilters
+              ? '其他梯队仍有结果，也可重置筛选查看更多候选。'
+              : '可查看其他梯队，或调整排位与筛选条件。'}
+          </p>
+          {hasActiveFilters && onResetFilters && (
+            <button type="button" className="empty-inline-reset-btn" onClick={onResetFilters}>
+              重置全部筛选
+            </button>
+          )}
         </div>
       )}
 

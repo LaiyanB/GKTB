@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import snapshotUrl from '../admissions.bin?url'
 import { loadAdmissions } from '../utils/loadAdmissions.js'
 
@@ -31,10 +31,10 @@ export function useOfflineAdmissions() {
     }
   }, [attempt])
 
-  function retry() {
+  const retry = useCallback(() => {
     setState(loading)
     setAttempt(n => n + 1)
-  }
+  }, [])
 
-  return { ...state, retry }
+  return { ...state, retry, reload: retry }
 }
