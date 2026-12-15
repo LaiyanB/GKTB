@@ -46,6 +46,8 @@ export default function StripeTopNav({
   onApplyPreset,
   onFocusSearch,
   onToggleSidebar,
+  showSidebar = false,
+  highlightEntry = false,
   isSubView,
   targetYear = DEFAULT_TARGET_YEAR
 }) {
@@ -143,11 +145,17 @@ export default function StripeTopNav({
           <div className="stripe-topnav-left">
             <button
               type="button"
-              className="stripe-mobile-menu-btn"
+              className={
+                'stripe-mobile-menu-btn' +
+                (!rank ? ' needs-input' : '') +
+                (highlightEntry ? ' is-highlighted' : '')
+              }
               onClick={onToggleSidebar}
-              aria-label="展开筛选侧栏"
+              aria-label="展开参数控制台（填分与筛选）"
+              aria-expanded={showSidebar}
             >
-              <Menu size={18} />
+              <Menu size={15} aria-hidden="true" />
+              <span className="stripe-mobile-menu-label">{rank ? '参数' : '填参数'}</span>
             </button>
 
             <button type="button" className="stripe-brand-btn" onClick={onGoHome}>
