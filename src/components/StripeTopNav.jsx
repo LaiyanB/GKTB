@@ -34,7 +34,7 @@ const HOT_SCHOOLS = [
 ]
 
 export default function StripeTopNav({
-  favoritesCount,
+  favoritesSummary,
   counts,
   subject,
   score,
@@ -49,6 +49,7 @@ export default function StripeTopNav({
   isSubView,
   targetYear = DEFAULT_TARGET_YEAR
 }) {
+  const favoritesLabel = favoritesSummary.message ?? favoritesSummary.count
   const [activeIdx, setActiveIdx] = useState(null)
   const [prevIdx, setPrevIdx] = useState(null)
   const [direction, setDirection] = useState('following')
@@ -122,7 +123,7 @@ export default function StripeTopNav({
 
     const arrowX = Math.max(24, Math.min(targetWidth - 24, triggerCenter - left))
     setPopupMetrics({ width: targetWidth, height: panelHeight, x: left, arrowX })
-  }, [activeIdx, counts, favoritesCount, subject])
+  }, [activeIdx, counts, favoritesLabel, subject])
 
   const handleAction = (fn) => {
     closeImmediately()
@@ -205,7 +206,7 @@ export default function StripeTopNav({
               className="stripe-cta-primary stripe-cta-sm"
               onClick={() => handleAction(onOpenFavorites)}
             >
-              <span>志愿清单{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
+              <span>志愿清单{favoritesLabel ? ` (${favoritesLabel})` : ''}</span>
               <HoverArrow />
             </button>
           </div>
@@ -404,7 +405,7 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><BookmarkCheck size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      管理自选志愿清单 ({favoritesCount})
+                      管理自选志愿清单 ({favoritesLabel})
                       <HoverArrow size={0.9} />
                     </div>
                     <p>支持拖拽重排、一键冲→稳→保排序与复制导出</p>
