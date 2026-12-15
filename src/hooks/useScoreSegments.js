@@ -1,9 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { scoreReference } from '../utils/scoreReference.js'
 
 export function useScoreSegments(subject, targetYear, tier = 'undergraduate') {
   const [records, setRecords] = useState([])
   const [status, setStatus] = useState('loading')
+  const [reloadTick, setReloadTick] = useState(0)
+
+  const reload = useCallback(() => {
+    setStatus('loading')
+    setReloadTick((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -25,9 +31,9 @@ export function useScoreSegments(subject, targetYear, tier = 'undergraduate') {
     }
     load()
     return () => controller.abort()
-  }, [])
+  }, [reloadTick])
 
   const reference = useMemo(() => scoreReference(records, subject, targetYear, tier),
     [records, subject, targetYear, tier])
-  return { reference, status }
+  return { reference, status, reload }
 }

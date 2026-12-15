@@ -36,6 +36,7 @@ const HOT_SCHOOLS = [
 export default function StripeTopNav({
   favoritesCount,
   counts,
+  emptyState,
   subject,
   score,
   rank,
@@ -58,6 +59,7 @@ export default function StripeTopNav({
   const triggerRefs = useRef([])
   const panelRefs = useRef({})
   const closeTimerRef = useRef(null)
+  const openedAtRef = useRef(0)
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -69,6 +71,7 @@ export default function StripeTopNav({
   const openMenu = useCallback((idx) => {
     clearCloseTimer()
     setActiveIdx((current) => {
+      if (current === null) openedAtRef.current = Date.now()
       if (current !== null && current !== idx) {
         setPrevIdx(current)
         setDirection(idx > current ? 'following' : 'preceding')
@@ -171,7 +174,13 @@ export default function StripeTopNav({
                     onMouseEnter={() => openMenu(idx)}
                     onMouseLeave={scheduleClose}
                     onFocus={() => openMenu(idx)}
-                    onClick={() => (isOpen ? closeImmediately() : openMenu(idx))}
+                    onClick={() => {
+                      if (isOpen && Date.now() - openedAtRef.current > 250) {
+                        closeImmediately()
+                      } else {
+                        openMenu(idx)
+                      }
+                    }}
                   >
                     <span>{item.label}</span>
                     <MorphChevron open={isOpen} />
@@ -216,6 +225,7 @@ export default function StripeTopNav({
           id="stripe-morph-popup"
           className={`stripe-nav-popup ${activeIdx !== null ? 'is-open' : ''}`}
           data-direction={direction}
+          aria-hidden={activeIdx === null}
           style={{
             width: `${popupMetrics.width}px`,
             height: `${popupMetrics.height}px`,
@@ -237,10 +247,15 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.recommend = el }}
               className={`stripe-nav-panel ${activeIdx === 0 ? 'is-active' : prevIdx === 0 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 0}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Smart Recommendation Tiers</span>
-                <span className="stripe-nav-meta">实时匹配 {counts.total} 所候选院校</span>
+                <span className="stripe-nav-meta">
+                  {emptyState && emptyState.type !== 'no_matches'
+                    ? emptyState.countLabel
+                    : `实时匹配 ${counts.total} 所候选院校`}
+                </span>
               </div>
               <div className="stripe-nav-grid-2">
                 <button
@@ -315,6 +330,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.filters = el }}
               className={`stripe-nav-panel ${activeIdx === 1 ? 'is-active' : prevIdx === 1 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 1}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">One-Click Filter Presets</span>
@@ -379,6 +395,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.strategy = el }}
               className={`stripe-nav-panel ${activeIdx === 2 ? 'is-active' : prevIdx === 2 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 2}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Application Strategy Workflow</span>
@@ -418,6 +435,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.schools = el }}
               className={`stripe-nav-panel ${activeIdx === 3 ? 'is-active' : prevIdx === 3 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 3}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Quick School Lookup</span>

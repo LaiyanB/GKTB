@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search, SlidersHorizontal, BarChart3, ClipboardList, CheckCircle2, Sparkles } from 'lucide-react'
 import { HoverArrow, RollingNumber } from './StripePrimitives'
+import RecommendationEmptyState from './RecommendationEmptyState'
 import { formatNumber } from '../utils/predict'
 import { subjectLabels } from '../data'
 
@@ -63,6 +64,14 @@ export default function StripeShowcaseSection({
   onlyDoubleFirstClass,
   grouped,
   favorites,
+  emptyState,
+  onResetFilters,
+  onClearMajor,
+  onRelaxCoop,
+  onRetryData,
+  onFocusRank,
+  onClearRank,
+  onFocusSearch,
   onSelectSchool,
   onOpenFavorites,
   onJumpToResults
@@ -237,7 +246,9 @@ export default function StripeShowcaseSection({
                 <div className="stripe-stage-funnel">
                   <div className="stripe-funnel-row">
                     <span>过滤后匹配专业组</span>
-                    <strong className="tabular-nums">{totalMatches} 所院校</strong>
+                    <strong className="tabular-nums">
+                      {emptyState && emptyState.type !== 'no_matches' ? emptyState.countLabel : `${totalMatches} 所院校`}
+                    </strong>
                   </div>
                   <div className="stripe-funnel-bars">
                     <div className="stripe-funnel-seg chong" style={{ flex: Math.max(1, grouped.冲.length) }} />
@@ -254,38 +265,54 @@ export default function StripeShowcaseSection({
 
               {/* Stage 2: Probabilistic Tiering Preview */}
               <div className={`stripe-stage-pane ${activeStep === 2 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 2}>
-                <div className="stripe-stage-kicker">{totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果'}</div>
-                <div className="stripe-stage-tiers">
-                  {[
-                    { key: '冲', label: '略有挑战', item: sampleChong },
-                    { key: '稳', label: '核心稳妥', item: sampleWen },
-                    { key: '保', label: '安全保底', item: sampleBao }
-                  ].map(({ key, label, item: data }) => {
-                    if (!data) return null
-                    const school = data.displaySchool || data.school
-                    return (
-                      <div
-                        key={key}
-                        className="stripe-stage-tier-row"
-                        onClick={() => onSelectSchool(school)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(school) }}
-                      >
-                        <span className={`badge ${key}`}>{key}</span>
-                        <div className="stripe-stage-tier-info">
-                          <strong>{school}</strong>
-                          <span>{data.major} · {label}</span>
-                        </div>
-                        <div className="stripe-stage-tier-metric tabular-nums">
-                          <strong>{formatNumber(data.predictedRank)}</strong>
-                          <span>概率 {data.probability ?? 50}%</span>
-                        </div>
-                        <HoverArrow size={0.85} />
-                      </div>
-                    )
-                  })}
+                <div className="stripe-stage-kicker">
+                  {totalMatches ? '冲稳保预览（点击查看趋势图）' : (emptyState?.stageKicker || '当前暂无分档预览')}
                 </div>
+                {totalMatches > 0 ? (
+                  <div className="stripe-stage-tiers">
+                    {[
+                      { key: '冲', label: '略有挑战', item: sampleChong },
+                      { key: '稳', label: '核心稳妥', item: sampleWen },
+                      { key: '保', label: '安全保底', item: sampleBao }
+                    ].map(({ key, label, item: data }) => {
+                      if (!data) return null
+                      const school = data.displaySchool || data.school
+                      return (
+                        <div
+                          key={key}
+                          className="stripe-stage-tier-row"
+                          onClick={() => onSelectSchool(school)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(school) }}
+                        >
+                          <span className={`badge ${key}`}>{key}</span>
+                          <div className="stripe-stage-tier-info">
+                            <strong>{school}</strong>
+                            <span>{data.major} · {label}</span>
+                          </div>
+                          <div className="stripe-stage-tier-metric tabular-nums">
+                            <strong>{formatNumber(data.predictedRank)}</strong>
+                            <span>概率 {data.probability ?? 50}%</span>
+                          </div>
+                          <HoverArrow size={0.85} />
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <RecommendationEmptyState
+                    state={emptyState}
+                    compact
+                    onResetFilters={onResetFilters}
+                    onClearMajor={onClearMajor}
+                    onRelaxCoop={onRelaxCoop}
+                    onRetryData={onRetryData}
+                    onFocusRank={onFocusRank}
+                    onClearRank={onClearRank}
+                    onFocusSearch={onFocusSearch}
+                  />
+                )}
               </div>
 
               {/* Stage 3: Draft Orchestration */}

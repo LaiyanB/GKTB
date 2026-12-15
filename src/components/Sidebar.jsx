@@ -1,5 +1,5 @@
 import { useRef, useCallback } from 'react'
-import { Bookmark, X } from 'lucide-react'
+import { Bookmark, RotateCcw, X } from 'lucide-react'
 import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
@@ -115,8 +115,9 @@ export default function Sidebar(props) {
 
           <div className="sidebar-score-row">
             <div>
-              <label>高考分数</label>
+              <label htmlFor="candidate-score-input">高考分数</label>
               <input
+                id="candidate-score-input"
                 type="number"
                 min="0"
                 max="750"
@@ -125,8 +126,9 @@ export default function Sidebar(props) {
               />
             </div>
             <div>
-              <label>全省排位</label>
+              <label htmlFor="candidate-rank-input">全省排位</label>
               <input
+                id="candidate-rank-input"
                 type="number"
                 inputMode="numeric"
                 min="1"
@@ -160,17 +162,34 @@ export default function Sidebar(props) {
           })()}
         </section>
 
-        <section className="panel">
-          <div className="panel-title"><span>02</span><h2>多维筛选</h2></div>
+        <section className="panel panel-filters">
+          <div className="panel-title panel-title-between">
+            <div className="panel-title-main">
+              <span>02</span>
+              <h2>多维筛选</h2>
+            </div>
+            <button
+              type="button"
+              className={'sidebar-reset-btn' + (props.hasActiveFilters ? ' is-active' : '')}
+              onClick={props.onResetFilters}
+              disabled={!props.hasActiveFilters}
+              data-action="sidebar-reset-filters"
+              title={props.hasActiveFilters ? '重置城市、专业关键词与院校类型筛选（保留科类、选科与排位）' : '当前已是默认筛选条件'}
+            >
+              <RotateCcw size={12} />
+              <span>重置全部筛选</span>
+            </button>
+          </div>
 
-          <label>目标城市</label>
-          <select value={props.city} onChange={(event) => props.setCity(event.target.value)}>
+          <label htmlFor="filter-city-select">目标城市</label>
+          <select id="filter-city-select" value={props.city} onChange={(event) => props.setCity(event.target.value)}>
             {cityOptions.map((item) => <option key={item}>{item}</option>)}
           </select>
 
-          <label>专业方向</label>
+          <label htmlFor="major-keyword-input">专业方向</label>
           <div className="major-input-wrap">
             <input
+              id="major-keyword-input"
               type="text"
               placeholder={majorPlaceholder}
               value={props.major}
@@ -181,7 +200,8 @@ export default function Sidebar(props) {
                 type="button"
                 className="major-clear-btn"
                 onClick={() => props.setMajor('')}
-                title="清除"
+                title="清除专业关键词"
+                aria-label="清除专业关键词"
               >×</button>
             )}
           </div>
