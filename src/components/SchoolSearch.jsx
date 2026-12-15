@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
+import { searchSchools, summarizeRequirements } from '../utils/schoolSearch'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
 
 const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
@@ -311,6 +312,13 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
             {school.province}{school.city ? ' · ' + school.city : ''}
           </p>
           <SchoolBadges school={school} />
+          <p className="sch-meta sch-detail-facts">
+            {school.school_type && <span>{school.school_type}</span>}
+            {school.batch && <span>{school.batch}</span>}
+            {school.data_year && <span>数据年份 {school.data_year}</span>}
+            {school.tuition_range && <span>学费区间 {school.tuition_range}</span>}
+            {summarizeRequirements(school.requirements) && <span>选科要求 {summarizeRequirements(school.requirements)}</span>}
+          </p>
         </div>
       </div>
 
@@ -403,21 +411,22 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
 
 export { SchoolBadges, SchoolDetail }
 
-function latestSubjectLine(subjectObj) {
+function latestSubjectEntry(subjectObj) {
   if (!subjectObj) return null
   var years = Object.keys(subjectObj).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
   if (years.length === 0) return null
-  return subjectObj[String(years[0])]
+  return { year: years[0], data: subjectObj[String(years[0])] }
 }
 
-function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
+function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType }) {
   var schoolFavPayload = { ...school, kind: 'school', displaySchool: school.school }
   var favorited = isFavorited ? isFavorited(schoolFavPayload) : false
   var subjKeys = Object.keys(school.subjects || {})
   var hasPhy = subjKeys.indexOf('physics') !== -1
   var hasHis = subjKeys.indexOf('history') !== -1
-  var physicsData = hasPhy && latestSubjectLine(school.subjects.physics)
-  var historyData = hasHis && latestSubjectLine(school.subjects.history)
+  var physicsEntry = hasPhy && latestSubjectEntry(school.subjects.physics)
+  var historyEntry = hasHis && latestSubjectEntry(school.subjects.history)
+  var requirementText = summarizeRequirements(school.requirements)
 
   return (
     <div className="sch-result-item" onClick={function () { onSelect(school) }}>
@@ -442,15 +451,25 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
       </div>
       <div className="sch-result-tags">
         <SchoolBadges school={school} />
+        {school.school_type && <span className="sch-badge sch-badge-type">{school.school_type}</span>}
+        {school.batch && <span className="sch-badge sch-badge-batch">{school.batch}</span>}
+        {matchType === 'city' && <span className="sch-badge sch-badge-city-match">城市匹配</span>}
       </div>
       <div className="sch-result-lines tabular-nums">
-        {hasPhy && physicsData && (
-          <span className="sch-line">物理 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
+        {physicsEntry && (
+          <span className="sch-line"><span className="sch-line-year">{physicsEntry.year}</span> 物理 {physicsEntry.data.min_score || '-'}分 / {physicsEntry.data.min_rank ? formatNumber(physicsEntry.data.min_rank) : '-'}名</span>
         )}
-        {hasHis && historyData && (
-          <span className="sch-line">历史 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
+        {historyEntry && (
+          <span className="sch-line"><span className="sch-line-year">{historyEntry.year}</span> 历史 {historyEntry.data.min_score || '-'}分 / {historyEntry.data.min_rank ? formatNumber(historyEntry.data.min_rank) : '-'}名</span>
         )}
       </div>
+      {(school.data_year || school.tuition_range || requirementText) && (
+        <div className="sch-result-meta tabular-nums">
+          {school.data_year && <span>数据年份 <strong>{school.data_year}</strong></span>}
+          {school.tuition_range && <span>学费区间 <strong>{school.tuition_range}</strong></span>}
+          {requirementText && <span>选科要求 {requirementText}</span>}
+        </div>
+      )}
     </div>
   )
 }
@@ -460,7 +479,6 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
   var [query, setQuery] = useState('')
   var inputRef = useRef(null)
   var [loaded, setLoaded] = useState(false)
-  var lowerNames = useRef([])
 
   useEffect(function () {
     var alive = true
@@ -472,7 +490,6 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
         var list = Array.isArray(payload.records) ? payload.records : []
         if (alive) {
           setSchools(list)
-          lowerNames.current = list.map(function (s) { return s.school.toLowerCase() })
         }
       } catch (_) { /* silent */ }
       if (alive) setLoaded(true)
@@ -484,14 +501,7 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
   var deferredQuery = useDeferredValue(query)
 
   var results = useMemo(function () {
-    var q = deferredQuery.trim().toLowerCase()
-    if (!q) return []
-    var names = lowerNames.current
-    var out = []
-    for (var i = 0; i < names.length && out.length < 10; i++) {
-      if (names[i].indexOf(q) !== -1) out.push(schools[i])
-    }
-    return out
+    return searchSchools(schools, deferredQuery)
   }, [deferredQuery, schools])
 
   function handleSelect(school) {
@@ -508,7 +518,7 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
           ref={inputRef}
           className="sch-input"
           type="text"
-          placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学）…"
+          placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学；也可输入城市：湛江）…"
           value={query}
           onChange={function (e) { setQuery(e.target.value) }}
         />
@@ -530,8 +540,8 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
 
         {results.length > 0 && (
           <div className="sch-results">
-            {results.map(function (s) {
-              return <SchoolResultItem key={s.school} school={s} onSelect={handleSelect} onFavorite={onFavorite} isFavorited={isFavorited} />
+            {results.map(function (r) {
+              return <SchoolResultItem key={r.school.school} school={r.school} matchType={r.matchType} onSelect={handleSelect} onFavorite={onFavorite} isFavorited={isFavorited} />
             })}
           </div>
         )}

@@ -33,6 +33,19 @@ interface AdmissionRecord {
 
 ## 当前已有数据
 
+### 院校搜索索引（school-summary.json）
+
+每所院校额外携带卡片展示所需的汇总字段：
+
+- `data_year`：该院校最新数据年份（按 subject 的年份聚合）
+- `batch`：招生批次（`本科批`）
+- `school_type`：办学性质（公办 / 民办 / 中外合作办学等）
+- `tuition_min` / `tuition_max` / `tuition_range`：本科批学费区间
+- `requirements`：按科类汇总的专业组选科要求（physics / history）
+
+`src/utils/schoolSearch.js` 的 `searchSchools()` 会同时匹配院校名与院校所在省/市，
+输入「湛江」可召回湛江的广东海洋大学、广东医科大学、岭南师范学院、湛江科技学院。
+
 ### 专业录取线
 
 - data/raw/广东_专业分数线_2021.xlsx
