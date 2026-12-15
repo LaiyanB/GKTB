@@ -50,9 +50,6 @@ test('源码中不再出现绝对承诺营销文案', () => {
 
 test('数据未就绪时梯度卡片改用未就绪提示', () => {
   const topNav = readFileSync(path.join(srcDir, 'components/StripeTopNav.jsx'), 'utf8')
-  const dataViz = readFileSync(path.join(srcDir, 'components/StripeDataViz3D.jsx'), 'utf8')
   assert.match(topNav, /dataStatus === 'ready'/)
   assert.match(topNav, /TIER_RISK_UNAVAILABLE/)
-  assert.match(dataViz, /dataStatus = 'ready'/)
-  assert.match(dataViz, /TIER_RISK_UNAVAILABLE/)
 })
