@@ -65,6 +65,11 @@ export default function Sidebar(props) {
         <section className="panel">
           <div className="panel-title"><span>01</span><h2>考生信息</h2></div>
 
+          {props.candidateStatus !== 'empty' && (
+            <p className="rank-auto-hint" role="status">
+              {props.candidateStatus === 'saved' ? '考生信息已保存至本机当前账号' : '考生信息未保存'}
+            </p>
+          )}
           <label>首选科类</label>
           <div className="stripe-segmented" ref={segRef} role="radiogroup" aria-label="科类选择">
             <div className="stripe-segmented-thumb" style={segIndicator} aria-hidden="true" />

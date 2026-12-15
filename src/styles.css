@@ -1407,6 +1407,16 @@ input:focus, select:focus {
    5. Main Workspace & Architectural Hairline Rails
    ========================================================================== */
 
+.draft-status {
+  position: relative;
+  margin-bottom: 12px;
+  color: #425466;
+  font-size: 14px;
+}
+
+.draft-status[data-warning="true"] { color: #984600; }
+.draft-status button { margin-left: 10px; cursor: pointer; }
+
 .workspace {
   position: relative;
   max-width: 1280px;
@@ -3548,6 +3558,7 @@ tr:last-child td { border-bottom: none; }
   .stripe-subview-bar,
   .stripe-guide-rails,
   .stripe-toast,
+  .draft-status,
   .login-modal-backdrop,
   .fav-header,
   .fav-workbench-card,

@@ -261,39 +261,56 @@ export function buildFavoriteMetadata(entry) {
   }
 }
 
+// 账号缓存不回退到没有归属信息的旧版公共 favorites 键。
 export function readStoredFavorites(storage, uid) {
-  if (!storage) return { items: [], source: null }
-
-  const candidates = uid
-    ? [
-        { key: favoritesStorageKey(uid), source: 'user' },
-        { key: LEGACY_FAVORITES_STORAGE_KEY, source: 'legacy' }
-      ]
-    : [{ key: LEGACY_FAVORITES_STORAGE_KEY, source: 'legacy' }]
-
-  for (const candidate of candidates) {
-    try {
-      const raw = storage.getItem(candidate.key)
-      if (!raw) continue
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return { items: normalizeFavoritesList(parsed), source: candidate.source }
+  const empty = { items: [], pending: false }
+  if (!uid) return empty
+  try {
+    const data = JSON.parse(storage.getItem(favoritesStorageKey(uid)))
+    if (Array.isArray(data)) return { items: normalizeFavoritesList(data), pending: false }
+    if (data?.version === 1 && Array.isArray(data.items)) {
+      const items = normalizeFavoritesList(data.items)
+      if (items.length === data.items.length) {
+        const removed = Array.isArray(data.removed) ? data.removed : []
+        return { items, pending: data.pending === true, removed }
       }
-    } catch (_) {
-      // 忽略损坏的本地缓存，不主动清空其他来源
     }
+  } catch {
+    // 缓存不可用时仍可从云端加载。
   }
-
-  return { items: [], source: null }
+  return empty
 }
 
-export function writeStoredFavorites(storage, uid, items) {
-  if (!storage || !uid || !Array.isArray(items)) return
+export function writeStoredFavorites(storage, uid, items, removed = null) {
+  if (!storage || !uid || !Array.isArray(items)) return false
   try {
-    storage.setItem(favoritesStorageKey(uid), JSON.stringify(items))
-  } catch (_) {
-    // 忽略配额或隐私模式异常
+    storage.setItem(favoritesStorageKey(uid), JSON.stringify({ version: 1, items, pending: removed !== null, removed }))
+    return true
+  } catch {
+    return false
   }
+}
+
+// 在规范化丢弃 metadata 之前恢复顺序。旧表只认院校和专业，未排序的新行追加在末尾。
+export function restoreFavorites(rows, cached, targetYear) {
+  const hasPosition = rows.some(row => Number.isSafeInteger(row.metadata?.position) && row.metadata.position >= 0)
+  const extended = rows.some(row => row.favorite_key)
+  const order = new Map(cached.map((item, i) => [favoriteSyncRowKey(item, extended), i]))
+  function position(row) {
+    if (!hasPosition) return order.get(favoriteSyncRowKey(row, extended)) ?? Infinity
+    const index = row.metadata?.position
+    return Number.isSafeInteger(index) && index >= 0 ? index : Infinity
+  }
+  return normalizeFavoritesList([...rows].sort((a, b) => position(a) - position(b)), { targetYear })
+}
+
+// PostgreSQL JSONB 返回的对象键顺序可能与写入时不同。
+function sameMetadata(a, b) {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  return Array.isArray(a) === Array.isArray(b) &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every(key => Object.hasOwn(b, key) && sameMetadata(a[key], b[key]))
 }
 
 function isMissingExtendedColumnError(error) {
@@ -340,10 +357,10 @@ export function diffFavoriteRows(existingServerRows, desiredItems, uid, options 
     }
     if (useExtendedColumns) {
       baseRow.favorite_key = entry.favoriteKey
-      baseRow.metadata = buildFavoriteMetadata(entry)
+      baseRow.metadata = { ...buildFavoriteMetadata(entry), position: desiredByKey.size }
     } else if (entry.kind === 'group') {
       baseRow.major = entry.favoriteKey
-      baseRow.note = `group-v1:${JSON.stringify(entry)}`
+      baseRow.note = `group-v1:${JSON.stringify({ ...entry, position: desiredByKey.size })}`
     }
     desiredByKey.set(key, baseRow)
   }
@@ -367,7 +384,7 @@ export function diffFavoriteRows(existingServerRows, desiredItems, uid, options 
 
     const extChanged = useExtendedColumns && (
       (existing.favorite_key || null) !== desired.favorite_key ||
-      JSON.stringify(existing.metadata || null) !== JSON.stringify(desired.metadata || null)
+      !sameMetadata(existing.metadata, desired.metadata)
     )
 
     if ((baseChanged || extChanged) && existing.id != null) {

@@ -9,14 +9,11 @@ import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import {
   buildFavoriteKey,
   isSameFavorite,
-  normalizeFavoriteEntry,
-  normalizeFavoritesList,
-  readStoredFavorites,
-  syncFavoritesIncrementally,
-  writeStoredFavorites
+  normalizeFavoriteEntry
 } from './utils/favoritesSync'
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
-import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
+import { canExportDraft, createApplicationDraft, emptyDraft } from './utils/applicationDraft.js'
+import { candidateResult, editCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
@@ -40,10 +37,24 @@ const RECOMMEND_INFO = (
   </span>
 )
 
+const draftMessages = {
+  guest: '访客模式 · 考生信息和志愿未保存，刷新后将丢失',
+  loading: '正在读取志愿清单，暂时不能编辑',
+  offline: '云端读取失败，志愿清单暂时只读，未同步的修改尚未保存到云端。',
+  saving: '志愿清单和顺序正在保存，完成后可导出',
+  failed: '志愿清单或顺序未保存成功，请重试后再导出',
+  saved: '志愿清单和顺序已保存',
+  local: '志愿顺序仅保存在本机当前账号'
+}
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
-  const [candidate, setCandidate] = useState(initialCandidate)
-  const { subject, score } = candidate
+  const targetYear = DEFAULT_TARGET_YEAR
+  const controller = useRef(null)
+  const [draft, setDraft] = useState(emptyDraft)
+  const { candidate, candidateStatus, favorites, status } = draft
+  const { subject, score, electives } = candidate
+  const canExport = canExportDraft(draft)
   const [city, setCity] = useState('不限')
   const [major, setMajor] = useState('')
   const [publicOnly, setPublicOnly] = useState(false)
@@ -51,8 +62,6 @@ export default function App() {
   const [only985, setOnly985] = useState(false)
   const [only211, setOnly211] = useState(false)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
-  const [electives, setElectives] = useState([])
-  const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
   const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
   const [showFavorites, setShowFavorites] = useState(false)
@@ -66,110 +75,7 @@ export default function App() {
   const resultGridRef = useRef(null)
   const mobileTabsRef = useRef(null)
   const prevRank = useRef(null)
-  const hydratedUserIdRef = useRef(null)
-  const favoritesDirtyRef = useRef(false)
-  const favoritesLoadSeqRef = useRef(0)
-  const favoritesSyncQueueRef = useRef(Promise.resolve())
-  const favoritesRef = useRef(favorites)
-  favoritesRef.current = favorites
-  const wasGuestRef = useRef(true)
-
-  // 从 Supabase 安全加载当前用户的收藏（加 hydrated 门控、区分加载失败与确认为空、按账号隔离缓存）
-  async function loadUserFavorites(expectedUser) {
-    const loadSeq = ++favoritesLoadSeqRef.current
-    try {
-      var activeUser = expectedUser || null
-      if (!activeUser) {
-        var { data, error } = await supabase.auth.getUser()
-        if (error || !data.user) return
-        activeUser = data.user
-      }
-      if (loadSeq !== favoritesLoadSeqRef.current) return
-
-      var uid = activeUser.id
-      var guestPending = wasGuestRef.current ? favoritesRef.current.slice() : []
-      wasGuestRef.current = false
-      // 在云端读取完成前，禁止把初始空数组或上一个账号的数据回写到当前账号
-      hydratedUserIdRef.current = null
-      favoritesDirtyRef.current = false
-      setUser(activeUser)
-      setLoginModal({ open: false, notice: '' })
-
-      var fav = await supabase.from('favorites').select('*').eq('user_id', uid)
-      if (loadSeq !== favoritesLoadSeqRef.current) return
-
-      if (fav.error) {
-        // 查询失败时绝不将云端视为“空列表”，仅用该用户本地缓存展示并禁止覆盖远端
-        console.error('加载云端收藏失败，已保留云端数据不覆盖', fav.error)
-        var fallbackLocal = readStoredFavorites(localStorage, uid)
-        if (fallbackLocal.source === 'user' && fallbackLocal.items.length > 0) {
-          setFavorites(fallbackLocal.items)
-        }
-        return
-      }
-
-      const mergeWithGuest = (baseList) => {
-        const merged = baseList.slice()
-        let added = 0
-        for (const g of guestPending) {
-          if (!merged.some((item) => isSameFavorite(item, g))) {
-            merged.push(g)
-            added += 1
-          }
-        }
-        return { merged, added }
-      }
-
-      if (Array.isArray(fav.data) && fav.data.length > 0) {
-        var normalizedServer = normalizeFavoritesList(fav.data, { targetYear })
-        var serverMerged = mergeWithGuest(normalizedServer)
-        setFavorites(serverMerged.merged)
-        writeStoredFavorites(localStorage, uid, serverMerged.merged)
-        hydratedUserIdRef.current = uid
-        if (serverMerged.added > 0) queueFavoritesSync(uid, serverMerged.merged)
-        return
-      }
-
-      // 云端确认成功且为空时，才检查该用户本地缓存或旧版缓存，并安全补写（绝不先删后写）
-      var cached = readStoredFavorites(localStorage, uid)
-      if (cached.items.length > 0 || guestPending.length > 0) {
-        var normalizedCached = normalizeFavoritesList(cached.items, { targetYear })
-        var cachedMerged = mergeWithGuest(normalizedCached)
-        setFavorites(cachedMerged.merged)
-        writeStoredFavorites(localStorage, uid, cachedMerged.merged)
-        hydratedUserIdRef.current = uid
-        queueFavoritesSync(uid, cachedMerged.merged)
-      } else {
-        setFavorites([])
-        hydratedUserIdRef.current = uid
-      }
-    } catch (e) {
-      console.error('加载收藏失败', e)
-    }
-  }
-
-  function queueFavoritesSync(uid, items) {
-    const snapshot = Array.isArray(items) ? items.slice() : []
-    favoritesSyncQueueRef.current = favoritesSyncQueueRef.current
-      .then(async function () {
-        const res = await syncFavoritesIncrementally(supabase, uid, snapshot)
-        if (!res.ok) {
-          console.error('增量同步收藏失败（已中止后续删除以防数据丢失）', res.stage, res.error)
-        }
-      })
-      .catch(function (err) {
-        console.error('收藏同步队列异常', err)
-      })
-  }
-
-  useEffect(function () {
-    // 加载完成且产生明确用户编辑前，严禁覆盖 localStorage 或 Supabase
-    if (!user || hydratedUserIdRef.current !== user.id) return
-    writeStoredFavorites(localStorage, user.id, favorites)
-    if (!favoritesDirtyRef.current) return
-    favoritesDirtyRef.current = false
-    queueFavoritesSync(user.id, favorites)
-  }, [favorites, user])
+  const setFavorites = update => controller.current.setFavorites(update)
 
   useEffect(function () {
     if (detailSchool && detailRef.current) {
@@ -178,31 +84,50 @@ export default function App() {
   }, [detailSchool])
 
   useEffect(function checkSession() {
-    supabase.auth.getSession().then(function (result) {
-      if (result.data.session) {
-        setLoggedIn(true)
-        loadUserFavorites(result.data.session.user)
-      }
-    })
+    let subscribed = true
+    let currentUid
+    let currentDraft
+    let storage
+    try { storage = window.localStorage } catch { /* 存储被禁用 */ }
 
-    var { data: listener } = supabase.auth.onAuthStateChange(function (event, session) {
-      setLoggedIn(!!session)
-      if (session) {
-        loadUserFavorites(session.user)
-      } else {
-        favoritesLoadSeqRef.current += 1
-        hydratedUserIdRef.current = null
-        favoritesDirtyRef.current = false
-        wasGuestRef.current = true
-        setUser(null)
-        setFavorites([])
-      }
+    // Supabase 首次订阅会发送 INITIAL_SESSION；令牌刷新不应重新加载同一份草稿。
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!subscribed) return
+      const uid = session?.user.id ?? null
+      if (uid === currentUid) return
+      const guest = currentUid === null ? currentDraft : null
+      currentUid = uid
+      controller.current?.dispose()
+      setUser(session?.user ?? null)
+      setLoggedIn(Boolean(uid))
+      setLoginModal({ open: false, notice: '' })
+      controller.current = createApplicationDraft({
+        client: supabase, storage, uid, targetYear, guest,
+        onChange(next) {
+          currentDraft = next
+          setDraft(next)
+        }
+      })
+      controller.current.load()
     })
-
-    return function () {
-      if (listener && listener.subscription) listener.subscription.unsubscribe()
+    return () => {
+      subscribed = false
+      listener.subscription.unsubscribe()
+      controller.current?.dispose()
     }
-  }, [])
+  }, [targetYear])
+
+  const unsaved = candidateStatus === 'unsaved' || status === 'saving' || status === 'failed' ||
+    (status === 'guest' && favorites.length > 0)
+  useEffect(() => {
+    if (!unsaved) return
+    function warn(event) {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
 
   // '/' shortcut focuses school search bar like Stripe docs
   useEffect(function bindSearchShortcut() {
@@ -221,11 +146,10 @@ export default function App() {
     return function () { window.removeEventListener('keydown', onKeyDown) }
   }, [])
 
-  const targetYear = DEFAULT_TARGET_YEAR
   const offline = useOfflineAdmissions()
   const dataReady = offline.status === 'ready'
   const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
-  const updateCandidate = patch => setCandidate(state => editCandidate(state, patch, reference.exact))
+  const updateCandidate = patch => controller.current.setCandidate(editCandidate(candidate, patch, reference.exact))
   const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
   const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
     [subject, reference])
@@ -320,7 +244,6 @@ export default function App() {
   function toggleFavorite(item) {
     var normalized = normalizeFavoriteEntry(item, { targetYear })
     if (!normalized) return
-    favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var exists = current.some(function (entry) { return isSameFavorite(entry, normalized) })
       if (exists) return current.filter(function (entry) { return !isSameFavorite(entry, normalized) })
@@ -329,7 +252,6 @@ export default function App() {
   }
 
   function removeFavorite(target, majorName) {
-    favoritesDirtyRef.current = true
     setFavorites((current) => current.filter(function (item) {
       if (target && typeof target === 'object') {
         return !isSameFavorite(item, target)
@@ -344,7 +266,6 @@ export default function App() {
   }
 
   function reorderFavorites(fromIndex, toIndex) {
-    favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var copy = current.filter(f => f.kind === 'group')
       var item = copy.splice(fromIndex, 1)[0]
@@ -363,7 +284,6 @@ export default function App() {
   const currentVolunteers = useMemo(() => currentFavorites.filter(f => f.kind === 'group'), [currentFavorites])
 
   function sortFavorites() {
-    favoritesDirtyRef.current = true
     const levelOrder = { '冲': 0, '稳': 1, '保': 2 }
     const groupIndices = []
     const otherIndices = []
@@ -381,7 +301,6 @@ export default function App() {
   }
 
   function clearFavorites() {
-    favoritesDirtyRef.current = true
     setFavorites(current => current.filter(f => f.kind !== 'group'))
   }
 
@@ -469,12 +388,12 @@ export default function App() {
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
-      setElectives([])
+      updateCandidate({ electives: [] })
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
-  }, [])
+  }, [candidate, reference.exact])
 
   const handleFocusSearch = useCallback(() => {
     setShowFavorites(false)
@@ -561,7 +480,8 @@ export default function App() {
         onlyDoubleFirstClass={onlyDoubleFirstClass}
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
         electives={electives}
-        setElectives={setElectives}
+        setElectives={electives => updateCandidate({ electives })}
+        candidateStatus={candidateStatus}
         targetYear={targetYear}
         rankHint={hint}
         showSidebar={showSidebar}
@@ -588,6 +508,15 @@ export default function App() {
         />
 
         <main className="workspace">
+          {(showFavorites || !canExport || candidateStatus === 'unsaved') && (
+            <div className="draft-status" role="status" data-warning={unsaved || status === 'offline'}>
+              {candidateStatus === 'unsaved' && user && '考生信息未保存，请检查浏览器存储设置。'}
+              {(showFavorites || !canExport) && draftMessages[status]}
+              {(status === 'offline' || status === 'failed') && (
+                <button type="button" onClick={() => controller.current.retry()}>重试</button>
+              )}
+            </div>
+          )}
           {/* Architectural vertical guide rails inspired by stripe.com */}
           <div className="stripe-guide-rails" aria-hidden="true">
             <span /><span /><span /><span />
@@ -619,6 +548,7 @@ export default function App() {
                 favorites={currentVolunteers}
                 follows={follows}
                 isLoggedIn={Boolean(user)}
+                canExport={canExport}
                 onRequestLogin={handleRequestLogin}
                 candidateSummary={candidateSummary}
                 onRemove={removeFavorite}
