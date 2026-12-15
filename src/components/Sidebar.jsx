@@ -95,6 +95,7 @@ export default function Sidebar(props) {
                 <label key={subj} className={'elective-check' + (checked ? ' active' : '') + (disabled ? ' disabled' : '')}>
                   <input
                     type="checkbox"
+                    aria-label={subj}
                     checked={checked}
                     disabled={disabled}
                     onChange={function () {
