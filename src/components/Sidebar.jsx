@@ -92,6 +92,16 @@ export default function Sidebar(props) {
           </button>
         </div>
 
+        {props.userEmail && (
+          <section className="panel sidebar-account" aria-label="当前登录账号">
+            <div className="sidebar-account-info">
+              <span className="sidebar-account-label">当前登录账号</span>
+              <span className="sidebar-account-email" title={props.userEmail}>{props.userEmail}</span>
+            </div>
+            <button type="button" className="sidebar-account-signout" onClick={props.onSignOut}>退出登录</button>
+          </section>
+        )}
+
         <section className={'panel' + (props.highlightEntry ? ' is-highlighted' : '')}>
           <div className="panel-title"><span>01</span><h2>考生信息</h2></div>
 
