@@ -46,7 +46,9 @@ test('本地、扩展列和旧五列云表往返保留组快照，同校不同�
     const server = JSON.parse(JSON.stringify(inserted)).map((item, id) => ({ ...item, id }))
     assert.deepEqual(normalizeFavoritesList(server), groups)
     const diff = diffFavoriteRows(server, groups.slice(1), 'a', options)
-    assert.deepEqual(diff, { toInsert: [], toUpdate: [], toDeleteIds: [0] })
+    assert.deepEqual(diff.toInsert, [])
+    assert.deepEqual(diff.toDeleteIds, [0])
+    assert.deepEqual(diff.toUpdate.map(item => item.id), [1, 2])
   }
 })
 

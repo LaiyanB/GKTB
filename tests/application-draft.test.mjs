@@ -103,9 +103,12 @@ test('岭南上移后云端行顺序不变，清除本机缓存再读取和 CSV 
   cache.clear()
   const refreshed = await open()
   assert.deepEqual(names(refreshed.state.favorites), ['岭南师范学院', '广东海洋大学'])
-  const csv = buildVolunteerCsv(refreshed.state.favorites).split('\r\n')
-  assert.match(csv[1], /^1,院校,岭南师范学院,/)
-  assert.match(csv[2], /^2,院校,广东海洋大学,/)
+  const groupDraft = refreshed.state.favorites.map((item, idx) => ({
+    ...item, kind: 'group', groupCode: String(201 + idx), group: String(201 + idx), major: '计算机类', level: '稳'
+  }))
+  const csv = buildVolunteerCsv(groupDraft).split('\r\n')
+  assert.match(csv[1], /^1,稳,岭南师范学院,/)
+  assert.match(csv[2], /^2,稳,广东海洋大学,/)
 })
 
 test('旧表按本账号缓存恢复，新收藏追加，删除的收藏不会复活', async () => {

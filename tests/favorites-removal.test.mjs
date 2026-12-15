@@ -60,7 +60,8 @@ function fixture() {
   function check(count, starred) {
     assert.equal(state.items.length, count)
     assert.equal(state.items.some(item => isSameFavorite(item, searchResult)), starred)
-    assert.deepEqual(JSON.parse(cache.get('favorites:a')), state.items)
+    const raw = JSON.parse(cache.get('favorites:a'))
+    assert.deepEqual(Array.isArray(raw) ? raw : raw.items, state.items)
   }
   return { db, cache, open, check, state: () => state }
 }
