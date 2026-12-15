@@ -45,6 +45,41 @@ function formatDateCompact(date = new Date()) {
   return { compact: `${y}${m}${d}`, hyphenated: `${y}-${m}-${d}` }
 }
 
+function RemovalDialog({ item, count, onCancel, onConfirm }) {
+  const dialogRef = useRef(null)
+  useEffect(() => {
+    dialogRef.current.showModal()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="fav-removal-dialog"
+      aria-labelledby="fav-removal-title"
+      aria-describedby="fav-removal-description"
+      onClose={(event) => {
+        if (event.currentTarget.returnValue === 'confirm') onConfirm()
+        else onCancel()
+      }}
+    >
+      <h3 id="fav-removal-title">{item ? '移出这条志愿？' : '清空全部志愿？'}</h3>
+      <p id="fav-removal-description">
+        {item
+          ? [item.displaySchool || item.school, item.group && `${item.group} 组`, item.major].filter(Boolean).join(' · ')
+          : <>将删除工作台中的全部 <strong>{count}</strong> 条志愿，清空后无法撤销。</>}
+      </p>
+      <form method="dialog" className="fav-actions">
+        <button type="submit" className="fav-action-btn" value="cancel">
+          取消
+        </button>
+        <button type="submit" className="fav-action-btn confirm-removal" value="confirm">
+          {item ? '确认移出' : '确认清空'}
+        </button>
+      </form>
+    </dialog>
+  )
+}
+
 export default function FavoritesPage({
   favorites = [],
   follows = [],
@@ -69,6 +104,7 @@ export default function FavoritesPage({
   const [toast, setToast] = useState('')
   const [strategy, setStrategy] = useState(readSavedStrategy)
   const [exportOpen, setExportOpen] = useState(false)
+  const [removal, setRemoval] = useState(null)
 
   const exportMenuRef = useRef(null)
   const toastTimerRef = useRef(null)
@@ -268,6 +304,18 @@ export default function FavoritesPage({
 
   return (
     <section className="fav-page">
+      {removal && removal.list === safeFavorites && (
+        <RemovalDialog
+          item={removal.item}
+          count={safeFavorites.length}
+          onCancel={() => setRemoval(null)}
+          onConfirm={() => {
+            setRemoval(null)
+            if (removal.item) onRemove(removal.item)
+            else onClear()
+          }}
+        />
+      )}
       {toast && (
         <div className="stripe-toast" role="status">
           <Check size={14} />
@@ -437,9 +485,7 @@ export default function FavoritesPage({
         <button
           type="button"
           className="fav-action-btn danger"
-          onClick={function () {
-            if (confirm('确定要清空全部 ' + safeFavorites.length + ' 个专业组志愿吗？院校关注和旧收藏将保留。')) { onClear() }
-          }}
+          onClick={() => setRemoval({ list: safeFavorites })}
         >
           <Trash2 size={14} />
           <span>清空志愿</span>
@@ -476,14 +522,19 @@ export default function FavoritesPage({
                   <button
                     type="button"
                     className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
-                    onClick={function (e) { e.stopPropagation(); onFavorite(item) }}
+                    onClick={function (e) {
+                      e.stopPropagation()
+                      if (favorited) setRemoval({ list: safeFavorites, item })
+                      else onFavorite(item)
+                    }}
                     title={favorited ? '移出专业组志愿' : '加入专业组志愿'}
                   >{favorited ? '★' : '☆'}</button>
                 )}
                 <button
                   type="button"
                   className="fav-card-remove"
-                  onClick={function (e) { e.stopPropagation(); onRemove(item) }}
+                  onClick={function (e) { e.stopPropagation(); setRemoval({ list: safeFavorites, item }) }}
+                  aria-label={`移出第 ${index + 1} 条志愿：${displayName}`}
                   title="移出清单"
                 >×</button>
               </div>

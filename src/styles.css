@@ -3228,6 +3228,30 @@ tr:last-child td { border-bottom: none; }
   border-color: var(--coral);
   color: var(--coral);
 }
+.fav-removal-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.fav-removal-dialog::backdrop { background: rgba(3, 19, 35, 0.45); }
+.fav-removal-dialog h3 { margin: 0; font-size: 18px; }
+.fav-removal-dialog p {
+  margin: 8px 0 24px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.fav-removal-dialog .fav-actions { justify-content: flex-end; gap: 12px; }
+.fav-removal-dialog .fav-action-btn { min-width: 84px; height: 44px; justify-content: center; }
+.fav-action-btn.confirm-removal {
+  background: #bf3038;
+  border-color: transparent;
+  color: white;
+}
+.fav-action-btn.confirm-removal:hover { background: #a3252c; }
 
 .fav-export-wrap {
   position: relative;
