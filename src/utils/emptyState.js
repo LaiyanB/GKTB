@@ -1,33 +1,8 @@
 import { subjectLabels } from '../data.js'
 import { formatNumber } from './predict.js'
+import { DEFAULT_FILTERS, getActiveFilterLabels } from './activeFilters.js'
 
-export const DEFAULT_FILTERS = Object.freeze({
-  city: '不限',
-  major: '',
-  publicOnly: false,
-  noCoop: true,
-  only985: false,
-  only211: false,
-  onlyDoubleFirstClass: false
-})
-
-/**
- * 提取用户已启用的偏好筛选标签（不包含 01 考生信息中的首选科类/再选科目/分位）。
- */
-export function getActiveFilterLabels(filters = {}) {
-  const items = []
-  const city = filters.city ?? DEFAULT_FILTERS.city
-  const major = String(filters.major ?? '').trim()
-
-  if (city && city !== DEFAULT_FILTERS.city) items.push(`城市：${city}`)
-  if (major) items.push(`专业关键词：${major}`)
-  if (filters.publicOnly) items.push('只看公办院校')
-  if (filters.noCoop === false) items.push('含中外合作')
-  if (filters.only985) items.push('只看 985')
-  if (filters.only211) items.push('只看 211')
-  if (filters.onlyDoubleFirstClass) items.push('只看双一流')
-  return items
-}
+export { DEFAULT_FILTERS, getActiveFilterLabels }
 
 export function hasActivePreferenceFilters(filters = {}) {
   return getActiveFilterLabels(filters).length > 0
@@ -100,6 +75,7 @@ export function getRecommendationEmptyState({
   // 2. 系统故障 / 数据异常（区别于筛选无结果与输入超限）
   if (
     offlineStatus === 'fallback' ||
+    offlineStatus === 'error' ||
     offlineStatus === 'empty' ||
     segStatus === 'fallback' ||
     !reference?.year
@@ -107,7 +83,7 @@ export function getRecommendationEmptyState({
     let title = '录取数据加载失败，暂无法生成分档'
     let detail = offlineError || '网络或数据服务异常'
 
-    if (offlineStatus === 'fallback') {
+    if (offlineStatus === 'fallback' || offlineStatus === 'error') {
       title = '真实录取数据加载失败，已暂停推荐'
       detail = offlineError || '网络波动或数据服务响应异常'
     } else if (offlineStatus === 'empty') {
@@ -229,7 +205,7 @@ export function getRecommendationEmptyState({
   }
 
   const electiveNote = electives.length > 0 ? `（当前再选：${electives.join(' + ')}）` : ''
-  const canRelaxCoop = filters.noCoop !== false
+  const canRelaxCoop = filters.noCoop === true
   return {
     type: 'no_matches',
     badge: '分档无匹配',
