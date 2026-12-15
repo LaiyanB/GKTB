@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react'
 
 import { candidateCounts, subjectLabels } from './data'
@@ -29,7 +29,6 @@ import { getActiveFilterLabels, getRecommendationEmptyState } from './utils/empt
 import { useScoreSegments } from './hooks/useScoreSegments'
 import { buildActiveFilterChips, clearActiveFilter as clearFilterState, DEFAULT_FILTERS } from './utils/activeFilters'
 import Login from './components/Login'
-import GuestVolunteerPreview from './components/GuestVolunteerPreview'
 import Sidebar from './components/Sidebar'
 import MobileCandidateCard from './components/MobileCandidateCard'
 import ResultColumn from './components/ResultColumn'
@@ -37,15 +36,27 @@ import InfoTooltip from './components/InfoTooltip'
 import ActiveFilterBar from './components/ActiveFilterBar'
 import RecommendationEmptyState from './components/RecommendationEmptyState'
 import TuitionPendingSection from './components/TuitionPendingSection'
-import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch from './components/SchoolSearch'
-import SchoolDetail from './components/SchoolDetail'
 import StripeTopNav from './components/StripeTopNav'
 import StripeGradientCanvas from './components/StripeGradientCanvas'
-import StripeShowcaseSection from './components/StripeShowcaseSection'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
 import { needsSignOutConfirm, SIGN_OUT_CONFIRM_MESSAGE } from './utils/signOutGuard.js'
+
+// 重型子视图改为按需加载：首次进入对应视图时才下载独立 chunk。
+const GuestVolunteerPreview = lazy(() => import('./components/GuestVolunteerPreview'))
+const FavoritesPage = lazy(() => import('./components/FavoritesPage'))
+const SchoolDetail = lazy(() => import('./components/SchoolDetail'))
+const StripeShowcaseSection = lazy(() => import('./components/StripeShowcaseSection'))
+
+function LazyFallback({ label = '正在加载…' }) {
+  return (
+    <div className="lazy-fallback" role="status" aria-live="polite">
+      <span className="lazy-fallback-dot" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  )
+}
 
 const RECOMMEND_INFO = (
   <span className="info-tooltip-list">
@@ -761,15 +772,17 @@ export default function App() {
   if (!loggedIn) {
     if (guestMode) {
       return (
-        <GuestVolunteerPreview
-          targetYear={targetYear}
-          presetId={guestPresetId}
-          onPresetChange={setGuestPresetId}
-          onRequestLogin={(action) => {
-            setLoginReason(action || null)
-            setGuestMode(false)
-          }}
-        />
+        <Suspense fallback={<LazyFallback label="正在加载访客预览…" />}>
+          <GuestVolunteerPreview
+            targetYear={targetYear}
+            presetId={guestPresetId}
+            onPresetChange={setGuestPresetId}
+            onRequestLogin={(action) => {
+              setLoginReason(action || null)
+              setGuestMode(false)
+            }}
+          />
+        </Suspense>
       )
     }
 
@@ -947,24 +960,26 @@ export default function App() {
             className={'workspace-content' + (exiting ? ' exiting' : '')}
           >
             {showFavorites ? (
-              <FavoritesPage
-                favorites={currentVolunteers}
-                follows={follows}
-                favoritesSummary={favoritesSummary}
-                onRetry={favoritesStatus === 'error' ? () => controller.current?.retry?.() : undefined}
-                isLoggedIn={Boolean(user)}
-                canExport={canExport}
-                onRequestLogin={handleRequestLogin}
-                candidateSummary={candidateSummary}
-                onRemove={removeFavorite}
-                onReorder={reorderFavorites}
-                onClear={clearFavorites}
-                onSort={sortFavorites}
-                onSelectSchool={handleSelectSchool}
-                onFavorite={handleFavorite}
-                isFavorited={isFavorited}
-                targetYear={targetYear}
-              />
+              <Suspense fallback={<LazyFallback label="正在加载志愿工作台…" />}>
+                <FavoritesPage
+                  favorites={currentVolunteers}
+                  follows={follows}
+                  favoritesSummary={favoritesSummary}
+                  onRetry={favoritesStatus === 'error' ? () => controller.current?.retry?.() : undefined}
+                  isLoggedIn={Boolean(user)}
+                  canExport={canExport}
+                  onRequestLogin={handleRequestLogin}
+                  candidateSummary={candidateSummary}
+                  onRemove={removeFavorite}
+                  onReorder={reorderFavorites}
+                  onClear={clearFavorites}
+                  onSort={sortFavorites}
+                  onSelectSchool={handleSelectSchool}
+                  onFavorite={handleFavorite}
+                  isFavorited={isFavorited}
+                  targetYear={targetYear}
+                />
+              </Suspense>
             ) : detailSchool ? (
               <>
                 <SchoolSearch
@@ -981,18 +996,20 @@ export default function App() {
                     </div>
                   </div>
                   <p className="rank-auto-hint">{hint}</p>
-                  <SchoolDetail
-                    key={detailSchool.school + ':' + subject}
-                    school={schoolMap.get(detailSchool.school) || detailSchool}
-                    subject={subject}
-                    targetYear={targetYear}
-                    rank={rank}
-                    rankToScore={rankToScoreFor(subject)}
-                    electives={electives}
-                    groups={detailGroups}
-                    onFavorite={handleFavorite}
-                    isFavorited={isFavorited}
-                  />
+                  <Suspense fallback={<LazyFallback label="正在加载院校详情…" />}>
+                    <SchoolDetail
+                      key={detailSchool.school + ':' + subject}
+                      school={schoolMap.get(detailSchool.school) || detailSchool}
+                      subject={subject}
+                      targetYear={targetYear}
+                      rank={rank}
+                      rankToScore={rankToScoreFor(subject)}
+                      electives={electives}
+                      groups={detailGroups}
+                      onFavorite={handleFavorite}
+                      isFavorited={isFavorited}
+                    />
+                  </Suspense>
                 </section>
               </>
             ) : (
@@ -1246,39 +1263,41 @@ export default function App() {
                 </section>
 
                 {/* Pillar 4A: Scroll-Linked Sticky Interactive Showcase */}
-                <StripeShowcaseSection
-                  reference={reference}
-                  subject={subject}
-                  score={summaryScore}
-                  rank={rank}
-                  city={cityFilter}
-                  major={major}
-                  electives={electives}
-                  publicOnly={publicOnly}
-                  noCoop={noCoop}
-                  only985={only985}
-                  only211={only211}
-                  onlyDoubleFirstClass={onlyDoubleFirstClass}
-                  admissionLevel={admissionLevel}
-                  admissionBatch={admissionBatch}
-                  tuitionCap={tuitionCap}
-                  grouped={grouped}
-                  statusLabel={counts.label}
-                  favorites={currentVolunteers}
-                  follows={follows}
-                  favoritesSummary={favoritesSummary}
-                  emptyState={emptyState}
-                  onResetFilters={handleResetFilters}
-                  onClearMajor={handleClearMajor}
-                  onRelaxCoop={handleRelaxCoop}
-                  onRetryData={handleRetryData}
-                  onFocusRank={guideToRankInput}
-                  onClearRank={handleClearRankInput}
-                  onFocusSearch={handleFocusSearch}
-                  onSelectSchool={handleSelectSchool}
-                  onOpenFavorites={() => setShowFavorites(true)}
-                  onJumpToResults={() => handleJumpToSection('results')}
-                />
+                <Suspense fallback={<LazyFallback label="正在加载首页推演区…" />}>
+                  <StripeShowcaseSection
+                    reference={reference}
+                    subject={subject}
+                    score={summaryScore}
+                    rank={rank}
+                    city={cityFilter}
+                    major={major}
+                    electives={electives}
+                    publicOnly={publicOnly}
+                    noCoop={noCoop}
+                    only985={only985}
+                    only211={only211}
+                    onlyDoubleFirstClass={onlyDoubleFirstClass}
+                    admissionLevel={admissionLevel}
+                    admissionBatch={admissionBatch}
+                    tuitionCap={tuitionCap}
+                    grouped={grouped}
+                    statusLabel={counts.label}
+                    favorites={currentVolunteers}
+                    follows={follows}
+                    favoritesSummary={favoritesSummary}
+                    emptyState={emptyState}
+                    onResetFilters={handleResetFilters}
+                    onClearMajor={handleClearMajor}
+                    onRelaxCoop={handleRelaxCoop}
+                    onRetryData={handleRetryData}
+                    onFocusRank={guideToRankInput}
+                    onClearRank={handleClearRankInput}
+                    onFocusSearch={handleFocusSearch}
+                    onSelectSchool={handleSelectSchool}
+                    onOpenFavorites={() => setShowFavorites(true)}
+                    onJumpToResults={() => handleJumpToSection('results')}
+                  />
+                </Suspense>
               </>
             )}
           </div>
