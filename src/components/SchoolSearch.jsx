@@ -266,12 +266,12 @@ export function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TAR
 
 export { SchoolBadges }
 
+<<<<<<< HEAD
 function latestSubjectEntry(subjectObj) {
-  if (!subjectObj) return null
-  var years = Object.keys(subjectObj).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
-  if (years.length === 0) return null
-  return { year: years[0], data: subjectObj[String(years[0])] }
-}
+=======
+  var availableSubjects = useMemo(function () {
+    var set = new Set()
+function latestSubjectEntry(subjectObj) {
 
 function SchoolResultItem({ school, index, activeIndex, onSelect, onFavorite, isFavorited, onHover, matchType }) {
   var schoolFavPayload = { ...school, kind: 'school', displaySchool: school.school }

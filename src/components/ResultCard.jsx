@@ -1,5 +1,6 @@
 import { DEFAULT_TARGET_YEAR, formatNumber, computeTrend } from '../utils/predict'
 import { levelOfBatch } from '../utils/admissionLevels'
+import { resolveTuition } from '../utils/tuition'
 import { HoverArrow } from './StripePrimitives'
 
 function SchoolTags({ item }) {
@@ -35,7 +36,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
   var latestPlan = latestFromMap(item.planCounts)
-  var latestTuition = item.tuition || (latestFromMap(item.tuitions)?.value ?? '')
+  var tuitionInfo = resolveTuition(item)
   var trend = item.ranks ? computeTrend(item.ranks, item.dataYears) : null
   var prob = Math.max(5, Math.min(98, Number(item.probability || 50)))
   var matchedMajorCount = Number(item.matchedMajorCount)
@@ -81,19 +82,35 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
         </p>
       )}
 
-      {(latestPlan || latestTuition) && (
-        <div className="card-meta-strip">
-          {latestPlan && (
-            <span className="meta-chip tabular-nums">
-              {latestPlan.year} 计划 <strong>{latestPlan.value}人</strong>
+      <div className="card-meta-strip">
+        {latestPlan && (
+          <span className="meta-chip tabular-nums">
+            {latestPlan.year} 计划 <strong>{latestPlan.value}人</strong>
+          </span>
+        )}
+        {tuitionInfo.known ? (
+          <span
+            className="meta-chip tabular-nums tuition-chip"
+            title={'来源：' + tuitionInfo.source + ' · 年度：' + (tuitionInfo.year ?? '—') + ' 年 · 单位：' + tuitionInfo.unit}
+          >
+            学费 <strong>{tuitionInfo.label}</strong>
+            <span className="tuition-chip-meta">
+              {tuitionInfo.year != null ? tuitionInfo.year + ' 年 · ' : ''}{tuitionInfo.unit} · 来源：{tuitionInfo.source}
             </span>
-          )}
-          {latestTuition && (
-            <span className="meta-chip tabular-nums">
-              学费 <strong>{latestTuition}</strong>
-            </span>
-          )}
-        </div>
+          </span>
+        ) : (
+          <span className="meta-chip tuition-chip tuition-chip-pending" title="未找到可靠学费数据，不按 0 元计入预算">
+            学费 <strong>待核实</strong>
+          </span>
+        )}
+      </div>
+
+      {item.groupTuition && item.groupTuition.known && (
+        <p className="group-tuition-line">
+          专业组学费区间 <strong>{item.groupTuition.label}</strong>
+          <span> · {item.groupTuition.year != null ? item.groupTuition.year + ' 年' : ''} · 来源：{item.groupTuition.source}</span>
+          {item.groupTuition.unknownCount > 0 && <span>（另 {item.groupTuition.unknownCount} 个专业待核实）</span>}
+        </p>
       )}
 
       <div className="rank-grid">

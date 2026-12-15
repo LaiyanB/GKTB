@@ -225,6 +225,7 @@ export function adaptAdmissions(rawRows, { includeDetails = false, currentYear }
         planCounts: {},
         tuitions: {},
         tuition: '',
+        tuitionYear: null,
         conflicts: [],
         hasConflict: false,
         note: '按同一招生单位和培养方向关联历年排位，选科与专业组以最新记录为准。'
@@ -232,7 +233,10 @@ export function adaptAdmissions(rawRows, { includeDetails = false, currentYear }
       if (includeDetails) item.detailsByYear = {}
       for (const row of track) {
         attachHistoricalSample(item, Number(row.year), row)
-        if (!item.tuition && item.tuitions[row.year]) item.tuition = item.tuitions[row.year]
+        if (!item.tuition && item.tuitions[row.year]) {
+          item.tuition = item.tuitions[row.year]
+          item.tuitionYear = Number(row.year)
+        }
       }
       results.push(item)
     }

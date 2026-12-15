@@ -1295,6 +1295,28 @@ input:focus, select:focus {
   margin: 0;
 }
 
+.tuition-cap-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tuition-cap-row input {
+  flex: 1;
+  min-width: 0;
+}
+.tuition-cap-unit {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tuition-cap-hint {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted-light);
+}
+
 .sidebar-fav-summary {
   display: flex;
   align-items: center;
@@ -2845,6 +2867,72 @@ input:focus, select:focus {
 .card-meta-strip .meta-chip strong {
   font-weight: 600;
   color: var(--ink-2);
+}
+
+.card-meta-strip .tuition-chip {
+  flex-wrap: wrap;
+  row-gap: 1px;
+}
+.card-meta-strip .tuition-chip-meta {
+  font-size: 10px;
+  color: var(--muted-light);
+}
+.card-meta-strip .tuition-chip-pending {
+  border-color: rgba(217, 119, 6, 0.35);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.card-meta-strip .tuition-chip-pending strong {
+  color: var(--amber);
+}
+
+.group-tuition-line {
+  margin: 0 0 9px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.group-tuition-line strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.tuition-cap-summary {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-ring);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tuition-pending-section {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px dashed rgba(217, 119, 6, 0.45);
+  border-radius: var(--radius-md);
+  background: var(--amber-soft);
+}
+.tuition-pending-head h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--amber);
+}
+.tuition-pending-head p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.tuition-pending-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.tuition-cell {
+  white-space: nowrap;
 }
 
 .rank-grid {
