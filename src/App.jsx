@@ -17,10 +17,12 @@ import {
 import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
+import { buildActiveFilterChips, clearActiveFilter as clearFilterState, DEFAULT_FILTERS } from './utils/activeFilters'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
+import ActiveFilterBar from './components/ActiveFilterBar'
 import FavoritesPage from './components/FavoritesPage'
 import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
 import StripeTopNav from './components/StripeTopNav'
@@ -41,14 +43,15 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [candidate, setCandidate] = useState(initialCandidate)
   const { subject, score } = candidate
-  const [city, setCity] = useState('不限')
-  const [major, setMajor] = useState('')
-  const [publicOnly, setPublicOnly] = useState(false)
-  const [noCoop, setNoCoop] = useState(true)
-  const [only985, setOnly985] = useState(false)
-  const [only211, setOnly211] = useState(false)
-  const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
+  const [city, setCity] = useState(DEFAULT_FILTERS.city)
+  const [major, setMajor] = useState(DEFAULT_FILTERS.major)
+  const [publicOnly, setPublicOnly] = useState(DEFAULT_FILTERS.publicOnly)
+  const [noCoop, setNoCoop] = useState(DEFAULT_FILTERS.noCoop)
+  const [only985, setOnly985] = useState(DEFAULT_FILTERS.only985)
+  const [only211, setOnly211] = useState(DEFAULT_FILTERS.only211)
+  const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(DEFAULT_FILTERS.onlyDoubleFirstClass)
   const [electives, setElectives] = useState([])
+  const [subjectTouched, setSubjectTouched] = useState(false)
   const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
   const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
@@ -470,19 +473,48 @@ export default function App() {
     } else if (preset === 'cs_ai') {
       setMajor('计算机')
     } else if (preset === 'reset') {
-      setCity('不限')
-      setMajor('')
-      setPublicOnly(false)
-      setNoCoop(true)
-      setOnly985(false)
-      setOnly211(false)
-      setOnlyDoubleFirstClass(false)
+      setCity(DEFAULT_FILTERS.city)
+      setMajor(DEFAULT_FILTERS.major)
+      setPublicOnly(DEFAULT_FILTERS.publicOnly)
+      setNoCoop(DEFAULT_FILTERS.noCoop)
+      setOnly985(DEFAULT_FILTERS.only985)
+      setOnly211(DEFAULT_FILTERS.only211)
+      setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
       setElectives([])
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
   }, [])
+
+  const handleClearFilterChip = useCallback((key) => {
+    const next = clearFilterState(
+      { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass },
+      key
+    )
+    setCity(next.city)
+    setMajor(next.major)
+    setPublicOnly(next.publicOnly)
+    setNoCoop(next.noCoop)
+    setOnly985(next.only985)
+    setOnly211(next.only211)
+    setOnlyDoubleFirstClass(next.onlyDoubleFirstClass)
+  }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+
+  const handleResetActiveFilters = useCallback(() => {
+    setCity(DEFAULT_FILTERS.city)
+    setMajor(DEFAULT_FILTERS.major)
+    setPublicOnly(DEFAULT_FILTERS.publicOnly)
+    setNoCoop(DEFAULT_FILTERS.noCoop)
+    setOnly985(DEFAULT_FILTERS.only985)
+    setOnly211(DEFAULT_FILTERS.only211)
+    setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
+  }, [])
+
+  const handleSwitchSubject = useCallback(() => {
+    setSubjectTouched(true)
+    updateCandidate({ subject: subject === 'physics' ? 'history' : 'physics' })
+  }, [subject, updateCandidate])
 
   const handleFocusSearch = useCallback(() => {
     setShowFavorites(false)
@@ -562,6 +594,10 @@ export default function App() {
     return `${Math.min(99.99, (r / targetCandidateCount) * 100).toFixed(2)}%`
   })()
 
+  const activeFilterChips = buildActiveFilterChips({
+    city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass
+  })
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -570,7 +606,7 @@ export default function App() {
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
         subject={subject}
-        setSubject={subject => updateCandidate({ subject })}
+        setSubject={subject => { setSubjectTouched(true); updateCandidate({ subject }) }}
         score={score}
         setScore={score => updateCandidate({ score })}
         rank={input}
@@ -788,6 +824,15 @@ export default function App() {
                     </div>
                     <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
+
+                  <ActiveFilterBar
+                    subject={subject}
+                    subjectTouched={subjectTouched}
+                    onSwitchSubject={handleSwitchSubject}
+                    chips={activeFilterChips}
+                    onClearChip={handleClearFilterChip}
+                    onResetFilters={handleResetActiveFilters}
+                  />
 
                   {/* Mobile Sliding Indicator Tabs */}
                   <div className="mobile-tabs" ref={mobileTabsRef}>

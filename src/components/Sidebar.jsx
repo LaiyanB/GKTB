@@ -65,7 +65,7 @@ export default function Sidebar(props) {
         <section className="panel">
           <div className="panel-title"><span>01</span><h2>考生信息</h2></div>
 
-          <label>首选科类</label>
+          <label>首选科类 <span className="subject-current-tag">当前：{subjectLabels[props.subject]}</span></label>
           <div className="stripe-segmented" ref={segRef} role="radiogroup" aria-label="科类选择">
             <div className="stripe-segmented-thumb" style={segIndicator} aria-hidden="true" />
             <button
@@ -85,6 +85,7 @@ export default function Sidebar(props) {
               历史类
             </button>
           </div>
+          <p className="subject-switch-hint">当前按「{subjectLabels[props.subject]}」推荐；科类不符请先切换，再填写排位。</p>
 
           <label>再选科目 <span className="label-sub">({props.electives.length}/2)</span></label>
           <div className="elective-checks">

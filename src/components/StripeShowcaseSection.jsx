@@ -117,7 +117,7 @@ export default function StripeShowcaseSection({
     major ? `专业：${major}` : null,
     electives.length ? `再选：${electives.join(' + ')}` : '再选：不限',
     publicOnly ? '只看公办' : null,
-    noCoop ? '排除中外合作' : null,
+    noCoop ? '已排除中外合作' : null,
     only985 ? '985' : null,
     only211 ? '211' : null,
     onlyDoubleFirstClass ? '双一流' : null
