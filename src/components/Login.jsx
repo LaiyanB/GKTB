@@ -3,6 +3,7 @@ import { Sparkles, X } from 'lucide-react'
 import { supabase } from '../supabase'
 import StripeGradientCanvas from './StripeGradientCanvas'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
+import { getDialogFocusables, nextDialogFocusIndex } from '../utils/dialogFocus'
 
 /* ========= 错误信息本地化 ========= */
 function localizeError(err) {
@@ -93,6 +94,31 @@ function useEscapeClose(active, onClose) {
   }, [active, onClose])
 }
 
+/* ========= 协议弹窗焦点管理（原生 dialog.showModal） ========= */
+function useAgreementDialogFocus(open, dialogRef, openerRef) {
+  useEffect(function () {
+    if (!open) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const opener = openerRef.current
+
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal()
+    } else if (!dialog.open) {
+      dialog.setAttribute('open', '')
+    }
+
+    // 打开后先聚焦弹窗标题（tabIndex=-1），再按 Tab 进入弹窗内的按钮。
+    const title = dialog.querySelector('[data-agreement-focus]')
+    if (title && typeof title.focus === 'function') title.focus()
+
+    return function () {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close()
+      if (opener && opener.isConnected !== false && typeof opener.focus === 'function') opener.focus()
+    }
+  }, [open, dialogRef, openerRef])
+}
+
 export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) {
   const isModal = mode === 'modal'
   const [tab, setTab] = useState('otp')
@@ -116,10 +142,12 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
   const emailCountdown = useCountdown(0)
   const tabsRef = useRef(null)
   const tabIndicatorStyle = useSlidingIndicator(tabsRef, tab)
+  const agreementDialogRef = useRef(null)
+  const agreementOpenerRef = useRef(null)
 
   useEscapeClose(showReset, function () { setShowReset(false) })
-  useEscapeClose(showAgreement, function () { setShowAgreement(false) })
   useEscapeClose(isModal && !showReset && !showAgreement, function () { if (onClose) onClose() })
+  useAgreementDialogFocus(showAgreement, agreementDialogRef, agreementOpenerRef)
 
   const firstInputRef = useRef(null)
   useEffect(function () {
@@ -247,7 +275,8 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
     if (resetMsg) setPassword('')
   }
 
-  function openAgreement(type) {
+  function openAgreement(type, trigger) {
+    agreementOpenerRef.current = trigger || null
     setAgreementType(type)
     setShowAgreement(true)
   }
@@ -255,6 +284,17 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
   function acceptAgreement() {
     try { localStorage.setItem(AGREEMENT_KEY, '1') } catch (e) {}
     setShowAgreement(false)
+  }
+
+  function handleAgreementKeyDown(e) {
+    if (e.key === 'Escape') { e.preventDefault(); setShowAgreement(false); return }
+    if (e.key !== 'Tab') return
+    const focusables = getDialogFocusables(e.currentTarget)
+    if (focusables.length === 0) { e.preventDefault(); return }
+    const currentIndex = focusables.indexOf(document.activeElement)
+    const nextIndex = nextDialogFocusIndex(focusables.length, currentIndex, e.shiftKey)
+    e.preventDefault()
+    focusables[nextIndex].focus()
   }
 
   function resetOtp() {
@@ -427,9 +467,9 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
 
         <p className="login-agreement">
           登录即代表您已阅读并同意
-          <button type="button" className="link-btn" onClick={function () { openAgreement('terms') }}>《用户协议》</button>
+          <button type="button" className="link-btn" onClick={function (e) { openAgreement('terms', e.currentTarget) }}>《用户协议》</button>
           和
-          <button type="button" className="link-btn" onClick={function () { openAgreement('privacy') }}>《隐私政策》</button>
+          <button type="button" className="link-btn" onClick={function (e) { openAgreement('privacy', e.currentTarget) }}>《隐私政策》</button>
         </p>
       </section>
   )
@@ -488,34 +528,42 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
       )}
 
       {showAgreement && (
-        <div className="modal-backdrop" onClick={function () { setShowAgreement(false) }}>
-          <div className="modal" onClick={function (e) { e.stopPropagation() }} role="dialog" aria-modal="true" aria-labelledby="agreement-title">
-            <h3 id="agreement-title">{agreementType === 'terms' ? '用户协议' : '隐私政策'}</h3>
-            <div className="modal-body">
-              {agreementType === 'terms' ? (
-                <>
-                  <p>欢迎使用「广东省高考志愿填报指南」（以下简称"本服务"）。使用本服务即表示您同意以下条款：</p>
-                  <p><strong>1. 服务内容</strong>：本服务基于历年录取数据提供志愿筛选与风险评估参考，结果仅供参考，不构成任何录取承诺。</p>
-                  <p><strong>2. 数据来源</strong>：所有数据均来自广东省教育考试院公开资料及院校招生章程，数据可能存在滞后，请以官方公告为准。</p>
-                  <p><strong>3. 用户行为</strong>：您应妥善保管账号与密码，因密码泄露导致的损失由您自行承担。</p>
-                  <p><strong>4. 免责声明</strong>：本服务对因使用本工具产生的任何报考决策后果不承担责任。</p>
-                </>
-              ) : (
-                <>
-                  <p>我们非常重视您的隐私。本协议说明我们如何收集、使用和保护您的个人信息：</p>
-                  <p><strong>1. 收集信息</strong>：仅在注册时收集您提供的邮箱，用于身份验证和收藏同步。</p>
-                  <p><strong>2. 使用方式</strong>：所收集信息仅用于为您提供志愿填报相关服务，不会用于商业广告或转售给第三方。</p>
-                  <p><strong>3. 数据存储</strong>：账号与收藏数据存储于 Supabase 云服务（境外服务器），采用业界标准的加密传输与访问控制。</p>
-                  <p><strong>4. 您的权利</strong>：您可随时通过注销账号要求删除所有个人数据。</p>
-                </>
-              )}
-            </div>
-            <div className="modal-actions">
-              <button type="button" className="stripe-cta-secondary" onClick={function () { setShowAgreement(false) }}>关闭</button>
-              <button type="button" className="stripe-cta-primary" onClick={acceptAgreement}><span>我已阅读并同意</span><HoverArrow /></button>
-            </div>
+        <dialog
+          ref={agreementDialogRef}
+          className="modal modal-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="agreement-title"
+          aria-describedby="agreement-body"
+          onCancel={function (e) { e.preventDefault(); setShowAgreement(false) }}
+          onClick={function (e) { if (e.target === e.currentTarget) setShowAgreement(false) }}
+          onKeyDown={handleAgreementKeyDown}
+        >
+          <h3 id="agreement-title" tabIndex={-1} data-agreement-focus="true">{agreementType === 'terms' ? '用户协议' : '隐私政策'}</h3>
+          <div id="agreement-body" className="modal-body">
+            {agreementType === 'terms' ? (
+              <>
+                <p>欢迎使用「广东省高考志愿填报指南」（以下简称"本服务"）。使用本服务即表示您同意以下条款：</p>
+                <p><strong>1. 服务内容</strong>：本服务基于历年录取数据提供志愿筛选与风险评估参考，结果仅供参考，不构成任何录取承诺。</p>
+                <p><strong>2. 数据来源</strong>：所有数据均来自广东省教育考试院公开资料及院校招生章程，数据可能存在滞后，请以官方公告为准。</p>
+                <p><strong>3. 用户行为</strong>：您应妥善保管账号与密码，因密码泄露导致的损失由您自行承担。</p>
+                <p><strong>4. 免责声明</strong>：本服务对因使用本工具产生的任何报考决策后果不承担责任。</p>
+              </>
+            ) : (
+              <>
+                <p>我们非常重视您的隐私。本协议说明我们如何收集、使用和保护您的个人信息：</p>
+                <p><strong>1. 收集信息</strong>：仅在注册时收集您提供的邮箱，用于身份验证和收藏同步。</p>
+                <p><strong>2. 使用方式</strong>：所收集信息仅用于为您提供志愿填报相关服务，不会用于商业广告或转售给第三方。</p>
+                <p><strong>3. 数据存储</strong>：账号与收藏数据存储于 Supabase 云服务（境外服务器），采用业界标准的加密传输与访问控制。</p>
+                <p><strong>4. 您的权利</strong>：您可随时通过注销账号要求删除所有个人数据。</p>
+              </>
+            )}
           </div>
-        </div>
+          <div className="modal-actions">
+            <button type="button" className="stripe-cta-secondary" onClick={function () { setShowAgreement(false) }}>关闭</button>
+            <button type="button" className="stripe-cta-primary" onClick={acceptAgreement}><span>我已阅读并同意</span><HoverArrow /></button>
+          </div>
+        </dialog>
       )}
     </>
   )
