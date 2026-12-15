@@ -7,7 +7,10 @@ import {
   searchCityFilterIndex
 } from '../utils/cityFilter'
 
-export default function CityFilter({ cityIndex, value, onChange }) {
+const EMPTY_CITY_INDEX = { totalCities: 0, provinceCount: 0, totalSchools: 0, provinces: [], byCity: new Map() }
+
+export default function CityFilter({ cityIndex: rawCityIndex, value, onChange }) {
+  var cityIndex = rawCityIndex || EMPTY_CITY_INDEX
   var selected = Array.isArray(value) ? value : []
   var [open, setOpen] = useState(false)
   var [query, setQuery] = useState('')

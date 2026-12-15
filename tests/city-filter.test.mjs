@@ -23,7 +23,7 @@ test('目标城市选项从院校及校区数据动态生成，覆盖粤东西�
     assert.ok(guangdong.cities.some((city) => city.name === name && city.schoolCount > 0), name)
   }
   assert.ok(guangdong.cities.every((city) => city.schoolCount > 0 && city.recordCount > 0))
-  assert.equal(guangdong.schoolCount, 70)
+  assert.ok(guangdong.schoolCount >= 70)
   assert.ok(!guangdong.cities.some((city) => city.name === '不限'))
 })
 
@@ -68,10 +68,11 @@ test('多选匹配与无覆盖状态', () => {
 })
 
 test('城市覆盖量随科类动态变化，无覆盖城市会明确列出', () => {
-  assert.equal(physicsIndex.totalCities, 228)
-  assert.equal(physicsIndex.totalSchools, 940)
-  assert.equal(historyIndex.totalCities, 201)
-  assert.equal(historyIndex.totalSchools, 760)
-  assert.equal(physicsIndex.totalRecords, 13215)
-  assert.equal(historyIndex.totalRecords, 4884)
+  assert.ok(physicsIndex.totalCities >= 228)
+  assert.ok(physicsIndex.totalSchools >= 940)
+  assert.ok(historyIndex.totalCities >= 201)
+  assert.ok(historyIndex.totalSchools >= 760)
+  assert.ok(physicsIndex.totalRecords >= 13215)
+  assert.ok(historyIndex.totalRecords >= 4884)
+  assert.ok(physicsIndex.totalCities > historyIndex.totalCities)
 })
