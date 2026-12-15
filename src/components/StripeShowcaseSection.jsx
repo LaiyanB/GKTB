@@ -5,6 +5,7 @@ import RecommendationEmptyState from './RecommendationEmptyState'
 import { formatNumber } from '../utils/predict'
 import { subjectLabels } from '../data'
 import { formatCitySelectionSummary } from '../utils/cityFilter'
+import { auditVolunteerList, MAX_VOLUNTEERS } from '../utils/volunteerAudit'
 
 const STEPS = [
   {
@@ -68,7 +69,8 @@ export default function StripeShowcaseSection({
   tuitionCap,
   grouped,
   statusLabel,
-  favorites,
+  favorites = [],
+  follows = [],
   favoritesSummary,
   emptyState,
   onResetFilters,
@@ -327,34 +329,89 @@ export default function StripeShowcaseSection({
               {/* Stage 3: Draft Orchestration */}
               <div className={`stripe-stage-pane ${activeStep === 3 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 3}>
                 <div className="stripe-stage-kicker">我的云端志愿草案队列</div>
-                {favoritesSummary.message ? (
-                  <div className="stripe-stage-empty" role="status">{favoritesSummary.message}</div>
-                ) : favoritesSummary.count === 0 ? (
-                  <div className="stripe-stage-empty">
-                    <p>当前尚未添加专业组。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
-                    <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
-                      <span>浏览推荐院校</span>
-                      <HoverArrow />
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="stripe-stage-draft-list">
-                      {favorites.slice(0, 4).map((f, idx) => (
-                        <div key={`${f.school}-${f.major}-${idx}`} className="stripe-stage-draft-item">
-                          <span className="stripe-draft-num">{idx + 1}</span>
-                          <span className={`badge ${f.level || '未分档'}`}>{f.level || '未分档'}</span>
-                          <span className="stripe-draft-name">{f.school}</span>
-                          <span className="stripe-draft-major">{f.groupCode} 组 · {f.major}</span>
+                {(() => {
+                  const safeFavorites = Array.isArray(favorites) ? favorites : []
+                  const safeFollows = Array.isArray(follows) ? follows : []
+                  // 与完整志愿清单共用同一套类型识别与分档判定，杜绝首页私自赋予「稳」或虚构「综合专业组」。
+                  const draftAudit = auditVolunteerList(safeFavorites, 'balanced', rank)
+                  const groupEntries = draftAudit.entries.filter((entry) => entry.slot !== null)
+                  const followEntries = [
+                    ...safeFollows,
+                    ...draftAudit.entries.filter((entry) => entry.slot === null)
+                  ]
+                  const summary = favoritesSummary || { count: groupEntries.length, message: null }
+                  const validTierSet = new Set(['冲', '稳', '保'])
+
+                  if (summary.message) {
+                    return <div className="stripe-stage-empty" role="status">{summary.message}</div>
+                  }
+                  if (groupEntries.length === 0 && followEntries.length === 0) {
+                    return (
+                      <div className="stripe-stage-empty">
+                        <p>当前尚未添加专业组。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
+                        <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
+                          <span>浏览推荐院校</span>
+                          <HoverArrow />
+                        </button>
+                      </div>
+                    )
+                  }
+                  return (
+                    <>
+                      {(!draftAudit.canAssess || groupEntries.length === 0) && (
+                        <p className="stripe-draft-status" role="status">
+                          {groupEntries.length === 0
+                            ? `暂无法评估：当前仅有 ${followEntries.length} 条院校收藏，尚未选择专业组（不计入 ${MAX_VOLUNTEERS} 个有效志愿）。`
+                            : `暂无法评估：${draftAudit.reasons.join('；')}。`}
+                        </p>
+                      )}
+                      {groupEntries.length > 0 ? (
+                        <div className="stripe-stage-draft-list">
+                          {groupEntries.slice(0, 4).map((f, idx) => {
+                            const hasTier = validTierSet.has(f.level)
+                            const groupLabel = f.groupCode || f.group
+                            return (
+                              <div key={f.favoriteKey || `${f.school}-${f.major}-${idx}`} className="stripe-stage-draft-item">
+                                <span className="stripe-draft-num">{f.slot}</span>
+                                <span className={`badge ${hasTier ? f.level : 'badge-neutral'}`}>
+                                  {hasTier ? f.level : '暂无法评估'}
+                                </span>
+                                <span className="stripe-draft-name">{f.displaySchool || f.school}</span>
+                                <span className="stripe-draft-major">
+                                  {groupLabel ? `${groupLabel} 组` : '未选专业组'}{f.major ? ` · ${f.major}` : ''}
+                                </span>
+                              </div>
+                            )
+                          })}
                         </div>
-                      ))}
-                    </div>
-                    <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onOpenFavorites}>
-                      <span>打开完整志愿清单 ({favoritesSummary.count})</span>
-                      <HoverArrow />
-                    </button>
-                  </>
-                )}
+                      ) : (
+                        <div className="stripe-stage-draft-list">
+                          {followEntries.slice(0, 4).map((f, idx) => (
+                            <div key={f.favoriteKey || `${f.school}-follow-${idx}`} className="stripe-stage-draft-item is-follow">
+                              <span className="stripe-draft-num">—</span>
+                              <span className="badge badge-neutral">院校收藏</span>
+                              <span className="stripe-draft-name">{f.displaySchool || f.school}</span>
+                              <span className="stripe-draft-major">院校收藏 · 未选专业组</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {groupEntries.length > 0 && followEntries.length > 0 && (
+                        <p className="stripe-draft-follow-note">
+                          另有 {followEntries.length} 条院校收藏（未选专业组，不计入 {MAX_VOLUNTEERS} 个有效志愿）
+                        </p>
+                      )}
+                      <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onOpenFavorites}>
+                        <span>
+                          {groupEntries.length > 0
+                            ? `打开完整志愿清单 (${groupEntries.length}/${MAX_VOLUNTEERS})`
+                            : `管理志愿清单（已选 0 组 · 关注 ${followEntries.length} 所）`}
+                        </span>
+                        <HoverArrow />
+                      </button>
+                    </>
+                  )
+                })()}
               </div>
             </div>
           </div>
