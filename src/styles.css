@@ -4095,3 +4095,32 @@ tr:last-child td { border-bottom: none; }
     scroll-behavior: auto !important;
   }
 }
+
+/* 学历层次 / 录取批次筛选 */
+.admission-data-hint {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.tag-admission-batch {
+  background: rgba(5, 150, 105, 0.08) !important;
+  border-color: rgba(5, 150, 105, 0.26) !important;
+  color: #047857 !important;
+}
+
+.result-card-safe-meta {
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--emerald);
+  border-radius: var(--radius-sm);
+  background: rgba(5, 150, 105, 0.06);
+  color: var(--emerald);
+  font-size: 11px;
+  line-height: 1.45;
+}

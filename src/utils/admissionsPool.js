@@ -1,12 +1,14 @@
 // 与审核过的 admissions.json 同步更新。按科类、年份分别核对，防止总数相同但年份缺失。
-// 仅统计通过下方规则的记录。
+// 仅统计通过下方规则的记录。本科层次包含「本科批」与「本科提前批」两个批次（专科批不在本池内）。
 const expectedCounts = {
-  physics: { 2021: 10713, 2022: 11400, 2023: 12286, 2024: 13215 },
-  history: { 2021: 4542, 2022: 4698, 2023: 5015, 2024: 4884 }
+  physics: { 2021: 10716, 2022: 12234, 2023: 12286, 2024: 13215 },
+  history: { 2021: 4546, 2022: 5103, 2023: 5015, 2024: 4884 }
 }
 
+export const UNDERGRADUATE_BATCHES = ['本科批', '本科提前批']
+
 export function isUndergraduateMajor(row) {
-  if (row?.batch !== '本科批' || !['physics', 'history'].includes(row.subject)) return false
+  if (!UNDERGRADUATE_BATCHES.includes(row?.batch) || !['physics', 'history'].includes(row.subject)) return false
   if (row.record_level != null && row.record_level !== 'major') return false
   const major = String(row.major || '').replace(/\s/g, '')
   // 投档表有带换行、非数字组号的「专业组育 211」，不能只匹配纯数字。

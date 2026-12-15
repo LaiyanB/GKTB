@@ -9,6 +9,13 @@ import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import { clearCandidateInfo, PREFERENCE_FILTER_DEFAULTS } from './utils/filterScope'
 import { buildCityFilterIndex, getUncoveredCities, matchesCitySelection } from './utils/cityFilter'
 import {
+  countAdmissionBatches,
+  countAdmissionLevels,
+  matchesAdmissionBatch,
+  matchesAdmissionLevel,
+  missingAdmissionDataMessage
+} from './utils/admissionLevels'
+import {
   buildFavoriteKey,
   getFavoritesSummary,
   isSameFavorite,
@@ -68,6 +75,8 @@ export default function App() {
   const [only985, setOnly985] = useState(DEFAULT_FILTERS.only985)
   const [only211, setOnly211] = useState(DEFAULT_FILTERS.only211)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(DEFAULT_FILTERS.onlyDoubleFirstClass)
+  const [admissionLevel, setAdmissionLevel] = useState('本科')
+  const [admissionBatch, setAdmissionBatch] = useState('本科批')
   const [subjectTouched, setSubjectTouched] = useState(false)
   const [user, setUser] = useState(null)
   const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
@@ -202,12 +211,31 @@ export default function App() {
     () => getUncoveredCities(cityIndex, cityFilter),
     [cityIndex, cityFilter]
   )
+
+  // 学历层次 / 批次的数据可用量：用于区分「筛选无结果」和「库里还没有该类数据」
+  const admissionDataCounts = useMemo(() => {
+    const activeRecords = sourceRecords.filter((item) => item.isCurrentActive !== false)
+    return {
+      levels: countAdmissionLevels(activeRecords),
+      batches: countAdmissionBatches(activeRecords)
+    }
+  }, [sourceRecords])
+  const admissionDataNotice = offline.status === 'ready'
+    ? missingAdmissionDataMessage({
+      level: admissionLevel,
+      batch: admissionBatch,
+      levelCounts: admissionDataCounts.levels,
+      batchCounts: admissionDataCounts.batches
+    })
+    : ''
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
     return sourceRecords
       .filter((item) => item.isCurrentActive !== false)
       .filter((item) => item.subject === subject)
+      .filter((item) => matchesAdmissionLevel(item, admissionLevel))
+      .filter((item) => matchesAdmissionBatch(item, admissionBatch))
       .filter((item) => matchesCitySelection(item, cityFilter))
       .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
       .filter((item) => matchesElectives(item.requirement, electives))
@@ -219,7 +247,7 @@ export default function App() {
       .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, cityFilter, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+  }, [sourceRecords, subject, admissionLevel, admissionBatch, cityFilter, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -411,6 +439,8 @@ export default function App() {
       setOnly985(DEFAULT_FILTERS.only985)
       setOnly211(DEFAULT_FILTERS.only211)
       setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
+      setAdmissionLevel('本科')
+      setAdmissionBatch('本科批')
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -558,6 +588,13 @@ export default function App() {
         setOnly211={setOnly211}
         onlyDoubleFirstClass={onlyDoubleFirstClass}
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
+        admissionLevel={admissionLevel}
+        setAdmissionLevel={setAdmissionLevel}
+        admissionBatch={admissionBatch}
+        setAdmissionBatch={setAdmissionBatch}
+        admissionLevelCounts={admissionDataCounts.levels}
+        admissionBatchCounts={admissionDataCounts.batches}
+        admissionDataNotice={admissionDataNotice}
         electives={electives}
         setElectives={electives => updateCandidate({ electives })}
         candidateStatus={candidateStatus}
@@ -855,8 +892,14 @@ export default function App() {
                     </div>
                   )}
 
+                  {admissionDataNotice && (
+                    <div className="empty-state-box admission-data-box" role="status" style={{ marginBottom: '16px' }}>
+                      <p className="empty-text">{admissionDataNotice}</p>
+                    </div>
+                  )}
+
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
-                  {counts.total > 0 && <div className="result-grid">
+                  {counts.total > 0 && !admissionDataNotice && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
@@ -885,6 +928,8 @@ export default function App() {
                   only985={only985}
                   only211={only211}
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
+                  admissionLevel={admissionLevel}
+                  admissionBatch={admissionBatch}
                   grouped={grouped}
                   statusLabel={counts.label}
                   favorites={volunteers}

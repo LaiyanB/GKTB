@@ -7,7 +7,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 const TIER_DESC = {
   冲: '高于当前排位 · 冲刺参考',
   稳: '吻合预测位次 · 相对稳妥参考',
-  保: '低于当前排位 · 相对低风险参考'
+  保: '低于当前排位 · 相对低风险参考 · 标注学历层次与往年排位'
 }
 
 const TIER_HINTS = {
