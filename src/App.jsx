@@ -437,9 +437,10 @@ export default function App() {
     })
   }
 
-  // 收藏保存的是当时的档位，体检和排序须使用当前位次与科类。
+  // 收藏保存的是当时的档位，体检、首页草案预览和排序须使用当前位次与科类。
   const currentFavorites = useMemo(() => favorites.map(item => {
-    if (item.kind === 'school' || !item.level) return item
+    if (item.kind === 'school') return { ...item, level: null }
+    if (!rank) return { ...item, level: null }
     const { level } = classifyRecord(rank, item.predictedRank, rankToScoreFor(item.subject))
     return { ...item, level }
   }), [favorites, rank, rankToScoreFor])
@@ -1229,7 +1230,8 @@ export default function App() {
                   tuitionCap={tuitionCap}
                   grouped={grouped}
                   statusLabel={counts.label}
-                  favorites={volunteers}
+                  favorites={currentVolunteers}
+                  follows={follows}
                   favoritesSummary={favoritesSummary}
                   emptyState={emptyState}
                   onResetFilters={handleResetFilters}

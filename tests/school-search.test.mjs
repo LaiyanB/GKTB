@@ -53,3 +53,44 @@ test('院校卡片元信息：数据年份、批次、办学性质、学费区�
   assert.equal(zj.school_type, '民办')
   assert.ok(zj.tuition_range)
 })
+
+test('地名加「市」与简称召回相同的本地院校（#77）', () => {
+  for (const city of ['深圳', '广州', '湛江', '珠海', '东莞', '惠州', '韶关', '中山', '江门']) {
+    const expectedLocal = summary.filter((s) => s.city === city).map((s) => s.school).sort()
+    const withSuffix = searchSchools(summary, `${city}市`).map((r) => r.school.school).sort()
+    assert.deepEqual(withSuffix, expectedLocal, `${city}市 应召回全部本地院校`)
+
+    const shortNames = new Set(searchSchools(summary, city).map((r) => r.school.school))
+    for (const schoolName of expectedLocal) {
+      assert.ok(shortNames.has(schoolName), `${city} 应包含 ${schoolName}`)
+    }
+  }
+
+  // 省级官方后缀也能正常召回
+  const gd = searchSchools(summary, '广东').filter((r) => r.school.province === '广东').map((r) => r.school.school).sort()
+  const gdProvince = searchSchools(summary, '广东省').map((r) => r.school.school).sort()
+  assert.deepEqual(gdProvince, gd)
+})
+
+test('全半角括号、空格与无括号写法等价命中对应校区，且不同校区不合并（#77）', () => {
+  for (const q of [
+    '哈尔滨工业大学（深圳）',
+    '哈尔滨工业大学(深圳)',
+    '哈尔滨工业大学 深圳',
+    '哈尔滨工业大学深圳',
+    '哈尔滨工业大学【深圳】'
+  ]) {
+    const names = searchSchools(summary, q).map((r) => r.school.school)
+    assert.deepEqual(names, ['哈尔滨工业大学（深圳）'], `查询「${q}」应仅命中深圳校区`)
+  }
+
+  for (const q of [
+    '哈尔滨工业大学（威海）',
+    '哈尔滨工业大学(威海)',
+    '哈尔滨工业大学 威海',
+    '哈尔滨工业大学威海'
+  ]) {
+    const names = searchSchools(summary, q).map((r) => r.school.school)
+    assert.deepEqual(names, ['哈尔滨工业大学（威海）'], `查询「${q}」应仅命中威海校区`)
+  }
+})

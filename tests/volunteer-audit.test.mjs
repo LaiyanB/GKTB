@@ -299,3 +299,83 @@ test('工作台对游客和登录用户都明确显示缺失项，不误报合�
   assert.match(render(groups, 15000, true), /✓ 当前志愿梯度结构合理/)
   assert.match(render(groups.map(item => ({ ...item, level: '冲' })), 15000, true), /滑档风险极高/)
 })
+
+test('首页 04 志愿草案队列与完整清单一致：院校收藏和空位次绝不误标稳档或综合专业组（#76）', async t => {
+  const { createServer } = await import('vite')
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  })
+  t.after(() => server.close())
+  const { default: StripeShowcaseSection } = await server.ssrLoadModule('/src/components/StripeShowcaseSection.jsx')
+  const { default: FavoritesPage } = await server.ssrLoadModule('/src/components/FavoritesPage.jsx')
+
+  const baseShowcaseProps = {
+    subject: 'physics',
+    reference: { year: 2024 },
+    score: '',
+    rank: null,
+    city: [],
+    major: '',
+    electives: [],
+    publicOnly: false,
+    noCoop: false,
+    only985: false,
+    only211: false,
+    onlyDoubleFirstClass: false,
+    admissionLevel: '本科',
+    admissionBatch: '本科批',
+    tuitionCap: '',
+    grouped: { 冲: [], 稳: [], 保: [] },
+    statusLabel: ''
+  }
+
+  // 场景 1：仅收藏两所院校（肇庆学院、岭南师范学院）且清空位次
+  const schoolFollows = [
+    { school: '肇庆学院', displaySchool: '肇庆学院', kind: 'school', favoriteKey: 'school::肇庆学院' },
+    { school: '岭南师范学院', displaySchool: '岭南师范学院', kind: 'school', favoriteKey: 'school::岭南师范学院' }
+  ]
+  const showcaseFollowHtml = renderToStaticMarkup(createElement(StripeShowcaseSection, {
+    ...baseShowcaseProps,
+    favorites: [],
+    follows: schoolFollows,
+    favoritesSummary: { count: 0, message: null }
+  }))
+  const favoritesFollowHtml = renderToStaticMarkup(createElement(FavoritesPage, {
+    favorites: [],
+    follows: schoolFollows,
+    candidateSummary: { rank: null },
+    isLoggedIn: true
+  }))
+  for (const html of [showcaseFollowHtml, favoritesFollowHtml]) {
+    assert.match(html, /暂无法评估/)
+    assert.match(html, /肇庆学院/)
+    assert.match(html, /岭南师范学院/)
+    assert.doesNotMatch(html, /综合专业组/)
+    assert.doesNotMatch(html, /badge 稳/)
+  }
+  assert.match(showcaseFollowHtml, /院校收藏 · 未选专业组/)
+  assert.match(showcaseFollowHtml, /已选 0 组 · 关注 2 所/)
+
+  // 场景 2：哪怕旧调用方误把 kind='school' 塞进 favorites，首页 04 也不得标为「稳」或计入有效志愿
+  const mixedShowcaseHtml = renderToStaticMarkup(createElement(StripeShowcaseSection, {
+    ...baseShowcaseProps,
+    favorites: schoolFollows,
+    follows: []
+  }))
+  assert.match(mixedShowcaseHtml, /院校收藏 · 未选专业组/)
+  assert.doesNotMatch(mixedShowcaseHtml, /badge 稳|综合专业组|打开完整志愿清单 \(2\)/)
+
+  // 场景 3：专业组志愿保留了旧缓存 level='稳'，但当前位次已清空 → 首页 04 必须降级为中性「暂无法评估」
+  const staleGroup = { ...makeItem(1, '稳'), groupCode: '201', favoriteKey: 'group::2026::physics::测试院校1::201' }
+  const staleShowcaseHtml = renderToStaticMarkup(createElement(StripeShowcaseSection, {
+    ...baseShowcaseProps,
+    favorites: [staleGroup],
+    follows: [],
+    favoritesSummary: { count: 1, message: null }
+  }))
+  assert.match(staleShowcaseHtml, /badge-neutral">暂无法评估/)
+  assert.doesNotMatch(staleShowcaseHtml, /class="badge 稳"/)
+})
