@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'r
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
 import { searchSchools, summarizeRequirements } from '../utils/schoolSearch'
+import { SCHOOL_SEARCH_LISTBOX_ID, schoolSearchOptionId, resolveSchoolSearchKeyAction } from '../utils/schoolSearchKeyboard'
 import { HoverArrow } from './StripePrimitives'
 
 
@@ -272,7 +273,7 @@ function latestSubjectEntry(subjectObj) {
   return { year: years[0], data: subjectObj[String(years[0])] }
 }
 
-function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType }) {
+function SchoolResultItem({ school, index, activeIndex, onSelect, onFavorite, isFavorited, onHover, matchType }) {
   var schoolFavPayload = { ...school, kind: 'school', displaySchool: school.school }
   var favorited = isFavorited ? isFavorited(schoolFavPayload) : false
   var subjKeys = Object.keys(school.subjects || {})
@@ -281,14 +282,26 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType
   var physicsEntry = hasPhy && latestSubjectEntry(school.subjects.physics)
   var historyEntry = hasHis && latestSubjectEntry(school.subjects.history)
   var requirementText = summarizeRequirements(school.requirements)
+  var active = index === activeIndex
 
   return (
-    <div className="sch-result-item" onClick={function () { onSelect(school) }}>
+    <li
+      id={schoolSearchOptionId(index)}
+      role="option"
+      aria-selected={active}
+      className={'sch-result-item' + (active ? ' is-active' : '')}
+      onMouseEnter={function () { if (onHover) onHover(index) }}
+      onClick={function () { onSelect(school) }}
+    >
       <div className="sch-result-top">
-        <div className="sch-result-title-wrap">
+        <button
+          type="button"
+          className="sch-result-title-wrap sch-result-open"
+          onClick={function (e) { e.stopPropagation(); onSelect(school) }}
+        >
           <strong>{school.school}</strong>
           <HoverArrow size={0.85} />
-        </div>
+        </button>
         <div className="sch-result-top-right">
           {onFavorite && (
             <button
@@ -296,6 +309,7 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType
               className={'fav-btn-sm fav-action' + (favorited ? ' favorited' : '')}
               onClick={function (e) { e.stopPropagation(); onFavorite(schoolFavPayload) }}
               aria-pressed={favorited}
+              aria-label={(favorited ? '取消关注 ' : '关注 ') + school.school}
               title={favorited ? '取消院校关注' : '关注院校，不占志愿名额。点击校名选择专业组'}
             >
               {favorited ? '★ 已关注' : '☆ 关注'}
@@ -326,22 +340,60 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited, matchType
           {requirementText && <span>选科要求 {requirementText}</span>}
         </div>
       )}
-    </div>
+    </li>
   )
 }
 
 export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFavorited }) {
   var [query, setQuery] = useState('')
   var inputRef = useRef(null)
+  var [activeIndex, setActiveIndex] = useState(-1)
+  var [dismissed, setDismissed] = useState(false)
   var deferredQuery = useDeferredValue(query)
 
   var results = useMemo(function () {
     return searchSchools(schools || [], deferredQuery)
   }, [deferredQuery, schools])
 
+  var listboxOpen = results.length > 0 && !dismissed
+  var safeActiveIndex = activeIndex >= 0 && activeIndex < results.length ? activeIndex : -1
+
+  useEffect(function () {
+    setActiveIndex(-1)
+    setDismissed(false)
+  }, [deferredQuery])
+
+  useEffect(function () {
+    if (safeActiveIndex < 0) return
+    var option = document.getElementById(schoolSearchOptionId(safeActiveIndex))
+    if (option && option.scrollIntoView) option.scrollIntoView({ block: 'nearest' })
+  }, [safeActiveIndex])
+
   function handleSelect(school) {
     setQuery('')
+    setActiveIndex(-1)
+    setDismissed(false)
     if (onSelectSchool) onSelectSchool(school)
+  }
+
+  function handleInputKeyDown(e) {
+    var action = resolveSchoolSearchKeyAction(e.key, {
+      expanded: listboxOpen,
+      activeIndex: safeActiveIndex,
+      optionCount: results.length
+    })
+    if (action.type === 'none') return
+    e.preventDefault()
+    if (action.type === 'move') {
+      setActiveIndex(action.index)
+      setDismissed(false)
+    } else if (action.type === 'select') {
+      var chosen = results[action.index]
+      if (chosen) handleSelect(chosen.school || chosen)
+    } else if (action.type === 'close') {
+      setActiveIndex(-1)
+      setDismissed(true)
+    }
   }
 
   return (
@@ -353,9 +405,17 @@ export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFa
           ref={inputRef}
           className="sch-input"
           type="text"
+          role="combobox"
+          aria-expanded={listboxOpen}
+          aria-controls={SCHOOL_SEARCH_LISTBOX_ID}
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-activedescendant={listboxOpen && safeActiveIndex >= 0 ? schoolSearchOptionId(safeActiveIndex) : undefined}
+          autoComplete="off"
           placeholder="快速检索全国在粤招生院校（按 / 快捷聚焦，例如：中山大学、华南理工、深圳大学；也可输入城市：湛江）…"
           value={query}
-          onChange={function (e) { setQuery(e.target.value) }}
+          onChange={function (e) { setQuery(e.target.value); setActiveIndex(-1); setDismissed(false) }}
+          onKeyDown={handleInputKeyDown}
         />
         {query ? (
           <button type="button" className="sch-clear-btn" onClick={() => setQuery('')} aria-label="清除搜索">
@@ -365,24 +425,41 @@ export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFa
           <kbd className="sch-kbd">/</kbd>
         )}
 
-        {!schools && query && <div className="sch-results"><p className="sch-loading">正在检索院校索引…</p></div>}
+        {!schools && query && <div className="sch-results" role="status"><p className="sch-loading">正在检索院校索引…</p></div>}
 
         {schools?.length === 0 && query && (
-          <div className="sch-results"><p className="sch-empty">院校索引加载失败，请刷新后再试。</p></div>
+          <div className="sch-results" role="status"><p className="sch-empty">院校索引加载失败，请刷新后再试。</p></div>
         )}
 
         {schools?.length > 0 && deferredQuery && results.length === 0 && (
-          <div className="sch-results">
+          <div className="sch-results" role="status">
             <p className="sch-empty">未找到匹配「{deferredQuery}」的院校</p>
           </div>
         )}
 
-        {results.length > 0 && (
-          <div className="sch-results">
-            {results.map(function (r) {
-              return <SchoolResultItem key={r.school.school} school={r.school} matchType={r.matchType} onSelect={handleSelect} onFavorite={onFavorite} isFavorited={isFavorited} />
+        {listboxOpen && (
+          <ul
+            id={SCHOOL_SEARCH_LISTBOX_ID}
+            className="sch-results"
+            role="listbox"
+            aria-label="院校检索候选"
+          >
+            {results.map(function (r, i) {
+              return (
+                <SchoolResultItem
+                  key={r.school.school}
+                  school={r.school}
+                  matchType={r.matchType}
+                  index={i}
+                  activeIndex={safeActiveIndex}
+                  onSelect={handleSelect}
+                  onFavorite={onFavorite}
+                  isFavorited={isFavorited}
+                  onHover={setActiveIndex}
+                />
+              )
             })}
-          </div>
+          </ul>
         )}
       </div>
     </div>
