@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Static check (no-undef)
+        run: npm run lint
+
       - name: Admissions regression
         run: node --test tests/*.test.mjs
 

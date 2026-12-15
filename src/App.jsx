@@ -971,7 +971,7 @@ export default function App() {
                   subject={subject}
                   setSubject={subject => updateCandidate({ subject })}
                   electives={electives}
-                  setElectives={setElectives}
+                  setElectives={electives => updateCandidate({ electives })}
                   score={score}
                   setScore={score => updateCandidate({ score })}
                   rankInput={input}
