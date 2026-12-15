@@ -1,6 +1,7 @@
 import { DEFAULT_TARGET_YEAR } from './predict.js'
 
 export const MAX_VOLUNTEERS = 45
+const MIN_TIERED_GROUPS = 5
 
 export const STRATEGY_PROFILES = {
   balanced: {
@@ -70,23 +71,60 @@ function formatVolunteerLabel(item) {
   return detail ? `${school}（${detail}）` : school
 }
 
+function isValidRank(value) {
+  return (typeof value === 'number' || typeof value === 'string') &&
+    /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0
+}
+
+function hasGroup(item) {
+  const group = normalizeGroupCode(item?.groupCode || item?.group)
+  return item?.kind !== 'school' && Boolean(group) && !/^[-—–]+$/.test(group)
+}
+
 /**
  * 对志愿清单执行梯度健康体检
  * @param {Array} favorites
  * @param {'balanced'|'aggressive'} [strategy='balanced']
+ * @param {number|null} candidateRank 当前考生位次，不能从收藏时的档位推断
  */
-export function auditVolunteerList(favorites, strategy = 'balanced') {
-  const list = Array.isArray(favorites) ? favorites : []
+export function auditVolunteerList(favorites, strategy = 'balanced', candidateRank) {
+  const items = Array.isArray(favorites) ? favorites : []
   const profile = STRATEGY_PROFILES[strategy] || STRATEGY_PROFILES.balanced
-  const total = list.length
-
+  const hasRank = isValidRank(candidateRank)
+  let total = 0
   const counts = { chong: 0, wen: 0, bao: 0, other: 0 }
-  for (const item of list) {
-    if (item?.level === '冲') counts.chong += 1
-    else if (item?.level === '稳') counts.wen += 1
-    else if (item?.level === '保') counts.bao += 1
+  let schoolCount = 0
+  let missingGroup = 0
+  let missingPrediction = 0
+  const entries = items.map(item => {
+    if (item?.kind === 'school') {
+      schoolCount += 1
+      return { ...item, slot: null, level: null }
+    }
+    if (!hasGroup(item)) {
+      missingGroup += 1
+      return { ...item, slot: null, level: null }
+    }
+    const hasPrediction = isValidRank(item.predictedRank) && Number(item.predictedRank) < 999999
+    if (!hasPrediction) missingPrediction += 1
+    const level = hasRank && hasPrediction ? item.level : null
+    if (level === '冲') counts.chong += 1
+    else if (level === '稳') counts.wen += 1
+    else if (level === '保') counts.bao += 1
     else counts.other += 1
-  }
+    return { ...item, slot: ++total, level }
+  })
+  const list = entries.filter(entry => entry.slot !== null)
+  const missingTier = hasRank ? counts.other - missingPrediction : 0
+  const tieredCount = total - counts.other
+  const reasons = []
+  if (!hasRank) reasons.push('请填写有效的考生位次')
+  if (schoolCount) reasons.push(`${schoolCount} 条院校收藏尚未选择专业组`)
+  if (missingGroup) reasons.push(`${missingGroup} 条记录缺少专业组信息`)
+  if (missingPrediction) reasons.push(`${missingPrediction} 个专业组缺少有效预测位次`)
+  if (missingTier) reasons.push(`${missingTier} 个专业组没有冲、稳、保分档`)
+  if (tieredCount < MIN_TIERED_GROUPS) reasons.push(`梯度体检至少需要 ${MIN_TIERED_GROUPS} 个可分档专业组`)
+  const canAssess = reasons.length === 0
 
   const ratios = {
     chong: total > 0 ? counts.chong / total : 0,
@@ -108,7 +146,7 @@ export function auditVolunteerList(favorites, strategy = 'balanced') {
   }
 
   // 2. 过度激进红线（无论稳健还是进取都必须预警）与策略偏差提醒
-  if (total >= 5) {
+  if (canAssess) {
     const hitsRedline = ratios.chong > 0.5 || counts.bao < 2 || ratios.bao < 0.15
     if (hitsRedline) {
       issues.push({
@@ -143,7 +181,7 @@ export function auditVolunteerList(favorites, strategy = 'balanced') {
 
   // 3. 顺序倒挂（档位倒挂 & 同档内预测位次显著倒挂）
   const invertedPairs = []
-  for (let i = 0; i < list.length - 1; i += 1) {
+  for (let i = 0; canAssess && i < list.length - 1; i += 1) {
     const prev = list[i]
     const curr = list[i + 1]
     const prevTier = TIER_ORDER[prev?.level]
@@ -216,12 +254,17 @@ export function auditVolunteerList(favorites, strategy = 'balanced') {
   return {
     strategy: profile.key,
     profile,
+    entries,
+    schoolCount,
+    tieredCount,
+    canAssess,
+    reasons,
     total,
     maxVolunteers: MAX_VOLUNTEERS,
     counts,
     ratios,
     issues,
-    healthy: issues.length === 0
+    healthy: canAssess && issues.length === 0
   }
 }
 
@@ -252,7 +295,8 @@ export function buildVolunteerCsv(favorites, targetYear = DEFAULT_TARGET_YEAR) {
     `${year}预测排位`
   ]
 
-  const rows = list.map((item, index) => {
+  let slot = 0
+  const rows = list.map(item => {
     const levelText = item?.kind === 'school' ? '院校' : (cleanStr(item?.level) || '未分档')
     const schoolName = cleanStr(item?.displaySchool || item?.school)
     const groupName = cleanStr(item?.group || item?.groupCode)
@@ -263,7 +307,7 @@ export function buildVolunteerCsv(favorites, targetYear = DEFAULT_TARGET_YEAR) {
     const predictedText = Number.isFinite(predicted) && predicted > 0 ? String(predicted) : ''
 
     return [
-      index + 1,
+      hasGroup(item) ? ++slot : '',
       levelText,
       schoolName,
       groupName,

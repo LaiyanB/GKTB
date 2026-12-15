@@ -82,8 +82,8 @@ export default function FavoritesPage({
     : (typeof isGuest === 'boolean' ? !isGuest : false)
 
   const audit = useMemo(
-    () => auditVolunteerList(safeFavorites, strategy),
-    [safeFavorites, strategy]
+    () => auditVolunteerList(safeFavorites, strategy, candidateSummary?.rank),
+    [safeFavorites, strategy, candidateSummary?.rank]
   )
 
   const showToast = useCallback((msg) => {
@@ -139,23 +139,23 @@ export default function FavoritesPage({
   const handleCopyList = useCallback(() => {
     setExportOpen(false)
     if (!requireLogin()) return
-    const text = safeFavorites.map(function (f, i) {
+    const text = audit.entries.map(function (f) {
       const name = f.displaySchool || f.school
       const detail = f.kind === 'school'
         ? '院校收藏'
-        : (f.major ? (f.group ? `${f.group}组 · ${f.major}` : f.major) : '')
-      return `${i + 1}. ${name}${detail ? ` · ${detail}` : ''}${f.city ? `  ${f.city}` : ''}`
+        : (f.major ? (f.group || f.groupCode ? `${f.group || f.groupCode}组 · ${f.major}` : f.major) : '')
+      return `${f.slot ?? '—'}. ${name}${detail ? ` · ${detail}` : ''}${f.city ? `  ${f.city}` : ''}`
     }).join('\n')
     navigator.clipboard.writeText(text).then(
-      function () { showToast(`已复制 ${safeFavorites.length} 个志愿名单到剪贴板`) },
+      function () { showToast(`已复制 ${audit.entries.length} 条记录到剪贴板`) },
       function () { showToast('复制失败，请手动选择复制') }
     )
-  }, [safeFavorites, requireLogin, showToast])
+  }, [audit.entries, requireLogin, showToast])
 
   const handleExportCsv = useCallback(() => {
     setExportOpen(false)
     if (!requireLogin()) return
-    const csv = buildVolunteerCsv(safeFavorites, targetYear)
+    const csv = buildVolunteerCsv(audit.entries, targetYear)
     const { compact } = formatDateCompact()
     const filename = `粤志愿-志愿草表-${compact}.csv`
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
@@ -167,8 +167,8 @@ export default function FavoritesPage({
     link.click()
     document.body.removeChild(link)
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    showToast(`已导出 ${safeFavorites.length} 条志愿至 ${filename}`)
-  }, [safeFavorites, targetYear, requireLogin, showToast])
+    showToast(`已导出 ${audit.entries.length} 条记录至 ${filename}`)
+  }, [audit.entries, targetYear, requireLogin, showToast])
 
   const handlePrintSheet = useCallback(() => {
     setExportOpen(false)
@@ -222,7 +222,7 @@ export default function FavoritesPage({
         <div className="fav-empty">
           <div className="fav-empty-icon">☆</div>
           <h3>还没有添加志愿</h3>
-          <p>在推荐结果中点击院校卡片右上角的 ☆ 即可加入自选清单，支持 45 志愿梯度体检、拖拽重排与表格导出。</p>
+          <p>暂无法评估：{audit.reasons.join('；')}。请从推荐结果中添加专业组志愿。</p>
         </div>
       </section>
     )
@@ -258,7 +258,8 @@ export default function FavoritesPage({
           <div className="fav-wb-capacity">
             <div className="fav-wb-count-row">
               <span className={'fav-wb-count' + (isOverLimit ? ' over' : '')}>
-                已选 <strong className="tabular-nums">{audit.total}</strong> / {MAX_VOLUNTEERS} 个志愿
+                已选专业组 <strong className="tabular-nums">{audit.total}</strong> / {MAX_VOLUNTEERS}
+                {' · '}可分档 {audit.tieredCount} · 院校收藏 {audit.schoolCount}
               </span>
               <div className="fav-wb-tier-pills tabular-nums">
                 <span className="fav-tier-pill chong">冲 {audit.counts.chong}</span>
@@ -308,13 +309,18 @@ export default function FavoritesPage({
         </div>
 
         <div className="fav-wb-audit">
+          {!audit.canAssess && (
+            <div className="fav-audit-item info" role="status">
+              <span>暂无法评估：{audit.reasons.join('；')}。</span>
+            </div>
+          )}
           {effectiveLoggedIn ? (
             audit.healthy ? (
               <div className="fav-audit-ok" role="status">
                 <ShieldCheck size={14} aria-hidden="true" />
                 <span>✓ 当前志愿梯度结构合理</span>
               </div>
-            ) : (
+            ) : visibleIssues.length > 0 && (
               <ul className="fav-audit-list" aria-label="梯度体检提醒">
                 {visibleIssues.map((issue) => (
                   <li key={issue.id} className={'fav-audit-item ' + issue.severity}>
@@ -338,7 +344,7 @@ export default function FavoritesPage({
               <div className="fav-audit-guest-text">
                 <Lock size={13} aria-hidden="true" />
                 <span>
-                  {audit.issues.length > 0
+                  {audit.canAssess && audit.issues.length > 0
                     ? `检测到 ${audit.issues.length} 项可优化风险 · 登录后免费查看完整梯度体检`
                     : '登录后解锁完整 45 志愿表、梯度体检与云端同步'}
                 </span>
@@ -357,7 +363,7 @@ export default function FavoritesPage({
 
       {/* 工具栏保持 3 个主按钮：自动排序 | 导出志愿表 ▾ | 全部清空 */}
       <div className="fav-actions">
-        <button type="button" className="fav-action-btn" onClick={handleFixOrder}>
+        <button type="button" className="fav-action-btn" disabled={!audit.tieredCount} onClick={handleFixOrder}>
           <ArrowUpDown size={14} />
           <span>自动排序（冲→稳→保）</span>
         </button>
@@ -409,7 +415,7 @@ export default function FavoritesPage({
       </div>
 
       <div className="fav-grid">
-        {safeFavorites.map(function (item, index) {
+        {audit.entries.map(function (item, index) {
           var displayName = item.displaySchool || item.school
           var favorited = isFavorited ? isFavorited(item) : false
           var { year: latestYear, rank: latestRank } = getLatestYearAndRank(item)
@@ -426,11 +432,11 @@ export default function FavoritesPage({
             >
               <div className="fav-card-top">
                 <span className="fav-drag-handle" aria-hidden="true"><GripVertical size={14} /></span>
-                <span className="fav-card-index tabular-nums">{index + 1}</span>
+                <span className="fav-card-index tabular-nums">{item.slot ?? '—'}</span>
                 <div className="fav-card-badges">
                   {item.kind === 'school'
-                    ? <span className="badge 稳">院校</span>
-                    : <span className={'badge ' + (item.level || '稳')}>{item.level || '?'}</span>}
+                    ? <span className="badge">院校</span>
+                    : <span className={'badge ' + (item.level || '')}>{item.level || '未分档'}</span>}
                   {item.is985 && <span className="tag-985">985</span>}
                   {item.is211 && <span className="tag-211">211</span>}
                   {item.isDoubleFirstClass && <span className="tag-df">双一流</span>}
@@ -463,7 +469,7 @@ export default function FavoritesPage({
               <p className="fav-card-major">
                 {item.kind === 'school'
                   ? '院校收藏'
-                  : `${item.group ? `${item.group} 组 · ` : ''}${item.major || '综合专业组'}`}
+                  : `${item.group || item.groupCode ? `${item.group || item.groupCode} 组 · ` : ''}${item.major || '综合专业组'}`}
                 {item.city ? ` · ${item.city}` : ''}
               </p>
 
@@ -501,7 +507,7 @@ export default function FavoritesPage({
             <span>科类：{candidateSummary?.subjectLabel || '—'}</span>
             <span>分数：{candidateSummary?.score ? `${candidateSummary.score} 分` : '—'}</span>
             <span>全省排位：{candidateSummary?.rank ? formatNumber(candidateSummary.rank) : '—'}</span>
-            <span>志愿数量：{safeFavorites.length} / {MAX_VOLUNTEERS}</span>
+            <span>志愿数量：{audit.total} / {MAX_VOLUNTEERS}</span>
             <span>导出日期：{printDate}</span>
           </div>
         </div>
@@ -518,15 +524,15 @@ export default function FavoritesPage({
             </tr>
           </thead>
           <tbody>
-            {safeFavorites.map((item, index) => {
+            {audit.entries.map((item, index) => {
               const displayName = item.displaySchool || item.school
               const { rank: latestRank } = getLatestYearAndRank(item)
               return (
                 <tr key={`print-${item.favoriteKey || displayName}-${index}`}>
-                  <td>{index + 1}</td>
+                  <td>{item.slot ?? '—'}</td>
                   <td>{item.kind === 'school' ? '院校' : (item.level || '—')}</td>
                   <td>{displayName}</td>
-                  <td>{item.group || '—'}</td>
+                  <td>{item.group || item.groupCode || '—'}</td>
                   <td>{item.kind === 'school' ? '院校收藏' : (item.major || '综合专业组')}</td>
                   <td>{latestRank ? formatNumber(latestRank) : '—'}</td>
                   <td>{item.predictedRank ? formatNumber(item.predictedRank) : '—'}</td>

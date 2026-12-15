@@ -39,7 +39,7 @@ test('稳健与进取两档策略判断及红线预警', () => {
     makeItem(9, '保'),
     makeItem(10, '保')
   ]
-  const resBalanced = auditVolunteerList(balancedList, 'balanced')
+  const resBalanced = auditVolunteerList(balancedList, 'balanced', 15000)
   assert.equal(resBalanced.healthy, true)
   assert.deepEqual(resBalanced.counts, { chong: 2, wen: 5, bao: 3, other: 0 })
 
@@ -56,12 +56,12 @@ test('稳健与进取两档策略判断及红线预警', () => {
     makeItem(9, '保'),
     makeItem(10, '保')
   ]
-  const underBalanced = auditVolunteerList(aggressiveFriendly, 'balanced')
+  const underBalanced = auditVolunteerList(aggressiveFriendly, 'balanced', 15000)
   assert.equal(underBalanced.healthy, false)
   assert.equal(underBalanced.issues[0].type, 'too-aggressive')
   assert.equal(underBalanced.issues[0].severity, 'warn')
 
-  const underAggressive = auditVolunteerList(aggressiveFriendly, 'aggressive')
+  const underAggressive = auditVolunteerList(aggressiveFriendly, 'aggressive', 15000)
   assert.equal(underAggressive.healthy, true)
 
   // 进取模式下冲刺 > 50% 仍触发安全红线
@@ -77,7 +77,7 @@ test('稳健与进取两档策略判断及红线预警', () => {
     makeItem(9, '保'),
     makeItem(10, '保')
   ]
-  const redlineChong = auditVolunteerList(tooManyChong, 'aggressive')
+  const redlineChong = auditVolunteerList(tooManyChong, 'aggressive', 15000)
   assert.equal(redlineChong.healthy, false)
   assert.equal(redlineChong.issues[0].type, 'too-aggressive')
   assert.equal(redlineChong.issues[0].severity, 'danger')
@@ -96,7 +96,7 @@ test('稳健与进取两档策略判断及红线预警', () => {
     makeItem(9, '稳'),
     makeItem(10, '保')
   ]
-  const redlineBao = auditVolunteerList(tooFewBao, 'aggressive')
+  const redlineBao = auditVolunteerList(tooFewBao, 'aggressive', 15000)
   assert.equal(redlineBao.healthy, false)
   assert.equal(redlineBao.issues[0].type, 'too-aggressive')
   assert.equal(redlineBao.issues[0].severity, 'danger')
@@ -112,7 +112,7 @@ test('顺序倒挂（档位倒挂与同档位次倒挂）及容差判断', () =>
     makeItem(4, '稳'),
     makeItem(5, '保')
   ]
-  const resTier = auditVolunteerList(tierInverted, 'balanced')
+  const resTier = auditVolunteerList(tierInverted, 'balanced', 15000)
   const invTier = resTier.issues.find((i) => i.type === 'inverted-order')
   assert.ok(invTier)
   assert.equal(invTier.fixable, true)
@@ -126,7 +126,7 @@ test('顺序倒挂（档位倒挂与同档位次倒挂）及容差判断', () =>
     makeItem(4, '保', { predictedRank: 45000 }),
     makeItem(5, '保', { predictedRank: 50000 })
   ]
-  const resRank = auditVolunteerList(rankInverted, 'balanced')
+  const resRank = auditVolunteerList(rankInverted, 'balanced', 15000)
   const invRank = resRank.issues.find((i) => i.type === 'inverted-order')
   assert.ok(invRank)
   assert.equal(invRank.fixable, true)
@@ -140,7 +140,7 @@ test('顺序倒挂（档位倒挂与同档位次倒挂）及容差判断', () =>
     makeItem(4, '保', { predictedRank: 50000 }),
     makeItem(5, '保', { predictedRank: 49200 })
   ]
-  const resTiny = auditVolunteerList(tinyFluctuation, 'balanced')
+  const resTiny = auditVolunteerList(tinyFluctuation, 'balanced', 15000)
   assert.equal(resTiny.issues.some((i) => i.type === 'inverted-order'), false)
 })
 
@@ -153,7 +153,7 @@ test('重复志愿与超 45 志愿上限识别', () => {
     makeItem(4, '保', { school: '广州大学', group: '201', major: '软件工程' }),
     makeItem(5, '保', { school: '佛山大学', group: '202', major: '自动化' })
   ]
-  const resDup = auditVolunteerList(withDup, 'balanced')
+  const resDup = auditVolunteerList(withDup, 'balanced', 15000)
   const dupIssue = resDup.issues.find((i) => i.type === 'duplicate')
   assert.ok(dupIssue)
   assert.match(dupIssue.message, /第 1、3 志愿/)
@@ -163,7 +163,7 @@ test('重复志愿与超 45 志愿上限识别', () => {
     const level = i < 9 ? '冲' : i < 31 ? '稳' : '保'
     return makeItem(i + 1, level, { predictedRank: 10000 + i * 500 })
   })
-  const resOver = auditVolunteerList(overList, 'balanced')
+  const resOver = auditVolunteerList(overList, 'balanced', 15000)
   const overIssue = resOver.issues.find((i) => i.type === 'over-limit')
   assert.ok(overIssue)
   assert.equal(overIssue.severity, 'danger')
@@ -206,6 +206,99 @@ test('buildVolunteerCsv 生成 UTF-8 BOM、标准表头及安全转义', () => {
   )
   assert.equal(
     lines[2],
-    '2,院校,中山大学,,院校收藏,广州,8200,8100'
+    ',院校,中山大学,,院校收藏,广州,8200,8100'
   )
+})
+
+function assertUnavailable(audit, reason) {
+  assert.equal(audit.canAssess, false)
+  assert.equal(audit.healthy, false)
+  assert.match(audit.reasons.join('；'), reason)
+  assert.ok(audit.issues.every(issue => ['duplicate', 'over-limit'].includes(issue.type)))
+}
+
+test('没有有效考生位次时，忽略收藏中缓存的档位和倒挂顺序', () => {
+  const list = ['保', '冲', '冲', '冲', '冲'].map((level, i) => makeItem(i, level))
+  for (const rank of [undefined, null, '', 0, -1, 3.5, NaN, Infinity, '不详']) {
+    const audit = auditVolunteerList(list, 'balanced', rank)
+    assertUnavailable(audit, /有效的考生位次/)
+    assert.equal(audit.tieredCount, 0)
+    assert.ok(audit.entries.every(entry => entry.level === null))
+  }
+  assert.equal(list[0].level, '保')
+})
+
+test('院校收藏不占 45 个志愿名额，混合清单也不能给出梯度结论', () => {
+  const schools = Array.from({ length: 46 }, (_, i) => makeItem(i, '冲', { kind: 'school' }))
+  for (const size of [2, 5, 46]) {
+    const audit = auditVolunteerList(schools.slice(0, size), 'balanced', 15000)
+    assertUnavailable(audit, /院校收藏尚未选择专业组/)
+    assert.equal(audit.total, 0)
+    assert.equal(audit.schoolCount, size)
+    assert.equal(audit.tieredCount, 0)
+    assert.deepEqual(audit.issues, [])
+  }
+  const groups = ['冲', '稳', '稳', '保', '保'].map((level, i) => makeItem(i, level))
+  assert.equal(auditVolunteerList(groups, 'balanced', 15000).healthy, true)
+  const mixed = auditVolunteerList([schools[0], ...groups], 'balanced', 15000)
+  assertUnavailable(mixed, /院校收藏/)
+  assert.equal(mixed.total, 5)
+  assert.equal(mixed.tieredCount, 5)
+  assert.deepEqual(mixed.entries.map(item => item.slot), [null, 1, 2, 3, 4, 5])
+})
+
+test('冲稳保全零、缺组、缺预测或仅部分可分档时暂停两种策略的结论', () => {
+  for (const strategy of ['balanced', 'aggressive']) {
+    const zero = [null, undefined, '险', '垫', '未分档'].map((level, i) => makeItem(i, level))
+    const audit = auditVolunteerList(zero, strategy, 15000)
+    assertUnavailable(audit, /5 个专业组没有冲、稳、保分档/)
+    assert.deepEqual(audit.counts, { chong: 0, wen: 0, bao: 0, other: 5 })
+    const groups = Array.from({ length: 5 }, (_, i) => makeItem(i, '冲'))
+    assertUnavailable(auditVolunteerList(groups.slice(0, 4), strategy, 15000), /至少需要 5 个/)
+    const incomplete = [...groups, makeItem(6, '稳', { group: '—' }),
+      makeItem(7, '保', { predictedRank: null }), makeItem(8, null)]
+    const partial = auditVolunteerList(incomplete, strategy, 15000)
+    assertUnavailable(partial, /缺少专业组信息.*缺少有效预测位次.*没有冲、稳、保分档/)
+    assert.equal(partial.total, 7)
+    assert.equal(partial.tieredCount, 5)
+  }
+})
+
+test('数据不全仍检查正式志愿的超限和重复', () => {
+  const audit = auditVolunteerList(Array(46).fill(makeItem(1, null)), 'balanced', null)
+  assertUnavailable(audit, /考生位次/)
+  assert.deepEqual(audit.issues.map(issue => issue.type), ['over-limit', 'duplicate'])
+})
+
+test('工作台对游客和登录用户都明确显示缺失项，不误报合理或高危', async t => {
+  const { createServer } = await import('vite')
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  })
+  t.after(() => server.close())
+  const { default: FavoritesPage } = await server.ssrLoadModule('/src/components/FavoritesPage.jsx')
+  const render = (favorites, rank, isLoggedIn) => renderToStaticMarkup(
+    createElement(FavoritesPage, { favorites, candidateSummary: { rank }, isLoggedIn })
+  )
+  const schools = ['广东海洋大学', '岭南师范学院'].map(school => ({ school, kind: 'school' }))
+  const groups = ['冲', '稳', '稳', '保', '保'].map((level, i) => makeItem(i, level))
+  for (const loggedIn of [true, false]) {
+    for (const [items, rank, reason] of [
+      [schools, null, /考生位次.*2 条院校收藏/],
+      [schools, 15000, /2 条院校收藏/],
+      [groups, null, /考生位次/],
+      [groups.map(item => ({ ...item, level: null })), 15000, /没有冲、稳、保分档/]
+    ]) {
+      const html = render(items, rank, loggedIn)
+      assert.match(html, /暂无法评估/)
+      assert.match(html, reason)
+      assert.doesNotMatch(html, /梯度结构合理|滑档风险极高|可优化风险|fav-audit-ok/)
+      if (items === schools) assert.match(html, /aria-valuenow="0"/)
+    }
+  }
+  assert.match(render(groups, 15000, true), /✓ 当前志愿梯度结构合理/)
+  assert.match(render(groups.map(item => ({ ...item, level: '冲' })), 15000, true), /滑档风险极高/)
 })

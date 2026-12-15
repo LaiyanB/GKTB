@@ -345,19 +345,24 @@ export default function App() {
     })
   }
 
+  // 收藏保存的是当时的档位，体检和排序须使用当前位次与科类。
+  const currentFavorites = useMemo(() => favorites.map(item => {
+    if (item.kind === 'school' || !item.level) return item
+    const { level } = classifyRecord(rank, item.predictedRank, rankToScoreFor(item.subject))
+    return { ...item, level }
+  }), [favorites, rank, rankToScoreFor])
+
   function sortFavorites() {
     favoritesDirtyRef.current = true
-    setFavorites(function (current) {
-      var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
-      var copy = current.slice()
-      copy.sort(function (a, b) {
-        var la = levelOrder[a.level] ?? 9
-        var lb = levelOrder[b.level] ?? 9
-        if (la !== lb) return la - lb
-        return (a.predictedRank || 999999) - (b.predictedRank || 999999)
-      })
-      return copy
+    const levelOrder = { '冲': 0, '稳': 1, '保': 2 }
+    const order = currentFavorites.map((_, index) => index)
+    order.sort((i, j) => {
+      const a = currentFavorites[i]
+      const b = currentFavorites[j]
+      return (levelOrder[a.level] ?? 9) - (levelOrder[b.level] ?? 9)
+        || (a.predictedRank || 999999) - (b.predictedRank || 999999)
     })
+    setFavorites(order.map(index => favorites[index]))
   }
 
   function clearFavorites() {
@@ -644,7 +649,7 @@ export default function App() {
           >
             {showFavorites ? (
               <FavoritesPage
-                favorites={favorites}
+                favorites={currentFavorites}
                 isLoggedIn={Boolean(user)}
                 onRequestLogin={handleRequestLogin}
                 candidateSummary={candidateSummary}
