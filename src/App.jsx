@@ -346,12 +346,12 @@ export default function App() {
     var results = []
     bySchool.forEach(function (list) {
       var representative = pickSchoolRepresentative(list)
-      if (representative) results.push({ ...representative, matchedMajorCount: list.length })
+      if (representative) results.push({ ...representative, volunteer: groupFor(representative), matchedMajorCount: list.length })
     })
     return results.sort(function (a, b) {
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [tuitionPendingRows])
+  }, [tuitionPendingRows, groupFor])
 
   const grouped = useMemo(() => ({
     冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
@@ -958,7 +958,7 @@ export default function App() {
                     rankToScore={rankToScoreFor(subject)}
                     electives={electives}
                     groups={detailGroups}
-                    onFavorite={toggleFavorite}
+                    onFavorite={handleFavorite}
                     isFavorited={isFavorited}
                   />
                 </section>
@@ -969,11 +969,13 @@ export default function App() {
                 <MobileCandidateCard
                   cardRef={mobileCandidateRef}
                   subject={subject}
-                  setSubject={subject => updateCandidate({ subject })}
+                  setSubject={subject => { setSubjectTouched(true); updateCandidate({ subject }) }}
                   electives={electives}
-                  setElectives={setElectives}
+                  setElectives={electives => updateCandidate({ electives })}
                   score={score}
                   setScore={score => updateCandidate({ score })}
+                  scoreInvalid={scoreState === 'invalid'}
+                  scoreHint={scoreHint}
                   rankInput={input}
                   setRank={manualRank => updateCandidate({ manualRank })}
                   rank={rank}
