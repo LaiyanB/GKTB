@@ -713,12 +713,16 @@ input:focus, select:focus {
 
 .app-shell {
   min-height: 100vh;
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
   background: var(--bg);
 }
 
 .sidebar {
-  position: fixed;
+  grid-column: 1;
+  position: sticky;
   top: 0;
   left: 0;
   width: var(--sidebar-w);
@@ -1343,11 +1347,13 @@ input:focus, select:focus {
    ========================================================================== */
 
 .workspace-shell {
-  flex: 1;
+  grid-column: 2;
   min-width: 0;
-  margin-left: var(--sidebar-w);
+  width: 100%;
+  margin-left: 0;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .stripe-nav-overlay {
@@ -1380,8 +1386,9 @@ input:focus, select:focus {
 .stripe-topnav-inner {
   max-width: 1280px;
   height: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1396,8 +1403,18 @@ input:focus, select:focus {
   min-width: 0;
 }
 
+.stripe-topnav-left {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.stripe-topnav-right {
+  flex-shrink: 0;
+}
+
 .stripe-mobile-menu-btn {
   display: none;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -1449,6 +1466,7 @@ input:focus, select:focus {
 .stripe-brand-mark {
   width: 26px;
   height: 26px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 7px;
@@ -1482,6 +1500,7 @@ input:focus, select:focus {
   align-items: center;
   gap: 2px;
   margin-left: 8px;
+  flex-shrink: 0;
 }
 
 .stripe-nav-trigger {
@@ -1496,6 +1515,8 @@ input:focus, select:focus {
   color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 .stripe-nav-trigger:hover,
@@ -1545,6 +1566,8 @@ input:focus, select:focus {
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .stripe-nav-search-btn:hover {
@@ -1832,13 +1855,15 @@ input:focus, select:focus {
   position: relative;
   max-width: 1280px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 24px 28px 64px;
+  padding: 24px 32px 64px;
+  overflow-x: clip;
 }
 
 .stripe-guide-rails {
   position: absolute;
-  inset: 0 28px;
+  inset: 0 32px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   pointer-events: none;
@@ -1855,8 +1880,13 @@ input:focus, select:focus {
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+  min-width: 0;
   animation: page-enter 260ms var(--ease-stripe);
+}
+.workspace-content > * {
+  min-width: 0;
 }
 .workspace-content.exiting {
   opacity: 0;
@@ -2523,18 +2553,26 @@ input:focus, select:focus {
 
 .result-section {
   scroll-margin-top: var(--scroll-anchor-gap);
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
 
 .stripe-section-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   flex-wrap: wrap;
   margin-bottom: 16px;
+  min-width: 0;
+}
+.stripe-section-header > * {
+  min-width: 0;
 }
 .stripe-section-header.compact {
   margin-bottom: 14px;
+  padding-inline: 2px;
 }
 
 .stripe-section-title {
@@ -2616,6 +2654,7 @@ input:focus, select:focus {
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
   min-height: 200px;
 }
 
@@ -2647,12 +2686,14 @@ input:focus, select:focus {
 
 .result-card-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
 }
 
 /* Stripe Bento Result Card with Outward Lift & Border Illumination */
 .result-card {
   position: relative;
+  min-width: 0;
   background: var(--surface-subtle);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
@@ -4639,16 +4680,36 @@ tr:last-child td { border-bottom: none; }
    13. Responsive Breakpoints (Desktop -> Tablet -> Mobile)
    ========================================================================== */
 
-@media (max-width: 1180px) {
+@media (max-width: 1360px) {
   .stripe-nav-telemetry { display: none; }
+  .stripe-topnav-inner { padding: 0 24px; gap: 12px; }
+}
+
+@media (max-width: 1180px) {
+  .stripe-nav-search-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .stripe-nav-search-btn span,
+  .stripe-nav-search-btn kbd { display: none; }
+  .stripe-nav-trigger {
+    padding: 0 9px;
+    font-size: 13px;
+  }
   .stripe-hero-grid { grid-template-columns: 1fr; }
   .stripe-sticky-layout { grid-template-columns: 1fr; }
   .stripe-stage-col { position: static; }
 }
 
+@media (max-width: 1100px) {
+  .stripe-brand-pill { display: none; }
+}
+
 @media (max-width: 1024px) {
   :root { --sidebar-w: 244px; }
   .stripe-nav-triggers { display: none; }
+  .stripe-brand-pill { display: inline-flex; }
   .stripe-nav-popup,
   .stripe-nav-overlay { display: none; }
   .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4656,7 +4717,8 @@ tr:last-child td { border-bottom: none; }
 
 @media (max-width: 768px) {
   :root { --scroll-anchor-gap: 12px; }
-  .workspace-shell { margin-left: 0; }
+  .app-shell { display: block; }
+  .workspace-shell { margin-left: 0; width: 100%; }
   .stripe-mobile-menu-btn { display: inline-flex; }
   .sidebar-close-btn { display: grid; }
   .sidebar-mobile-footer {
@@ -4671,6 +4733,9 @@ tr:last-child td { border-bottom: none; }
   .mobile-candidate-card { display: block; }
 
   .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 286px;
     transform: translateX(-100%);
     transition: transform 280ms var(--ease-stripe);
@@ -4720,10 +4785,11 @@ tr:last-child td { border-bottom: none; }
   .stripe-brand-btn { gap: 5px; padding: 2px 0; }
   .stripe-brand-mark { width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
   .stripe-brand-title { font-size: 14px; }
-  .stripe-brand-pill { font-size: 10px; padding: 2px 6px; }
+  .stripe-brand-pill { display: none; }
   .stripe-nav-search-btn { width: 32px; height: 32px; }
   .stripe-topnav-right .stripe-cta-primary { height: 32px; padding: 0 10px; font-size: 12px; }
   .stripe-topnav-right .stripe-cta-primary .stripe-hover-arrow-wrap { display: none; }
+  .stripe-section-title { font-size: 19px; gap: 8px; }
 
   .workspace { padding: 10px 12px 44px; }
   .workspace-content { gap: 16px; }
