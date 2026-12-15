@@ -4111,13 +4111,6 @@ th {
 }
 tr:last-child td { border-bottom: none; }
 
-.clickable-row {
-  cursor: pointer;
-  transition: background-color var(--dur-fast) ease;
-}
-.clickable-row:hover {
-  background: var(--accent-soft);
-}
 .major-row-expanded {
   background: var(--accent-soft);
 }
