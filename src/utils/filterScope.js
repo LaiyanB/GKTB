@@ -2,16 +2,9 @@
 // 首选科类、再选科目、分数、位次属于硬资格，重置筛选时不得改动；
 // 清空考生信息是另一个独立入口，回到初始未填写状态。
 import { initialCandidate } from './scoreReference.js'
+import { DEFAULT_FILTERS } from './activeFilters.js'
 
-export const PREFERENCE_FILTER_DEFAULTS = Object.freeze({
-  city: '不限',
-  major: '',
-  publicOnly: false,
-  noCoop: true,
-  only985: false,
-  only211: false,
-  onlyDoubleFirstClass: false
-})
+export const PREFERENCE_FILTER_DEFAULTS = DEFAULT_FILTERS
 
 // 只重置偏好筛选：返回新对象，不改动 subject / electives / score / manualRank。
 export function resetPreferenceFilters(state) {

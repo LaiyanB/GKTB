@@ -88,9 +88,9 @@ export default function App() {
   const [only985, setOnly985] = useState(DEFAULT_FILTERS.only985)
   const [only211, setOnly211] = useState(DEFAULT_FILTERS.only211)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(DEFAULT_FILTERS.onlyDoubleFirstClass)
-  const [admissionLevel, setAdmissionLevel] = useState('本科')
-  const [admissionBatch, setAdmissionBatch] = useState('本科批')
-  const [tuitionCap, setTuitionCap] = useState('')
+  const [admissionLevel, setAdmissionLevel] = useState(DEFAULT_FILTERS.admissionLevel)
+  const [admissionBatch, setAdmissionBatch] = useState(DEFAULT_FILTERS.admissionBatch)
+  const [tuitionCap, setTuitionCap] = useState(DEFAULT_FILTERS.tuitionCap)
   const [subjectTouched, setSubjectTouched] = useState(false)
   const [user, setUser] = useState(null)
   const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
@@ -369,8 +369,11 @@ export default function App() {
     noCoop,
     only985,
     only211,
-    onlyDoubleFirstClass
-  }), [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+    onlyDoubleFirstClass,
+    admissionLevel,
+    admissionBatch,
+    tuitionCap
+  }), [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap])
 
   const activeFilterLabels = useMemo(
     () => getActiveFilterLabels(preferenceFilters),
@@ -582,9 +585,9 @@ export default function App() {
     setOnly985(DEFAULT_FILTERS.only985)
     setOnly211(DEFAULT_FILTERS.only211)
     setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
-    setAdmissionLevel('本科')
-    setAdmissionBatch('本科批')
-    setTuitionCap('')
+    setAdmissionLevel(DEFAULT_FILTERS.admissionLevel)
+    setAdmissionBatch(DEFAULT_FILTERS.admissionBatch)
+    setTuitionCap(DEFAULT_FILTERS.tuitionCap)
   }, [])
 
   const handleClearMajor = useCallback(() => {
@@ -671,7 +674,7 @@ export default function App() {
       return
     }
     const next = clearFilterState(
-      { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass },
+      { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap },
       key
     )
     setMajor(next.major)
@@ -680,7 +683,10 @@ export default function App() {
     setOnly985(next.only985)
     setOnly211(next.only211)
     setOnlyDoubleFirstClass(next.onlyDoubleFirstClass)
-  }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+    setAdmissionLevel(next.admissionLevel)
+    setAdmissionBatch(next.admissionBatch)
+    setTuitionCap(next.tuitionCap)
+  }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap])
 
   const handleResetActiveFilters = handleResetFilters
 
@@ -776,7 +782,7 @@ export default function App() {
   })()
 
   const activeFilterChips = buildActiveFilterChips({
-    city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass
+    city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap
   })
   const activeFilterCount = activeFilterChips.length
 
