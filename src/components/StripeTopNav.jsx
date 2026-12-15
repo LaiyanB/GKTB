@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { HoverArrow, MorphChevron } from './StripePrimitives'
 import { DEFAULT_TARGET_YEAR } from '../utils/predict'
+import { TIER_RISK_FOOTNOTE, TIER_RISK_UNAVAILABLE, TIER_SHORT_DESC } from '../utils/tierCopy'
 
 const NAV_ITEMS = [
   { id: 'recommend', label: '智能推荐', width: 560 },
@@ -46,8 +47,10 @@ export default function StripeTopNav({
   onFocusSearch,
   onToggleSidebar,
   isSubView,
-  targetYear = DEFAULT_TARGET_YEAR
+  targetYear = DEFAULT_TARGET_YEAR,
+  dataStatus = 'ready'
 }) {
+  const riskCopyReady = dataStatus === 'ready'
   const [activeIdx, setActiveIdx] = useState(null)
   const [prevIdx, setPrevIdx] = useState(null)
   const [direction, setDirection] = useState('following')
@@ -121,7 +124,7 @@ export default function StripeTopNav({
 
     const arrowX = Math.max(24, Math.min(targetWidth - 24, triggerCenter - left))
     setPopupMetrics({ width: targetWidth, height: panelHeight, x: left, arrowX })
-  }, [activeIdx, counts, favoritesCount, subject])
+  }, [activeIdx, counts, favoritesCount, subject, dataStatus])
 
   const handleAction = (fn) => {
     closeImmediately()
@@ -239,7 +242,9 @@ export default function StripeTopNav({
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Smart Recommendation Tiers</span>
-                <span className="stripe-nav-meta">{counts.label || `实时匹配 ${counts.total} 所候选院校`}</span>
+                <span className="stripe-nav-meta">
+                  {riskCopyReady ? (counts.label || `实时匹配 ${counts.total} 所候选院校`) : (counts.label || TIER_RISK_UNAVAILABLE)}
+                </span>
               </div>
               <div className="stripe-nav-grid-2">
                 <button
@@ -253,7 +258,7 @@ export default function StripeTopNav({
                       冲刺梯队 · 冲 <span className="stripe-count-pill">{counts.chong ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>略高于当前排位，搏取理想名校机会</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.冲 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
@@ -267,7 +272,7 @@ export default function StripeTopNav({
                       稳妥梯队 · 稳 <span className="stripe-count-pill">{counts.wen ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>与预测排位高度吻合，核心录取区间</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.稳 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
@@ -281,7 +286,7 @@ export default function StripeTopNav({
                       保底梯队 · 保 <span className="stripe-count-pill">{counts.bao ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>高概率安全垫，确保零滑档风险</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.保 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
@@ -299,6 +304,9 @@ export default function StripeTopNav({
                   </div>
                 </button>
               </div>
+              {riskCopyReady && (
+                <p className="stripe-nav-risk-note">{TIER_RISK_FOOTNOTE}</p>
+              )}
               {isSubView && (
                 <div className="stripe-nav-footer">
                   <button type="button" className="stripe-nav-footer-link" onClick={() => handleAction(onGoHome)}>

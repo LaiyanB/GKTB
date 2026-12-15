@@ -258,9 +258,9 @@ export default function StripeShowcaseSection({
                 <div className="stripe-stage-kicker">{statusLabel || (totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果')}</div>
                 <div className="stripe-stage-tiers">
                   {[
-                    { key: '冲', label: '略有挑战', item: sampleChong },
-                    { key: '稳', label: '核心稳妥', item: sampleWen },
-                    { key: '保', label: '安全保底', item: sampleBao }
+                    { key: '冲', label: '冲刺参考', item: sampleChong },
+                    { key: '稳', label: '相对稳妥参考', item: sampleWen },
+                    { key: '保', label: '相对低风险参考', item: sampleBao }
                   ].map(({ key, label, item: data }) => {
                     if (!data) return null
                     const school = data.displaySchool || data.school
