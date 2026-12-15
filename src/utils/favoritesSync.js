@@ -1,6 +1,6 @@
 /**
  * 收藏夹唯一身份与安全增量同步工具：
- * 1. 显式区分院校收藏（kind: 'school'）与专业收藏（kind: 'major'），互不干扰；
+ * 1. 区分院校关注（school）、专业组志愿（group）和旧专业收藏（major）；
  * 2. 采用双层专业收藏身份：
  *    - stableMajorKey（跨年稳定业务身份，不含易变 groupCode）
  *    - favoriteKey（当年完整唯一键，包含独立分校 displaySchool、科类、组号/完整记录 ID，解决哈工大本部与深圳同名专业互相取消及同校多专业组碰撞）
@@ -11,6 +11,13 @@
  */
 
 export const LEGACY_FAVORITES_STORAGE_KEY = 'favorites'
+
+// 未确认数量时不返回 0，避免把仍在读取或读取失败的收藏展示为空清单。
+export function getFavoritesSummary(status, favorites) {
+  if (status === 'loading') return { count: null, message: '收藏加载中…' }
+  if (status === 'error') return { count: null, message: '收藏加载失败' }
+  return { count: favorites.length, message: null }
+}
 
 export function favoritesStorageKey(uid) {
   return uid ? `favorites:${uid}` : LEGACY_FAVORITES_STORAGE_KEY
@@ -43,8 +50,10 @@ export function getFavoriteKind(item) {
   if (!item) return 'major'
   const meta = item.metadata && typeof item.metadata === 'object' ? item.metadata : null
   const explicit = item.kind || meta?.kind
+  if (explicit === 'group') return 'group'
   if (explicit === 'school' || explicit === 'major') return explicit
   const existingKey = cleanStr(item.favoriteKey || item.favorite_key)
+  if (existingKey.startsWith('group::')) return 'group'
   if (existingKey.startsWith('school::')) return 'school'
   if (existingKey.startsWith('major::') || existingKey.startsWith('legacy::')) return 'major'
   // 院校搜索条目不含 major 字段，而专业条目均有非空 major
@@ -81,6 +90,11 @@ export function buildFavoriteKey(item) {
 
   const meta = item.metadata && typeof item.metadata === 'object' ? item.metadata : null
   const recordId = cleanStr(item.recordId || meta?.recordId || (typeof item.id === 'string' && item.id.includes('::') ? item.id : ''))
+  if (kind === 'group') {
+    return ['group', item.targetYear ?? meta?.targetYear, item.subject || meta?.subject,
+      item.batch || meta?.batch, item.round || meta?.round, displaySchool,
+      normalizeGroupForKey(item.groupCode || item.group || meta?.groupCode)].join('::')
+  }
   if (recordId) {
     return `major::${recordId}`
   }
@@ -103,6 +117,13 @@ export function buildFavoriteKey(item) {
  */
 export function normalizeFavoriteEntry(raw, defaults = {}) {
   if (!raw || typeof raw !== 'object') return null
+  // 未迁移的五列表用 major 保存组键，note 封装快照及原备注。
+  if (!raw.metadata && raw.major?.startsWith?.('group::') && raw.note?.startsWith?.('group-v1:')) {
+    try {
+      const saved = JSON.parse(raw.note.slice('group-v1:'.length))
+      if (saved.kind === 'group' && saved.favoriteKey === raw.major) raw = saved
+    } catch { /* 保留损坏的旧记录供用户核对 */ }
+  }
   const meta = raw.metadata && typeof raw.metadata === 'object' ? raw.metadata : {}
   const kind = getFavoriteKind(raw)
   const displaySchool = getFavoriteDisplaySchool(raw)
@@ -147,6 +168,9 @@ export function normalizeFavoriteEntry(raw, defaults = {}) {
     groupCode,
     major,
     specialProgram,
+    majors: raw.majors ?? meta.majors ?? [],
+    requirement: cleanStr(raw.requirement || meta.requirement),
+    tuition: cleanStr(raw.tuition || meta.tuition),
     city: cleanStr(raw.city || meta.city),
     province: cleanStr(raw.province || meta.province),
     level: raw.level ?? meta.level ?? null,
@@ -208,6 +232,7 @@ export function favoriteSyncRowKey(item, useExtendedKey = false) {
     return buildFavoriteKey(item)
   }
   const school = getFavoriteDisplaySchool(item)
+  if (getFavoriteKind(item) === 'group') return `${school}::${buildFavoriteKey(item)}`
   const major = getFavoriteKind(item) === 'school' ? '' : cleanStr(item?.major)
   return `${school}::${major}`
 }
@@ -226,6 +251,9 @@ export function buildFavoriteMetadata(entry) {
     round: entry.round || '',
     group: entry.group || '',
     groupCode: entry.groupCode || '',
+    majors: entry.majors,
+    requirement: entry.requirement,
+    tuition: entry.tuition,
     specialProgram: entry.specialProgram || '',
     city: entry.city || '',
     province: entry.province || '',
@@ -240,39 +268,56 @@ export function buildFavoriteMetadata(entry) {
   }
 }
 
+// 账号缓存不回退到没有归属信息的旧版公共 favorites 键。
 export function readStoredFavorites(storage, uid) {
-  if (!storage) return { items: [], source: null }
-
-  const candidates = uid
-    ? [
-        { key: favoritesStorageKey(uid), source: 'user' },
-        { key: LEGACY_FAVORITES_STORAGE_KEY, source: 'legacy' }
-      ]
-    : [{ key: LEGACY_FAVORITES_STORAGE_KEY, source: 'legacy' }]
-
-  for (const candidate of candidates) {
-    try {
-      const raw = storage.getItem(candidate.key)
-      if (!raw) continue
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return { items: normalizeFavoritesList(parsed), source: candidate.source }
+  const empty = { items: [], pending: false }
+  if (!uid) return empty
+  try {
+    const data = JSON.parse(storage.getItem(favoritesStorageKey(uid)))
+    if (Array.isArray(data)) return { items: normalizeFavoritesList(data), pending: false }
+    if (data?.version === 1 && Array.isArray(data.items)) {
+      const items = normalizeFavoritesList(data.items)
+      if (items.length === data.items.length) {
+        const removed = Array.isArray(data.removed) ? data.removed : []
+        return { items, pending: data.pending === true, removed }
       }
-    } catch (_) {
-      // 忽略损坏的本地缓存，不主动清空其他来源
     }
+  } catch {
+    // 缓存不可用时仍可从云端加载。
   }
-
-  return { items: [], source: null }
+  return empty
 }
 
-export function writeStoredFavorites(storage, uid, items) {
-  if (!storage || !uid || !Array.isArray(items)) return
+export function writeStoredFavorites(storage, uid, items, removed = null) {
+  if (!storage || !uid || !Array.isArray(items)) return false
   try {
-    storage.setItem(favoritesStorageKey(uid), JSON.stringify(items))
-  } catch (_) {
-    // 忽略配额或隐私模式异常
+    storage.setItem(favoritesStorageKey(uid), JSON.stringify({ version: 1, items, pending: removed !== null, removed }))
+    return true
+  } catch {
+    return false
   }
+}
+
+// 在规范化丢弃 metadata 之前恢复顺序。旧表只认院校和专业，未排序的新行追加在末尾。
+export function restoreFavorites(rows, cached, targetYear) {
+  const hasPosition = rows.some(row => Number.isSafeInteger(row.metadata?.position) && row.metadata.position >= 0)
+  const extended = rows.some(row => row.favorite_key)
+  const order = new Map(cached.map((item, i) => [favoriteSyncRowKey(item, extended), i]))
+  function position(row) {
+    if (!hasPosition) return order.get(favoriteSyncRowKey(row, extended)) ?? Infinity
+    const index = row.metadata?.position
+    return Number.isSafeInteger(index) && index >= 0 ? index : Infinity
+  }
+  return normalizeFavoritesList([...rows].sort((a, b) => position(a) - position(b)), { targetYear })
+}
+
+// PostgreSQL JSONB 返回的对象键顺序可能与写入时不同。
+function sameMetadata(a, b) {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  return Array.isArray(a) === Array.isArray(b) &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every(key => Object.hasOwn(b, key) && sameMetadata(a[key], b[key]))
 }
 
 function isMissingExtendedColumnError(error) {
@@ -319,7 +364,10 @@ export function diffFavoriteRows(existingServerRows, desiredItems, uid, options 
     }
     if (useExtendedColumns) {
       baseRow.favorite_key = entry.favoriteKey
-      baseRow.metadata = buildFavoriteMetadata(entry)
+      baseRow.metadata = { ...buildFavoriteMetadata(entry), position: desiredByKey.size }
+    } else if (entry.kind === 'group') {
+      baseRow.major = entry.favoriteKey
+      baseRow.note = `group-v1:${JSON.stringify({ ...entry, position: desiredByKey.size })}`
     }
     desiredByKey.set(key, baseRow)
   }
@@ -343,7 +391,7 @@ export function diffFavoriteRows(existingServerRows, desiredItems, uid, options 
 
     const extChanged = useExtendedColumns && (
       (existing.favorite_key || null) !== desired.favorite_key ||
-      JSON.stringify(existing.metadata || null) !== JSON.stringify(desired.metadata || null)
+      !sameMetadata(existing.metadata, desired.metadata)
     )
 
     if ((baseChanged || extChanged) && existing.id != null) {

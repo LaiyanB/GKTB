@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   Compass,
   SlidersHorizontal,
-  Sparkles,
   GraduationCap,
   ShieldCheck,
   TrendingUp,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react'
 import { HoverArrow, MorphChevron } from './StripePrimitives'
 import { DEFAULT_TARGET_YEAR } from '../utils/predict'
+import { TIER_RISK_FOOTNOTE, TIER_RISK_UNAVAILABLE, TIER_SHORT_DESC } from '../utils/tierCopy'
 
 const NAV_ITEMS = [
   { id: 'recommend', label: '智能推荐', width: 560 },
@@ -34,11 +34,13 @@ const HOT_SCHOOLS = [
 ]
 
 export default function StripeTopNav({
-  favoritesCount,
+  favoritesSummary,
   counts,
+  emptyState,
   subject,
   score,
   rank,
+  estimateBy,
   onOpenFavorites,
   onGoHome,
   onSelectSchool,
@@ -46,9 +48,14 @@ export default function StripeTopNav({
   onApplyPreset,
   onFocusSearch,
   onToggleSidebar,
+  showSidebar = false,
+  highlightEntry = false,
   isSubView,
-  targetYear = DEFAULT_TARGET_YEAR
+  targetYear = DEFAULT_TARGET_YEAR,
+  dataStatus = 'ready'
 }) {
+  const riskCopyReady = dataStatus === 'ready'
+  const favoritesLabel = favoritesSummary?.message ?? favoritesSummary?.count ?? favoritesCount
   const [activeIdx, setActiveIdx] = useState(null)
   const [prevIdx, setPrevIdx] = useState(null)
   const [direction, setDirection] = useState('following')
@@ -58,6 +65,7 @@ export default function StripeTopNav({
   const triggerRefs = useRef([])
   const panelRefs = useRef({})
   const closeTimerRef = useRef(null)
+  const openedAtRef = useRef(0)
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -69,6 +77,7 @@ export default function StripeTopNav({
   const openMenu = useCallback((idx) => {
     clearCloseTimer()
     setActiveIdx((current) => {
+      if (current === null) openedAtRef.current = Date.now()
       if (current !== null && current !== idx) {
         setPrevIdx(current)
         setDirection(idx > current ? 'following' : 'preceding')
@@ -89,6 +98,34 @@ export default function StripeTopNav({
     clearCloseTimer()
     setActiveIdx(null)
     setPrevIdx(null)
+  }, [])
+
+  // Keep root --sticky-nav-height in sync with the actual rendered header height across viewports
+  useLayoutEffect(() => {
+    const headerEl = navWrapRef.current
+    if (!headerEl || typeof document === 'undefined') return
+
+    const syncStickyHeaderHeight = () => {
+      const height = Math.ceil(headerEl.getBoundingClientRect().height)
+      if (height > 0) {
+        document.documentElement.style.setProperty('--sticky-nav-height', `${height}px`)
+      }
+    }
+
+    syncStickyHeaderHeight()
+
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncStickyHeaderHeight)
+      ro.observe(headerEl)
+    }
+    window.addEventListener('resize', syncStickyHeaderHeight)
+
+    return () => {
+      if (ro) ro.disconnect()
+      window.removeEventListener('resize', syncStickyHeaderHeight)
+      document.documentElement.style.removeProperty('--sticky-nav-height')
+    }
   }, [])
 
   // Escape key closes morphing dropdown
@@ -122,7 +159,7 @@ export default function StripeTopNav({
 
     const arrowX = Math.max(24, Math.min(targetWidth - 24, triggerCenter - left))
     setPopupMetrics({ width: targetWidth, height: panelHeight, x: left, arrowX })
-  }, [activeIdx, counts, favoritesCount, subject])
+  }, [activeIdx, counts, favoritesLabel, subject, dataStatus])
 
   const handleAction = (fn) => {
     closeImmediately()
@@ -143,11 +180,17 @@ export default function StripeTopNav({
           <div className="stripe-topnav-left">
             <button
               type="button"
-              className="stripe-mobile-menu-btn"
+              className={
+                'stripe-mobile-menu-btn' +
+                (!rank ? ' needs-input' : '') +
+                (highlightEntry ? ' is-highlighted' : '')
+              }
               onClick={onToggleSidebar}
-              aria-label="展开筛选侧栏"
+              aria-label="展开参数控制台（填分与筛选）"
+              aria-expanded={showSidebar}
             >
-              <Menu size={18} />
+              <Menu size={15} aria-hidden="true" />
+              <span className="stripe-mobile-menu-label">{rank ? '参数' : '填参数'}</span>
             </button>
 
             <button type="button" className="stripe-brand-btn" onClick={onGoHome}>
@@ -171,7 +214,13 @@ export default function StripeTopNav({
                     onMouseEnter={() => openMenu(idx)}
                     onMouseLeave={scheduleClose}
                     onFocus={() => openMenu(idx)}
-                    onClick={() => (isOpen ? closeImmediately() : openMenu(idx))}
+                    onClick={() => {
+                      if (isOpen && Date.now() - openedAtRef.current > 250) {
+                        closeImmediately()
+                      } else {
+                        openMenu(idx)
+                      }
+                    }}
                   >
                     <span>{item.label}</span>
                     <MorphChevron open={isOpen} />
@@ -182,11 +231,12 @@ export default function StripeTopNav({
           </div>
 
           <div className="stripe-topnav-right">
-            <div className="stripe-nav-telemetry" title="当前考生排位">
+            <div className="stripe-nav-telemetry" title={estimateBy === 'rank' ? '当前考生排位（按位次估算）' : '当前考生排位'}>
               <span className="stripe-live-dot" />
               <span>{subject === 'physics' ? '物理' : '历史'} · {score || '—'}分</span>
               <span className="stripe-nav-telemetry-sep">/</span>
               <strong className="tabular-nums">{rank ? rank.toLocaleString('zh-CN') + ' 名' : '—'}</strong>
+              {estimateBy === 'rank' && <span className="stripe-nav-telemetry-basis">按位次估算</span>}
             </div>
 
             <button
@@ -205,7 +255,7 @@ export default function StripeTopNav({
               className="stripe-cta-primary stripe-cta-sm"
               onClick={() => handleAction(onOpenFavorites)}
             >
-              <span>志愿清单{favoritesCount > 0 ? ` (${favoritesCount})` : ''}</span>
+              <span>志愿清单{favoritesLabel ? ` (${favoritesLabel})` : ''}</span>
               <HoverArrow />
             </button>
           </div>
@@ -216,6 +266,7 @@ export default function StripeTopNav({
           id="stripe-morph-popup"
           className={`stripe-nav-popup ${activeIdx !== null ? 'is-open' : ''}`}
           data-direction={direction}
+          aria-hidden={activeIdx === null}
           style={{
             width: `${popupMetrics.width}px`,
             height: `${popupMetrics.height}px`,
@@ -237,10 +288,17 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.recommend = el }}
               className={`stripe-nav-panel ${activeIdx === 0 ? 'is-active' : prevIdx === 0 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 0}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Smart Recommendation Tiers</span>
-                <span className="stripe-nav-meta">实时匹配 {counts.total} 所候选院校</span>
+                <span className="stripe-nav-meta">
+                  {!riskCopyReady
+                    ? (counts.label || TIER_RISK_UNAVAILABLE)
+                    : (emptyState && emptyState.type !== 'no_matches'
+                      ? emptyState.countLabel
+                      : (counts.label || `实时匹配 ${counts.total} 所候选院校`))}
+                </span>
               </div>
               <div className="stripe-nav-grid-2">
                 <button
@@ -251,10 +309,10 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><TrendingUp size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      冲刺梯队 · 冲 <span className="stripe-count-pill">{counts.chong}</span>
+                      冲刺梯队 · 冲 <span className="stripe-count-pill">{counts.chong ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>略高于当前排位，搏取理想名校机会</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.冲 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
@@ -265,10 +323,10 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><Compass size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      稳妥梯队 · 稳 <span className="stripe-count-pill">{counts.wen}</span>
+                      稳妥梯队 · 稳 <span className="stripe-count-pill">{counts.wen ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>与预测排位高度吻合，核心录取区间</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.稳 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
@@ -279,27 +337,30 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><ShieldCheck size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      保底梯队 · 保 <span className="stripe-count-pill">{counts.bao}</span>
+                      保底梯队 · 保 <span className="stripe-count-pill">{counts.bao ?? '—'}</span>
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>高概率安全垫，确保零滑档风险</p>
+                    <p>{riskCopyReady ? TIER_SHORT_DESC.保 : TIER_RISK_UNAVAILABLE}</p>
                   </div>
                 </button>
                 <button
                   type="button"
                   className="stripe-nav-card accent-indigo"
-                  onClick={() => handleAction(() => onJumpToSection('dataviz'))}
+                  onClick={() => handleAction(onFocusSearch)}
                 >
-                  <div className="stripe-nav-card-icon"><Sparkles size={16} /></div>
+                  <div className="stripe-nav-card-icon"><Search size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      3D 录取态势全景
+                      快速检索院校
                       <HoverArrow size={0.9} />
                     </div>
-                    <p>交互式 3D 球体与梯度流向可视化</p>
+                    <p>按校名直达历年投档位次与专业预测</p>
                   </div>
                 </button>
               </div>
+              {riskCopyReady && (
+                <p className="stripe-nav-risk-note">{TIER_RISK_FOOTNOTE}</p>
+              )}
               {isSubView && (
                 <div className="stripe-nav-footer">
                   <button type="button" className="stripe-nav-footer-link" onClick={() => handleAction(onGoHome)}>
@@ -315,6 +376,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.filters = el }}
               className={`stripe-nav-panel ${activeIdx === 1 ? 'is-active' : prevIdx === 1 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 1}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">One-Click Filter Presets</span>
@@ -379,6 +441,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.strategy = el }}
               className={`stripe-nav-panel ${activeIdx === 2 ? 'is-active' : prevIdx === 2 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 2}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Application Strategy Workflow</span>
@@ -404,7 +467,7 @@ export default function StripeTopNav({
                   <div className="stripe-nav-card-icon"><BookmarkCheck size={16} /></div>
                   <div>
                     <div className="stripe-nav-card-title">
-                      管理自选志愿清单 ({favoritesCount})
+                      管理自选志愿清单 ({favoritesLabel})
                       <HoverArrow size={0.9} />
                     </div>
                     <p>支持拖拽重排、一键冲→稳→保排序与复制导出</p>
@@ -418,6 +481,7 @@ export default function StripeTopNav({
               ref={(el) => { panelRefs.current.schools = el }}
               className={`stripe-nav-panel ${activeIdx === 3 ? 'is-active' : prevIdx === 3 ? 'is-exiting' : ''}`}
               data-panel-dir={direction}
+              aria-hidden={activeIdx !== 3}
             >
               <div className="stripe-nav-panel-head">
                 <span className="stripe-nav-eyebrow">Quick School Lookup</span>

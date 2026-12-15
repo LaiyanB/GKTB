@@ -130,7 +130,10 @@ function* splitTracks(samples) {
 function attachHistoricalSample(item, year, row) {
   item.ranks[year] = Number(row.min_rank)
   if (row.min_score) item.scores[year] = Number(row.min_score)
-  if (row.plan_count) item.planCounts[year] = Number(row.plan_count)
+  if (row.plan_count != null && row.plan_count !== '') item.planCounts[year] = Number(row.plan_count)
+  if (item.detailsByYear) {
+    item.detailsByYear[year] = { group: normalizeGroupCode(row.major_group), description: row.major }
+  }
   if (row.tuition && String(row.tuition).trim()) {
     item.tuitions[year] = String(row.tuition).trim()
   }
@@ -139,22 +142,31 @@ function attachHistoricalSample(item, year, row) {
   }
 }
 
-export function adaptAdmissions(rawRows) {
+export function adaptAdmissions(rawRows, { includeDetails = false, currentYear } = {}) {
   if (!Array.isArray(rawRows) || rawRows.length === 0) return []
 
   // 第一阶段：按「跨年专业族」归桶（不把仅 2021 存在的 admission_type、跨年易变的专业组号、校内办学点打断历史曲线）
   // 同时记录各科类最新专业级年份，用于拦截过时旧选科/已停招记录进入推荐。
   const families = new Map()
-  const latestMajorYearBySubject = {}
+  // 按各年真实组号汇总，避免专业换组后把原组的排位带入新组。
+  const ranksByGroup = new Map()
+  // 按「科类 + 批次」分别记录最新专业级年份：本科提前批只有 2021/2022 数据，
+  // 不能拿本科批的 2024 年去判它「过期」而整批过滤掉。
+  const latestMajorYearBySubjectBatch = {}
 
   for (const row of rawRows) {
     if (!isUndergraduateMajor(row)) continue
 
     const year = Number(row.year)
-    latestMajorYearBySubject[row.subject] = Math.max(latestMajorYearBySubject[row.subject] || 0, year)
+    const latestKey = row.subject + '::' + row.batch
+    latestMajorYearBySubjectBatch[latestKey] = Math.max(latestMajorYearBySubjectBatch[latestKey] || 0, year)
 
     const specialProgram = detectSpecialProgram(row.major, row.admission_type)
     const unit = resolveAdmissionUnit(row)
+    const groupKey = [row.subject, row.batch, row.round || '', unit.display_school, normalizeGroupCode(row.major_group)].join('::')
+    if (!ranksByGroup.has(groupKey)) ranksByGroup.set(groupKey, {})
+    const groupRanks = ranksByGroup.get(groupKey)
+    groupRanks[year] = Math.max(groupRanks[year] || 0, Number(row.min_rank))
     const name = trackName(row)
     const key = [
       row.subject, row.batch, row.round || '', unit.display_school,
@@ -165,7 +177,7 @@ export function adaptAdmissions(rawRows) {
       year, row.major_group, row.major, unit.campus, row.requirement, row.admission_type,
       row.min_score, row.min_rank, row.plan_count, row.tuition, row.direction
     ])
-    families.get(key).set(signature, { ...row, ...unit, name, specialProgram })
+    families.get(key).set(signature, { ...row, ...unit, name, specialProgram, groupRanks })
   }
 
   const results = []
@@ -192,6 +204,7 @@ export function adaptAdmissions(rawRows) {
         admissionType,
         group: anchor.major_group || groupCode,
         groupCode,
+        groupRanks: anchor.groupRanks,
         majorCode: String(anchor.major_code || '').trim(),
         major,
         specialProgram,
@@ -205,20 +218,25 @@ export function adaptAdmissions(rawRows) {
         isDoubleFirstClass: Boolean(anchor.is_double_first_class),
         requirement: String(anchor.requirement || '').trim(),
         latestYear,
-        isCurrentActive: latestYear === latestMajorYearBySubject[subject],
+        isCurrentActive: latestYear === (currentYear ?? latestMajorYearBySubjectBatch[subject + '::' + anchor.batch]),
         requirementsByYear: {},
         ranks: {},
         scores: {},
         planCounts: {},
         tuitions: {},
         tuition: '',
+        tuitionYear: null,
         conflicts: [],
         hasConflict: false,
         note: '按同一招生单位和培养方向关联历年排位，选科与专业组以最新记录为准。'
       }
+      if (includeDetails) item.detailsByYear = {}
       for (const row of track) {
         attachHistoricalSample(item, Number(row.year), row)
-        if (!item.tuition && item.tuitions[row.year]) item.tuition = item.tuitions[row.year]
+        if (!item.tuition && item.tuitions[row.year]) {
+          item.tuition = item.tuitions[row.year]
+          item.tuitionYear = Number(row.year)
+        }
       }
       results.push(item)
     }

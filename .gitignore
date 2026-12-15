@@ -14,5 +14,6 @@ semgrep-results.txt
 *.key
 .env
 .env.local
-# 超大文件 — 超过 Cloudflare Pages 25MB 限制，从 Supabase 加载
+# 构建时从规范化数据生成压缩快照
+src/admissions.bin
 public/data/admissions.json

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search, SlidersHorizontal, BarChart3, ClipboardList, CheckCircle2, Sparkles } from 'lucide-react'
 import { HoverArrow, RollingNumber } from './StripePrimitives'
+import RecommendationEmptyState from './RecommendationEmptyState'
 import { formatNumber } from '../utils/predict'
 import { subjectLabels } from '../data'
+import { formatCitySelectionSummary } from '../utils/cityFilter'
 
 const STEPS = [
   {
@@ -61,8 +63,21 @@ export default function StripeShowcaseSection({
   only985,
   only211,
   onlyDoubleFirstClass,
+  admissionLevel,
+  admissionBatch,
+  tuitionCap,
   grouped,
+  statusLabel,
   favorites,
+  favoritesSummary,
+  emptyState,
+  onResetFilters,
+  onClearMajor,
+  onRelaxCoop,
+  onRetryData,
+  onFocusRank,
+  onClearRank,
+  onFocusSearch,
   onSelectSchool,
   onOpenFavorites,
   onJumpToResults
@@ -113,14 +128,17 @@ export default function StripeShowcaseSection({
   const sampleBao = grouped.保[0]
 
   const activeFilters = [
-    city !== '不限' ? `城市：${city}` : null,
+    city && city.length ? `城市：${formatCitySelectionSummary(city)}` : null,
     major ? `专业：${major}` : null,
     electives.length ? `再选：${electives.join(' + ')}` : '再选：不限',
+    admissionLevel && admissionLevel !== '不限' ? `学历层次：${admissionLevel}` : null,
+    admissionBatch && admissionBatch !== '不限' ? `批次：${admissionBatch}` : null,
     publicOnly ? '只看公办' : null,
-    noCoop ? '排除中外合作' : null,
+    noCoop ? '已排除中外合作' : null,
     only985 ? '985' : null,
     only211 ? '211' : null,
-    onlyDoubleFirstClass ? '双一流' : null
+    onlyDoubleFirstClass ? '双一流' : null,
+    tuitionCap && Number(tuitionCap) > 0 ? `每学年学费≤${tuitionCap}元` : null
   ].filter(Boolean)
 
   return (
@@ -234,10 +252,12 @@ export default function StripeShowcaseSection({
                     </span>
                   ))}
                 </div>
-                <div className="stripe-stage-funnel">
+                {statusLabel ? <p role="status">{statusLabel}</p> : <div className="stripe-stage-funnel">
                   <div className="stripe-funnel-row">
                     <span>过滤后匹配专业组</span>
-                    <strong className="tabular-nums">{totalMatches} 所院校</strong>
+                    <strong className="tabular-nums">
+                      {emptyState && emptyState.type !== 'no_matches' ? emptyState.countLabel : `${totalMatches} 所院校`}
+                    </strong>
                   </div>
                   <div className="stripe-funnel-bars">
                     <div className="stripe-funnel-seg chong" style={{ flex: Math.max(1, grouped.冲.length) }} />
@@ -249,51 +269,69 @@ export default function StripeShowcaseSection({
                     <span>稳 {grouped.稳.length}</span>
                     <span>保 {grouped.保.length}</span>
                   </div>
-                </div>
+                </div>}
               </div>
 
               {/* Stage 2: Probabilistic Tiering Preview */}
               <div className={`stripe-stage-pane ${activeStep === 2 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 2}>
-                <div className="stripe-stage-kicker">{totalMatches ? '冲稳保预览（点击查看趋势图）' : '暂无分档结果'}</div>
-                <div className="stripe-stage-tiers">
-                  {[
-                    { key: '冲', label: '略有挑战', item: sampleChong },
-                    { key: '稳', label: '核心稳妥', item: sampleWen },
-                    { key: '保', label: '安全保底', item: sampleBao }
-                  ].map(({ key, label, item: data }) => {
-                    if (!data) return null
-                    const school = data.displaySchool || data.school
-                    return (
-                      <div
-                        key={key}
-                        className="stripe-stage-tier-row"
-                        onClick={() => onSelectSchool(school)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(school) }}
-                      >
-                        <span className={`badge ${key}`}>{key}</span>
-                        <div className="stripe-stage-tier-info">
-                          <strong>{school}</strong>
-                          <span>{data.major} · {label}</span>
-                        </div>
-                        <div className="stripe-stage-tier-metric tabular-nums">
-                          <strong>{formatNumber(data.predictedRank)}</strong>
-                          <span>概率 {data.probability ?? 50}%</span>
-                        </div>
-                        <HoverArrow size={0.85} />
-                      </div>
-                    )
-                  })}
+                <div className="stripe-stage-kicker">
+                  {totalMatches ? '冲稳保预览（点击查看趋势图）' : (statusLabel || emptyState?.stageKicker || '当前暂无分档预览')}
                 </div>
+                {totalMatches > 0 ? (
+                  <div className="stripe-stage-tiers">
+                    {[
+                      { key: '冲', label: '冲刺参考', item: sampleChong },
+                      { key: '稳', label: '相对稳妥参考', item: sampleWen },
+                      { key: '保', label: '相对低风险参考', item: sampleBao }
+                    ].map(({ key, label, item: data }) => {
+                      if (!data) return null
+                      const school = data.displaySchool || data.school
+                      return (
+                        <div
+                          key={key}
+                          className="stripe-stage-tier-row"
+                          onClick={() => onSelectSchool(school)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => { if (e.key === 'Enter') onSelectSchool(school) }}
+                        >
+                          <span className={`badge ${key}`}>{key}</span>
+                          <div className="stripe-stage-tier-info">
+                            <strong>{school}</strong>
+                            <span>{data.major} · {label}</span>
+                          </div>
+                          <div className="stripe-stage-tier-metric tabular-nums">
+                            <strong>{formatNumber(data.predictedRank)}</strong>
+                            <span>概率 {data.probability ?? 50}%</span>
+                          </div>
+                          <HoverArrow size={0.85} />
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <RecommendationEmptyState
+                    state={emptyState}
+                    compact
+                    onResetFilters={onResetFilters}
+                    onClearMajor={onClearMajor}
+                    onRelaxCoop={onRelaxCoop}
+                    onRetryData={onRetryData}
+                    onFocusRank={onFocusRank}
+                    onClearRank={onClearRank}
+                    onFocusSearch={onFocusSearch}
+                  />
+                )}
               </div>
 
               {/* Stage 3: Draft Orchestration */}
               <div className={`stripe-stage-pane ${activeStep === 3 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 3}>
                 <div className="stripe-stage-kicker">我的云端志愿草案队列</div>
-                {favorites.length === 0 ? (
+                {favoritesSummary.message ? (
+                  <div className="stripe-stage-empty" role="status">{favoritesSummary.message}</div>
+                ) : favoritesSummary.count === 0 ? (
                   <div className="stripe-stage-empty">
-                    <p>当前尚未收藏院校。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
+                    <p>当前尚未添加专业组。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
                     <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
                       <span>浏览推荐院校</span>
                       <HoverArrow />
@@ -305,14 +343,14 @@ export default function StripeShowcaseSection({
                       {favorites.slice(0, 4).map((f, idx) => (
                         <div key={`${f.school}-${f.major}-${idx}`} className="stripe-stage-draft-item">
                           <span className="stripe-draft-num">{idx + 1}</span>
-                          <span className={`badge ${f.level || '稳'}`}>{f.level || '稳'}</span>
+                          <span className={`badge ${f.level || '未分档'}`}>{f.level || '未分档'}</span>
                           <span className="stripe-draft-name">{f.school}</span>
-                          <span className="stripe-draft-major">{f.major || '综合专业组'}</span>
+                          <span className="stripe-draft-major">{f.groupCode} 组 · {f.major}</span>
                         </div>
                       ))}
                     </div>
                     <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onOpenFavorites}>
-                      <span>打开完整志愿清单 ({favorites.length})</span>
+                      <span>打开完整志愿清单 ({favoritesSummary.count})</span>
                       <HoverArrow />
                     </button>
                   </>

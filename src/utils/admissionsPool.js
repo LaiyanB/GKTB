@@ -1,12 +1,14 @@
-// 与审核过的 admissions.json 同步更新。按科类、年份分别核对，防止 RLS
-// 或不完整导入使一个自洽的 count 掩盖缺失年份。仅统计通过下方规则的记录。
+// 与审核过的 admissions.json 同步更新。按科类、年份分别核对，防止总数相同但年份缺失。
+// 仅统计通过下方规则的记录。本科层次包含「本科批」与「本科提前批」两个批次（专科批不在本池内）。
 const expectedCounts = {
-  physics: { 2021: 10713, 2022: 11400, 2023: 12286, 2024: 13215 },
-  history: { 2021: 4542, 2022: 4698, 2023: 5015, 2024: 4884 }
+  physics: { 2021: 10716, 2022: 12234, 2023: 12286, 2024: 13215 },
+  history: { 2021: 4546, 2022: 5103, 2023: 5015, 2024: 4884 }
 }
 
+export const UNDERGRADUATE_BATCHES = ['本科批', '本科提前批']
+
 export function isUndergraduateMajor(row) {
-  if (row?.batch !== '本科批' || !['physics', 'history'].includes(row.subject)) return false
+  if (!UNDERGRADUATE_BATCHES.includes(row?.batch) || !['physics', 'history'].includes(row.subject)) return false
   if (row.record_level != null && row.record_level !== 'major') return false
   const major = String(row.major || '').replace(/\s/g, '')
   // 投档表有带换行、非数字组号的「专业组育 211」，不能只匹配纯数字。
@@ -18,30 +20,39 @@ export function isUndergraduateMajor(row) {
     String(row.requirement || '').startsWith('首选' + first) && /[，,]再选\S+$/.test(row.requirement)
 }
 
-function validateCoverage(rows) {
+export function validateCoverage(rows) {
   const remaining = {
     physics: { ...expectedCounts.physics },
     history: { ...expectedCounts.history }
   }
-  for (const { subject, year } of rows) {
+  const ids = new Set()
+  for (const { id, subject, year } of rows) {
+    if (!Number.isSafeInteger(id) || ids.has(id)) throw new Error('录取记录编号缺失或重复')
+    ids.add(id)
     if (!remaining[subject][year]) throw new Error('本科专业数据超出已核验的年份或数量，请核对数据版本')
     remaining[subject][year]--
   }
-  for (const counts of Object.values(remaining)) {
-    if (Object.values(counts).some(Boolean)) throw new Error('本科专业数据不完整，请核对年份和科类')
+  for (const [subject, counts] of Object.entries(remaining)) {
+    for (const [year, missing] of Object.entries(counts)) {
+      if (missing) throw new Error(`本科专业数据不完整：${subject} ${year} 缺少 ${missing} 条`)
+    }
   }
 }
-
 const PAGE_SIZE = 1000
 
-export async function loadAdmissions(client, signal) {
-  const majors = []
+export function latestMajorYear(subject) {
+  return Math.max(...Object.keys(expectedCounts[subject]))
+}
+
+export async function loadAdmissionPages(client, signal, filters = {}) {
+  const rows = []
   let total
   let offset = 0
   let lastId = -Infinity
   do {
-    const { data, count, error } = await client.from('schools')
-      .select('*', { count: 'exact' })
+    const query = client.from('schools').select('*', { count: 'exact' })
+    for (const [column, value] of Object.entries(filters)) query.eq(column, value)
+    const { data, count, error } = await query
       .order('id', { ascending: true })
       .range(offset, offset + PAGE_SIZE - 1)
       .abortSignal(signal)
@@ -59,11 +70,17 @@ export async function loadAdmissions(client, signal) {
         throw new Error('录取记录编号缺失、重复或乱序')
       }
       lastId = id
-      if (isUndergraduateMajor(row)) majors.push(row)
+      rows.push(row)
     }
     offset += data.length
   } while (offset < total)
 
-  if (total > 0) validateCoverage(majors)
+  return rows
+}
+
+export async function loadAdmissions(client, signal) {
+  const rows = await loadAdmissionPages(client, signal)
+  const majors = rows.filter(isUndergraduateMajor)
+  if (rows.length > 0) validateCoverage(majors)
   return majors
 }
