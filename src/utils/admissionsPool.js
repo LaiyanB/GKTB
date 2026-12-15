@@ -34,14 +34,19 @@ function validateCoverage(rows) {
 
 const PAGE_SIZE = 1000
 
-export async function loadAdmissions(client, signal) {
-  const majors = []
+export function latestMajorYear(subject) {
+  return Math.max(...Object.keys(expectedCounts[subject]))
+}
+
+export async function loadAdmissionPages(client, signal, filters = {}) {
+  const rows = []
   let total
   let offset = 0
   let lastId = -Infinity
   do {
-    const { data, count, error } = await client.from('schools')
-      .select('*', { count: 'exact' })
+    const query = client.from('schools').select('*', { count: 'exact' })
+    for (const [column, value] of Object.entries(filters)) query.eq(column, value)
+    const { data, count, error } = await query
       .order('id', { ascending: true })
       .range(offset, offset + PAGE_SIZE - 1)
       .abortSignal(signal)
@@ -59,11 +64,17 @@ export async function loadAdmissions(client, signal) {
         throw new Error('录取记录编号缺失、重复或乱序')
       }
       lastId = id
-      if (isUndergraduateMajor(row)) majors.push(row)
+      rows.push(row)
     }
     offset += data.length
   } while (offset < total)
 
-  if (total > 0) validateCoverage(majors)
+  return rows
+}
+
+export async function loadAdmissions(client, signal) {
+  const rows = await loadAdmissionPages(client, signal)
+  const majors = rows.filter(isUndergraduateMajor)
+  if (rows.length > 0) validateCoverage(majors)
   return majors
 }

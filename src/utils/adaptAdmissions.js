@@ -130,7 +130,10 @@ function* splitTracks(samples) {
 function attachHistoricalSample(item, year, row) {
   item.ranks[year] = Number(row.min_rank)
   if (row.min_score) item.scores[year] = Number(row.min_score)
-  if (row.plan_count) item.planCounts[year] = Number(row.plan_count)
+  if (row.plan_count != null && row.plan_count !== '') item.planCounts[year] = Number(row.plan_count)
+  if (item.detailsByYear) {
+    item.detailsByYear[year] = { group: normalizeGroupCode(row.major_group), description: row.major }
+  }
   if (row.tuition && String(row.tuition).trim()) {
     item.tuitions[year] = String(row.tuition).trim()
   }
@@ -139,7 +142,7 @@ function attachHistoricalSample(item, year, row) {
   }
 }
 
-export function adaptAdmissions(rawRows) {
+export function adaptAdmissions(rawRows, { includeDetails = false, currentYear } = {}) {
   if (!Array.isArray(rawRows) || rawRows.length === 0) return []
 
   // 第一阶段：按「跨年专业族」归桶（不把仅 2021 存在的 admission_type、跨年易变的专业组号、校内办学点打断历史曲线）
@@ -205,7 +208,7 @@ export function adaptAdmissions(rawRows) {
         isDoubleFirstClass: Boolean(anchor.is_double_first_class),
         requirement: String(anchor.requirement || '').trim(),
         latestYear,
-        isCurrentActive: latestYear === latestMajorYearBySubject[subject],
+        isCurrentActive: latestYear === (currentYear ?? latestMajorYearBySubject[subject]),
         requirementsByYear: {},
         ranks: {},
         scores: {},
@@ -216,6 +219,7 @@ export function adaptAdmissions(rawRows) {
         hasConflict: false,
         note: '按同一招生单位和培养方向关联历年排位，选科与专业组以最新记录为准。'
       }
+      if (includeDetails) item.detailsByYear = {}
       for (const row of track) {
         attachHistoricalSample(item, Number(row.year), row)
         if (!item.tuition && item.tuitions[row.year]) item.tuition = item.tuitions[row.year]
