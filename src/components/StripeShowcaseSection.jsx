@@ -293,7 +293,7 @@ export default function StripeShowcaseSection({
                 <div className="stripe-stage-kicker">我的云端志愿草案队列</div>
                 {favorites.length === 0 ? (
                   <div className="stripe-stage-empty">
-                    <p>当前尚未收藏院校。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
+                    <p>当前尚未添加专业组。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
                     <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
                       <span>浏览推荐院校</span>
                       <HoverArrow />
@@ -305,9 +305,9 @@ export default function StripeShowcaseSection({
                       {favorites.slice(0, 4).map((f, idx) => (
                         <div key={`${f.school}-${f.major}-${idx}`} className="stripe-stage-draft-item">
                           <span className="stripe-draft-num">{idx + 1}</span>
-                          <span className={`badge ${f.level || '稳'}`}>{f.level || '稳'}</span>
+                          <span className={`badge ${f.level || '未分档'}`}>{f.level || '未分档'}</span>
                           <span className="stripe-draft-name">{f.school}</span>
-                          <span className="stripe-draft-major">{f.major || '综合专业组'}</span>
+                          <span className="stripe-draft-major">{f.groupCode} 组 · {f.major}</span>
                         </div>
                       ))}
                     </div>

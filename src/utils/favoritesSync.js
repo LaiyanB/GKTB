@@ -1,6 +1,6 @@
 /**
  * 收藏夹唯一身份与安全增量同步工具：
- * 1. 显式区分院校收藏（kind: 'school'）与专业收藏（kind: 'major'），互不干扰；
+ * 1. 区分院校关注（school）、专业组志愿（group）和旧专业收藏（major）；
  * 2. 采用双层专业收藏身份：
  *    - stableMajorKey（跨年稳定业务身份，不含易变 groupCode）
  *    - favoriteKey（当年完整唯一键，包含独立分校 displaySchool、科类、组号/完整记录 ID，解决哈工大本部与深圳同名专业互相取消及同校多专业组碰撞）
@@ -43,8 +43,10 @@ export function getFavoriteKind(item) {
   if (!item) return 'major'
   const meta = item.metadata && typeof item.metadata === 'object' ? item.metadata : null
   const explicit = item.kind || meta?.kind
+  if (explicit === 'group') return 'group'
   if (explicit === 'school' || explicit === 'major') return explicit
   const existingKey = cleanStr(item.favoriteKey || item.favorite_key)
+  if (existingKey.startsWith('group::')) return 'group'
   if (existingKey.startsWith('school::')) return 'school'
   if (existingKey.startsWith('major::') || existingKey.startsWith('legacy::')) return 'major'
   // 院校搜索条目不含 major 字段，而专业条目均有非空 major
@@ -81,6 +83,11 @@ export function buildFavoriteKey(item) {
 
   const meta = item.metadata && typeof item.metadata === 'object' ? item.metadata : null
   const recordId = cleanStr(item.recordId || meta?.recordId || (typeof item.id === 'string' && item.id.includes('::') ? item.id : ''))
+  if (kind === 'group') {
+    return ['group', item.targetYear ?? meta?.targetYear, item.subject || meta?.subject,
+      item.batch || meta?.batch, item.round || meta?.round, displaySchool,
+      normalizeGroupForKey(item.groupCode || item.group || meta?.groupCode)].join('::')
+  }
   if (recordId) {
     return `major::${recordId}`
   }
@@ -103,6 +110,13 @@ export function buildFavoriteKey(item) {
  */
 export function normalizeFavoriteEntry(raw, defaults = {}) {
   if (!raw || typeof raw !== 'object') return null
+  // 未迁移的五列表用 major 保存组键，note 封装快照及原备注。
+  if (!raw.metadata && raw.major?.startsWith?.('group::') && raw.note?.startsWith?.('group-v1:')) {
+    try {
+      const saved = JSON.parse(raw.note.slice('group-v1:'.length))
+      if (saved.kind === 'group' && saved.favoriteKey === raw.major) raw = saved
+    } catch { /* 保留损坏的旧记录供用户核对 */ }
+  }
   const meta = raw.metadata && typeof raw.metadata === 'object' ? raw.metadata : {}
   const kind = getFavoriteKind(raw)
   const displaySchool = getFavoriteDisplaySchool(raw)
@@ -147,6 +161,9 @@ export function normalizeFavoriteEntry(raw, defaults = {}) {
     groupCode,
     major,
     specialProgram,
+    majors: raw.majors ?? meta.majors ?? [],
+    requirement: cleanStr(raw.requirement || meta.requirement),
+    tuition: cleanStr(raw.tuition || meta.tuition),
     city: cleanStr(raw.city || meta.city),
     province: cleanStr(raw.province || meta.province),
     level: raw.level ?? meta.level ?? null,
@@ -208,6 +225,7 @@ export function favoriteSyncRowKey(item, useExtendedKey = false) {
     return buildFavoriteKey(item)
   }
   const school = getFavoriteDisplaySchool(item)
+  if (getFavoriteKind(item) === 'group') return `${school}::${buildFavoriteKey(item)}`
   const major = getFavoriteKind(item) === 'school' ? '' : cleanStr(item?.major)
   return `${school}::${major}`
 }
@@ -226,6 +244,9 @@ export function buildFavoriteMetadata(entry) {
     round: entry.round || '',
     group: entry.group || '',
     groupCode: entry.groupCode || '',
+    majors: entry.majors,
+    requirement: entry.requirement,
+    tuition: entry.tuition,
     specialProgram: entry.specialProgram || '',
     city: entry.city || '',
     province: entry.province || '',
@@ -320,6 +341,9 @@ export function diffFavoriteRows(existingServerRows, desiredItems, uid, options 
     if (useExtendedColumns) {
       baseRow.favorite_key = entry.favoriteKey
       baseRow.metadata = buildFavoriteMetadata(entry)
+    } else if (entry.kind === 'group') {
+      baseRow.major = entry.favoriteKey
+      baseRow.note = `group-v1:${JSON.stringify(entry)}`
     }
     desiredByKey.set(key, baseRow)
   }

@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
+import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import {
   buildFavoriteKey,
@@ -250,6 +251,15 @@ export default function App() {
     return adaptAdmissions(offline.records)
   }, [offline.status, offline.records])
 
+  const volunteers = useMemo(() => favorites.filter(f => f.kind === 'group'), [favorites])
+  const follows = useMemo(() => favorites.filter(f => f.kind !== 'group'), [favorites])
+  const groupIndex = useMemo(() => indexGroups(sourceRecords, targetYear), [sourceRecords, targetYear])
+  const groupFor = useCallback(record => {
+    const key = buildFavoriteKey({ ...record, kind: 'group', targetYear })
+    const members = groupIndex.get(key)
+    return members && snapshotGroup(members, { targetYear, subject, electives, rank, rankToScoreFor })
+  }, [groupIndex, targetYear, subject, electives, rank, rankToScoreFor])
+
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
@@ -286,13 +296,13 @@ export default function App() {
     bySchool.forEach(function (list) {
       var representative = pickSchoolRepresentative(list)
       if (representative) {
-        results.push({ ...representative, matchedMajorCount: list.length })
+        results.push({ ...representative, volunteer: groupFor(representative), matchedMajorCount: list.length })
       }
     })
     return results.sort(function (a, b) {
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [rows])
+  }, [rows, groupFor])
 
   const grouped = useMemo(() => ({
     冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
@@ -338,10 +348,10 @@ export default function App() {
   function reorderFavorites(fromIndex, toIndex) {
     favoritesDirtyRef.current = true
     setFavorites(function (current) {
-      var copy = current.slice()
+      var copy = current.filter(f => f.kind === 'group')
       var item = copy.splice(fromIndex, 1)[0]
       copy.splice(toIndex, 0, item)
-      return copy
+      return copy.concat(current.filter(f => f.kind !== 'group'))
     })
   }
 
@@ -349,20 +359,20 @@ export default function App() {
     favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
-      var copy = current.slice()
+      var copy = current.filter(f => f.kind === 'group')
       copy.sort(function (a, b) {
         var la = levelOrder[a.level] ?? 9
         var lb = levelOrder[b.level] ?? 9
         if (la !== lb) return la - lb
         return (a.predictedRank || 999999) - (b.predictedRank || 999999)
       })
-      return copy
+      return copy.concat(current.filter(f => f.kind !== 'group'))
     })
   }
 
   function clearFavorites() {
     favoritesDirtyRef.current = true
-    setFavorites([])
+    setFavorites(current => current.filter(f => f.kind !== 'group'))
   }
 
   var favoritedKeySet = useMemo(function () {
@@ -496,6 +506,18 @@ export default function App() {
     }, 40)
   }, [])
 
+  const detailGroups = useMemo(() => {
+    if (!detailSchool?._name) return []
+    const groups = []
+    for (const [key, members] of groupIndex) {
+      const first = members[0]
+      if ((first.displaySchool || first.school) === detailSchool._name) {
+        groups.push({ ...snapshotGroup(members, { targetYear, subject, electives, rank, rankToScoreFor }), favoriteKey: key })
+      }
+    }
+    return groups.sort((a, b) => a.groupCode.localeCompare(b.groupCode))
+  }, [detailSchool, groupIndex, targetYear, subject, electives, rank, rankToScoreFor])
+
   var detailMajors = useMemo(function () {
     if (!detailSchool || !detailSchool._name) return []
     var name = detailSchool._name
@@ -565,7 +587,8 @@ export default function App() {
   return (
     <div className="app-shell">
       <Sidebar
-        favorites={favorites}
+        favorites={volunteers}
+        followCount={follows.filter(f => f.kind === 'school').length}
         onRemoveFavorite={removeFavorite}
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
@@ -599,7 +622,7 @@ export default function App() {
 
       <div className="workspace-shell">
         <StripeTopNav
-          favoritesCount={favorites.length}
+          favoritesCount={volunteers.length}
           counts={counts}
           subject={subject}
           score={score}
@@ -644,7 +667,8 @@ export default function App() {
           >
             {showFavorites ? (
               <FavoritesPage
-                favorites={favorites}
+                favorites={volunteers}
+                follows={follows}
                 isLoggedIn={Boolean(user)}
                 onRequestLogin={handleRequestLogin}
                 candidateSummary={candidateSummary}
@@ -672,7 +696,8 @@ export default function App() {
                     </div>
                   </div>
                   <p className="rank-auto-hint">{hint}</p>
-                  <SchoolDetail school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
+                  <SchoolDetail groups={detailGroups} preferredSubject={subject} onFavorite={toggleFavorite} isFavorited={isFavorited}
+                    school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
                 </section>
               </>
             ) : (
@@ -847,7 +872,7 @@ export default function App() {
                   only211={only211}
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
                   grouped={grouped}
-                  favorites={favorites}
+                  favorites={volunteers}
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}
                   onJumpToResults={() => handleJumpToSection('results')}

@@ -264,7 +264,7 @@ function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEA
 }
 
 /* ── school detail panel ── */
-function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
+function SchoolDetail({ school, majors, groups = [], preferredSubject, onFavorite, isFavorited, targetYear = DEFAULT_TARGET_YEAR }) {
   var majorList = majors || []
 
   var availableSubjects = useMemo(function () {
@@ -274,16 +274,16 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
   }, [majorList])
 
   var [activeSubject, setActiveSubject] = useState(
-    availableSubjects.indexOf('physics') !== -1 ? 'physics' : (availableSubjects[0] || 'physics')
+    availableSubjects.includes(preferredSubject) ? preferredSubject : (availableSubjects[0] || 'physics')
   )
   var tabsRef = useRef(null)
   var tabIndicator = useSlidingIndicator(tabsRef, activeSubject, [availableSubjects.join(',')])
 
   useEffect(function () {
     if (availableSubjects.length > 0) {
-      setActiveSubject(availableSubjects.indexOf('physics') !== -1 ? 'physics' : availableSubjects[0])
+      setActiveSubject(availableSubjects.includes(preferredSubject) ? preferredSubject : availableSubjects[0])
     }
-  }, [availableSubjects.join(',')])
+  }, [availableSubjects.join(','), preferredSubject])
 
   var filteredMajors = useMemo(function () {
     return majorList.filter(function (m) { return m.subject === activeSubject })
@@ -331,6 +331,29 @@ function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
             )
           })}
         </div>
+      )}
+
+      {hasCurrent && onFavorite && (
+        <section className="sch-group-list">
+          <h4>专业组志愿</h4>
+          <p className="rank-auto-hint">按最近招生年列出组内专业。历年排位取当年同组号各专业最低排位中的最大值，组内专业可能变化。填报前请核对当年招生计划。</p>
+          {groups.filter(g => g.subject === activeSubject).map(g => {
+            const selected = isFavorited(g)
+            return (
+              <div className="sch-group" key={g.favoriteKey}>
+                <div className="sch-result-top">
+                  <strong>{g.admissionYear} · {g.groupCode} 组 {g.round}</strong>
+                  <button type="button" className={'fav-btn-sm fav-action' + (selected ? ' favorited' : '')}
+                    aria-pressed={selected} onClick={() => onFavorite(g)}>
+                    {selected ? '★ 移出志愿' : '☆ 加入志愿'}
+                  </button>
+                </div>
+                <p>{g.major}</p>
+                <small>{g.requirement} · 学费 {g.tuition || '待核实'} · {targetYear} 预测 {g.predictedRank ? formatNumber(g.predictedRank) : '—'} · {g.level || '未分档'}</small>
+              </div>
+            )
+          })}
+        </section>
       )}
 
       {filteredMajors.length > 0 && !hasCurrent && (
@@ -430,11 +453,12 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
           {onFavorite && (
             <button
               type="button"
-              className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
+              className={'fav-btn-sm fav-action' + (favorited ? ' favorited' : '')}
               onClick={function (e) { e.stopPropagation(); onFavorite(schoolFavPayload) }}
-              title={favorited ? '已加入自选院校' : '加入自选院校'}
+              aria-pressed={favorited}
+              title={favorited ? '取消院校关注' : '关注院校，不占志愿名额。点击校名选择专业组'}
             >
-              {favorited ? '★' : '☆'}
+              {favorited ? '★ 已关注' : '☆ 关注'}
             </button>
           )}
           <span className="sch-city">{school.province}{school.city ? ' · ' + school.city : ''}</span>
@@ -444,6 +468,7 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
         <SchoolBadges school={school} />
       </div>
       <div className="sch-result-lines tabular-nums">
+        <span className="sch-line">点击校名选专业组 →</span>
         {hasPhy && physicsData && (
           <span className="sch-line">物理 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
         )}

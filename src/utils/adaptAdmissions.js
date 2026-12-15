@@ -145,6 +145,8 @@ export function adaptAdmissions(rawRows) {
   // 第一阶段：按「跨年专业族」归桶（不把仅 2021 存在的 admission_type、跨年易变的专业组号、校内办学点打断历史曲线）
   // 同时记录各科类最新专业级年份，用于拦截过时旧选科/已停招记录进入推荐。
   const families = new Map()
+  // 按各年真实组号汇总，避免专业换组后把原组的排位带入新组。
+  const ranksByGroup = new Map()
   const latestMajorYearBySubject = {}
 
   for (const row of rawRows) {
@@ -155,6 +157,10 @@ export function adaptAdmissions(rawRows) {
 
     const specialProgram = detectSpecialProgram(row.major, row.admission_type)
     const unit = resolveAdmissionUnit(row)
+    const groupKey = [row.subject, row.batch, row.round || '', unit.display_school, normalizeGroupCode(row.major_group)].join('::')
+    if (!ranksByGroup.has(groupKey)) ranksByGroup.set(groupKey, {})
+    const groupRanks = ranksByGroup.get(groupKey)
+    groupRanks[year] = Math.max(groupRanks[year] || 0, Number(row.min_rank))
     const name = trackName(row)
     const key = [
       row.subject, row.batch, row.round || '', unit.display_school,
@@ -165,7 +171,7 @@ export function adaptAdmissions(rawRows) {
       year, row.major_group, row.major, unit.campus, row.requirement, row.admission_type,
       row.min_score, row.min_rank, row.plan_count, row.tuition, row.direction
     ])
-    families.get(key).set(signature, { ...row, ...unit, name, specialProgram })
+    families.get(key).set(signature, { ...row, ...unit, name, specialProgram, groupRanks })
   }
 
   const results = []
@@ -192,6 +198,7 @@ export function adaptAdmissions(rawRows) {
         admissionType,
         group: anchor.major_group || groupCode,
         groupCode,
+        groupRanks: anchor.groupRanks,
         majorCode: String(anchor.major_code || '').trim(),
         major,
         specialProgram,

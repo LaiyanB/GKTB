@@ -35,7 +35,7 @@ function normalizeGroupCode(rawGroup) {
     .replace(/专业组$|组$/g, '')
 }
 
-function getLatestYearAndRank(item) {
+export function getLatestYearAndRank(item) {
   if (!item || !item.ranks || typeof item.ranks !== 'object') {
     return { year: null, rank: null }
   }
@@ -56,14 +56,11 @@ function getVolunteerIdentityKey(item) {
   const school = cleanStr(item?.displaySchool || item?.school)
   const subject = cleanStr(item?.subject)
   const groupCode = normalizeGroupCode(item?.groupCode || item?.group)
-  const isSchoolKind = item?.kind === 'school'
-  const major = isSchoolKind ? '__SCHOOL__' : cleanStr(item?.major)
-  return [school, subject, groupCode, major].join('::')
+  return [school, subject, item?.batch, item?.round, item?.targetYear, groupCode || item?.major].join('::')
 }
 
 function formatVolunteerLabel(item) {
   const school = cleanStr(item?.displaySchool || item?.school) || '未命名院校'
-  if (item?.kind === 'school') return `${school}（院校收藏）`
   const group = cleanStr(item?.group)
   const major = cleanStr(item?.major)
   const detail = group && major ? `${group}组·${major}` : (major || group || '')
@@ -76,7 +73,7 @@ function formatVolunteerLabel(item) {
  * @param {'balanced'|'aggressive'} [strategy='balanced']
  */
 export function auditVolunteerList(favorites, strategy = 'balanced') {
-  const list = Array.isArray(favorites) ? favorites : []
+  const list = volunteerRows(favorites)
   const profile = STRATEGY_PROFILES[strategy] || STRATEGY_PROFILES.balanced
   const total = list.length
 
@@ -183,7 +180,7 @@ export function auditVolunteerList(favorites, strategy = 'balanced') {
     })
   }
 
-  // 4. 重复志愿（同一院校 + 同一专业及专业组）
+  // 4. 重复志愿（同一招生单位、科类与专业组）
   const seen = new Map()
   for (let i = 0; i < list.length; i += 1) {
     const item = list[i]
@@ -233,46 +230,52 @@ function escapeCsvCell(value) {
   return str
 }
 
-/**
- * 构造带 UTF-8 BOM 的 Excel / WPS 兼容志愿表 CSV
- * @param {Array} favorites
- * @param {number} [targetYear=DEFAULT_TARGET_YEAR]
- */
-export function buildVolunteerCsv(favorites, targetYear = DEFAULT_TARGET_YEAR) {
-  const list = Array.isArray(favorites) ? favorites : []
-  const year = Number(targetYear) || DEFAULT_TARGET_YEAR
-  const headers = [
-    '志愿序号',
-    '梯度',
-    '院校名称',
-    '专业组',
-    '专业名称',
-    '所在城市',
-    '往年最低排位',
-    `${year}预测排位`
-  ]
+function volunteerRows(items) {
+  return Array.isArray(items) ? items.filter(i => i && (i.kind === 'group' || (!i.kind && (i.groupCode || i.group)))) : []
+}
 
-  const rows = list.map((item, index) => {
-    const levelText = item?.kind === 'school' ? '院校' : (cleanStr(item?.level) || '未分档')
-    const schoolName = cleanStr(item?.displaySchool || item?.school)
-    const groupName = cleanStr(item?.group || item?.groupCode)
-    const majorName = item?.kind === 'school' ? '院校收藏' : cleanStr(item?.major)
-    const cityName = cleanStr(item?.city)
-    const { rank: latestRank } = getLatestYearAndRank(item)
-    const predicted = Number(item?.predictedRank)
-    const predictedText = Number.isFinite(predicted) && predicted > 0 ? String(predicted) : ''
+function field(value) {
+  const text = cleanStr(value)
+  return /^(待补充|未标注专业组|未分档|—|-)$/.test(text) ? '' : text
+}
 
-    return [
-      index + 1,
-      levelText,
-      schoolName,
-      groupName,
-      majorName,
-      cityName,
-      latestRank != null ? String(latestRank) : '',
-      predictedText
-    ].map(escapeCsvCell).join(',')
+function rankText(value) {
+  return Number.isSafeInteger(Number(value)) && Number(value) > 0 ? String(value) : ''
+}
+
+// 组内有多种学费或要求时，按专业顺序逐项标明，不能用一个专业的值代表整组。
+function memberField(item, key) {
+  if (!item.majors?.length) return field(item[key])
+  const values = item.majors.map(m => field(m[key]))
+  if (new Set(values).size === 1) return values[0]
+  return values.map((value, i) => `${item.majors[i].name}：${value || '待核实'}`).join('；')
+}
+
+export function volunteerTable(favorites, targetYear = DEFAULT_TARGET_YEAR) {
+  const headers = ['志愿序号', '梯度', '院校名称', '专业组', '专业名称', '所在城市', '往年最低排位', `${targetYear}预测排位`, '选科要求', '学费', '历年最低排位']
+  const missing = []
+  const rows = volunteerRows(favorites).map((item, i) => {
+    const years = [...new Set([...Object.keys(item.ranks || {}), ...(item.dataYears || []).map(String)])].sort().reverse()
+    const history = years.map(y => `${y}：${rankText(item.ranks?.[y]) || '待核实'}`).join('；')
+    const row = [
+      i + 1, field(item.level), field(item.displaySchool || item.school), field(item.groupCode || item.group),
+      field(item.major), field(item.city), rankText(getLatestYearAndRank(item).rank),
+      item.targetYear && Number(item.targetYear) !== Number(targetYear) ? '' : rankText(item.predictedRank),
+      memberField(item, 'requirement'), memberField(item, 'tuition'), history
+    ]
+    const absent = headers.filter((_, j) => !row[j] || /待核实|待补充/.test(row[j]))
+    if (absent.length) missing.push(`第 ${i + 1} 志愿：${absent.join('、')}`)
+    return row
   })
+  return { headers, rows, missing }
+}
 
-  return '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n')
+export function buildVolunteerCsv(favorites, targetYear) {
+  const { headers, rows } = volunteerTable(favorites, targetYear)
+  return '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsvCell).join(',')).join('\r\n')
+}
+
+export function buildVolunteerText(favorites, targetYear) {
+  const { headers, rows } = volunteerTable(favorites, targetYear)
+  return rows.map(row => row.map((value, i) => i === 0 ? `${value}.` : `${headers[i]}：${value || '待核实'}`).join(' ')).join('\n')
 }
