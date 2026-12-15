@@ -152,7 +152,7 @@ export default function App() {
   const dataReady = offline.status === 'ready'
   const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => controller.current.setCandidate(editCandidate(candidate, patch, reference.exact))
-  const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
+  const { rank, input, hint, scoreState, scoreHint, summaryScore, estimateBy } = candidateResult(candidate, reference, segStatus)
   const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
     [subject, reference])
 
@@ -449,9 +449,10 @@ export default function App() {
   const candidateSummary = useMemo(() => ({
     subject,
     subjectLabel: subjectLabels[subject] || subject,
-    score: score || '',
-    rank: rank || null
-  }), [subject, score, rank])
+    score: summaryScore || '',
+    rank: rank || null,
+    estimateBy: estimateBy || null
+  }), [subject, summaryScore, rank, estimateBy])
 
   if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
 
@@ -488,6 +489,8 @@ export default function App() {
         setSubject={subject => updateCandidate({ subject })}
         score={score}
         setScore={score => updateCandidate({ score })}
+        scoreHint={scoreHint}
+        scoreInvalid={scoreState === 'invalid'}
         rank={input}
         setRank={manualRank => updateCandidate({ manualRank })}
         city={city}
@@ -524,8 +527,9 @@ export default function App() {
           counts={counts}
           dataStatus={offline.status}
           subject={subject}
-          score={score}
+          score={summaryScore}
           rank={rank}
+          estimateBy={estimateBy}
           onOpenFavorites={function () { setShowFavorites(true); setDetailSchool(null) }}
           onGoHome={handleGoHome}
           onSelectSchool={handleSelectSchool}
@@ -803,7 +807,7 @@ export default function App() {
                 <StripeShowcaseSection
                   reference={reference}
                   subject={subject}
-                  score={score}
+                  score={summaryScore}
                   rank={rank}
                   city={city}
                   major={major}

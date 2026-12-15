@@ -153,9 +153,18 @@ export default function Sidebar(props) {
                 type="number"
                 min="0"
                 max="750"
+                aria-describedby="score-range-hint"
+                aria-invalid={props.scoreInvalid ? 'true' : undefined}
                 value={props.score}
                 onChange={event => props.setScore(event.target.value)}
               />
+              <p
+                id="score-range-hint"
+                className={'score-range-hint' + (props.scoreInvalid ? ' is-invalid' : '')}
+                role={props.scoreInvalid ? 'alert' : undefined}
+              >
+                {props.scoreHint || '广东高考分数有效范围：0–750 分'}
+              </p>
             </div>
             <div>
               <label>全省排位</label>

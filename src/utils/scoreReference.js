@@ -3,6 +3,15 @@ function integer(value) {
   return ['string', 'number'].includes(typeof value) && /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) ? Number(value) : null
 }
 
+export const SCORE_MIN = 0
+export const SCORE_MAX = 750
+export const SCORE_RANGE_HINT = `广东高考分数有效范围：${SCORE_MIN}–${SCORE_MAX} 分`
+
+export function isValidScore(value) {
+  const score = integer(value)
+  return score != null && score >= SCORE_MIN && score <= SCORE_MAX
+}
+
 function validTable(rows) {
   rows.sort((a, b) => b.max - a.max)
   return rows.every(({ min, max, cumulative, count }, i) => {
@@ -59,20 +68,25 @@ export const initialCandidate = { subject: 'physics', score: '', manualRank: nul
 
 export function editCandidate(state, patch, canConvert) {
   if (patch.subject === state.subject && patch.subject != null) return state
-  const reset = patch.subject != null || (patch.score != null && canConvert)
+  const invalidScore = patch.score != null && patch.score !== '' && !isValidScore(patch.score)
+  const reset = patch.subject != null || (patch.score != null && canConvert && !invalidScore)
   return { ...state, manualRank: reset ? null : state.manualRank, ...patch }
 }
 
 export function candidateResult({ score, manualRank }, ref, status) {
   const { top, year, targetYear, exact, maxRank } = ref
-  const automatic = ref.officialRank(score)
+  const scoreInvalid = score != null && score !== '' && !isValidScore(score)
+  const automatic = isValidScore(score) ? ref.officialRank(score) : null
   const input = manualRank ?? String(automatic ?? '')
   const rank = ref.equivalentScore(input) == null ? null : Number(input)
+  const hasManualRank = manualRank != null && manualRank !== ''
+  const estimateBy = rank == null ? null : (hasManualRank ? 'rank' : 'score')
   const merged = top && top.min !== top.max
   const messages = []
   if (status === 'loading') messages.push('正在加载一分一段表。')
   else if (!year) messages.push('暂无可用的一分一段表，已暂停换算和分档。')
   else {
+    if (scoreInvalid) messages.push('高考分数超出广东高考有效范围（0–750 分），该分数无效，不参与测算。')
     if (!exact) messages.push('暂无 ' + targetYear + ' 年分段表，请手填官方位次。')
     else if (score !== '' && !automatic) {
       messages.push(merged && Number(score) >= top.min && Number(score) <= top.max
@@ -82,7 +96,16 @@ export function candidateResult({ score, manualRank }, ref, status) {
 
     if (input !== '' && rank == null) messages.push('请输入 1 至 ' + maxRank + ' 的整数位次，超出参考表范围不分档。')
     messages.push('冲稳保按 ' + year + ' 年' + (exact ? '' : '历史') + '分段表计算等效分差。')
+    if (rank != null) messages.push(estimateBy === 'rank' ? '当前按位次估算（' + rank + ' 名）。' : '当前按分数估算（' + rank + ' 名）。')
     if (merged) messages.push('前 ' + top.cumulative + ' 名属于 ' + top.min + '–' + top.max + ' 分合并段，分档统一按下限估算。')
   }
-  return { input, rank, hint: messages.join('') }
+  return {
+    input,
+    rank,
+    hint: messages.join(''),
+    scoreState: score === '' || score == null ? 'empty' : (scoreInvalid ? 'invalid' : 'valid'),
+    scoreHint: scoreInvalid ? SCORE_RANGE_HINT + '；当前分数无效，不参与测算。' : SCORE_RANGE_HINT,
+    summaryScore: scoreInvalid ? '' : String(score ?? ''),
+    estimateBy
+  }
 }
