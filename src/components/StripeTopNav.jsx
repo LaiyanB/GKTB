@@ -35,6 +35,7 @@ const HOT_SCHOOLS = [
 
 export default function StripeTopNav({
   favoritesSummary,
+  favoritesCount = 0,
   counts,
   emptyState,
   subject,
