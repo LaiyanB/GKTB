@@ -55,7 +55,7 @@ export default function CityFilter({ cityIndex, value, onChange }) {
       </button>
       <p className="city-filter-range">
         {cityIndex.totalCities > 0
-          ? `数据范围：当前科类覆盖 ${cityIndex.totalCities} 个地市 · ${cityIndex.totalSchools} 所院校`
+          ? `数据范围：当前科类覆盖 ${cityIndex.provinceCount} 个省份 · ${cityIndex.totalCities} 个地市 · ${cityIndex.totalSchools} 所院校`
           : '城市数据加载中…'}
       </p>
       {hiddenUncovered.length > 0 && !open && (
