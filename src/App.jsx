@@ -45,6 +45,7 @@ import StripeGradientCanvas from './components/StripeGradientCanvas'
 import StripeShowcaseSection from './components/StripeShowcaseSection'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
+import { needsSignOutConfirm, SIGN_OUT_CONFIRM_MESSAGE } from './utils/signOutGuard.js'
 
 const RECOMMEND_INFO = (
   <span className="info-tooltip-list">
@@ -722,6 +723,27 @@ export default function App() {
     })
   }, [])
 
+  const handleSignOut = useCallback(async () => {
+    if (needsSignOutConfirm({ candidateStatus, status, favoritesCount: favorites.length })) {
+      const confirmed = typeof window !== 'undefined' && typeof window.confirm === 'function'
+        ? window.confirm(SIGN_OUT_CONFIRM_MESSAGE)
+        : false
+      if (!confirmed) return
+    }
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) throw error
+    } catch (err) {
+      window.alert(`退出登录失败：${err?.message || '请稍后重试'}`)
+      return
+    }
+    setShowFavorites(false)
+    setDetailSchool(null)
+    setShowSidebar(false)
+    setUser(null)
+    setLoggedIn(false)
+  }, [candidateStatus, status, favorites.length])
+
   const candidateSummary = useMemo(() => ({
     subject,
     subjectLabel: subjectLabels[subject] || subject,
@@ -849,6 +871,8 @@ export default function App() {
           setShowSidebar(false)
           handleJumpToSection('results')
         }}
+        userEmail={user?.email || ''}
+        onSignOut={handleSignOut}
       />
 
       <div className="workspace-shell">
@@ -876,6 +900,8 @@ export default function App() {
           highlightEntry={highlightEntry}
           isSubView={Boolean(showFavorites || detailSchool)}
           targetYear={targetYear}
+          userEmail={user?.email || ''}
+          onSignOut={handleSignOut}
         />
 
         <main className="workspace">
