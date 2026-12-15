@@ -28,6 +28,7 @@ import { useScoreSegments } from './hooks/useScoreSegments'
 import { buildActiveFilterChips, clearActiveFilter as clearFilterState, DEFAULT_FILTERS } from './utils/activeFilters'
 import Login from './components/Login'
 import Sidebar from './components/Sidebar'
+import MobileCandidateCard from './components/MobileCandidateCard'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
 import ActiveFilterBar from './components/ActiveFilterBar'
@@ -83,14 +84,19 @@ export default function App() {
   const [showFavorites, setShowFavorites] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
+  const [highlightEntry, setHighlightEntry] = useState(false)
+  const [entryGuidance, setEntryGuidance] = useState('')
   const [detailSchool, setDetailSchool] = useState(null)
   const [schools, setSchools] = useState(null)
   const schoolMap = useMemo(() => new Map(schools?.map(s => [s.school, s])), [schools])
   const [activeTab, setActiveTab] = useState('冲')
   const detailRef = useRef(null)
   const resultGridRef = useRef(null)
+  const mobileCandidateRef = useRef(null)
   const mobileTabsRef = useRef(null)
   const prevRank = useRef(null)
+  const highlightTimerRef = useRef(null)
+  const highlightRafRef = useRef(null)
   const setFavorites = update => controller.current.setFavorites(update)
 
   useEffect(function () {
@@ -170,12 +176,19 @@ export default function App() {
   const rankToScoreFor = useCallback(subj => subj === subject ? reference.equivalentScore : null,
     [subject, reference])
 
-  useEffect(function scrollToResultsOnRankChange() {
-    if (rank && prevRank.current !== rank && window.innerWidth <= 640 && resultGridRef.current) {
-      resultGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  useEffect(function clearGuidanceWhenRankReady() {
+    if (rank) {
+      setEntryGuidance('')
+      setHighlightEntry(false)
     }
-    prevRank.current = rank
   }, [rank])
+
+  useEffect(function cleanupHighlightTimers() {
+    return function () {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+      if (highlightRafRef.current) cancelAnimationFrame(highlightRafRef.current)
+    }
+  }, [])
 
   useEffect(function loadSchoolMap() {
     const controller = new AbortController()
@@ -394,7 +407,61 @@ export default function App() {
     }, 160)
   }, [showFavorites, detailSchool])
 
+  const guideToRankInput = useCallback((customMessage) => {
+    const notice = typeof customMessage === 'string' && customMessage.trim()
+      ? customMessage
+      : '请先填写全省排位，填完后即可查看冲·稳·保智能推荐'
+    setEntryGuidance(notice)
+    setShowFavorites(false)
+    setDetailSchool(null)
+
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+    if (highlightRafRef.current) cancelAnimationFrame(highlightRafRef.current)
+    setHighlightEntry(false)
+    highlightRafRef.current = requestAnimationFrame(() => {
+      setHighlightEntry(true)
+    })
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightEntry(false)
+    }, 2800)
+
+    setTimeout(() => {
+      const isMobileViewport = window.innerWidth <= 768
+      if (isMobileViewport && !showSidebar) {
+        if (mobileCandidateRef.current) {
+          mobileCandidateRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+        const mobileInput = document.getElementById('mobile-rank-input')
+        if (mobileInput) {
+          try {
+            mobileInput.focus({ preventScroll: true })
+          } catch {
+            mobileInput.focus()
+          }
+        }
+        return
+      }
+
+      const sidebarInput = document.getElementById('sidebar-rank-input')
+      if (sidebarInput) {
+        sidebarInput.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        try {
+          sidebarInput.focus({ preventScroll: true })
+        } catch {
+          sidebarInput.focus()
+        }
+      }
+    }, 60)
+  }, [showSidebar])
+
   const handleJumpToSection = useCallback((section, tier) => {
+    if (section === 'results' && !rank) {
+      if (tier) setActiveTab(tier)
+      guideToRankInput()
+      return
+    }
     setShowFavorites(false)
     setDetailSchool(null)
     if (tier) setActiveTab(tier)
@@ -405,7 +472,7 @@ export default function App() {
         document.getElementById('stripe-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
     }, 40)
-  }, [])
+  }, [rank, guideToRankInput])
 
   const handleApplyPreset = useCallback((preset) => {
     setShowFavorites(false)
@@ -442,10 +509,14 @@ export default function App() {
       setAdmissionLevel('本科')
       setAdmissionBatch('本科批')
     }
+    if (!rank) {
+      guideToRankInput('已应用快捷筛选，请先填写全省排位以生成推荐')
+      return
+    }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
-  }, [])
+  }, [rank, guideToRankInput])
 
   const handleClearCandidateInfo = useCallback(() => {
     const cleared = clearCandidateInfo(candidate)
@@ -549,6 +620,7 @@ export default function App() {
   const activeFilterChips = buildActiveFilterChips({
     city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass
   })
+  const activeFilterCount = activeFilterChips.length
 
   return (
     <div className="app-shell">
@@ -573,6 +645,10 @@ export default function App() {
         scoreInvalid={scoreState === 'invalid'}
         rank={input}
         setRank={manualRank => updateCandidate({ manualRank })}
+        validRank={rank}
+        matchedCount={counts.total}
+        highlightEntry={highlightEntry}
+        entryGuidance={entryGuidance}
         cityFilter={cityFilter}
         setCityFilter={setCityFilter}
         cityIndex={cityIndex}
@@ -603,6 +679,14 @@ export default function App() {
         showSidebar={showSidebar}
         onCloseSidebar={function () { setShowSidebar(false) }}
         onClearCandidateInfo={handleClearCandidateInfo}
+        onApplyAndViewResults={function () {
+          if (!rank) {
+            guideToRankInput()
+            return
+          }
+          setShowSidebar(false)
+          handleJumpToSection('results')
+        }}
       />
 
       <div className="workspace-shell">
@@ -625,6 +709,8 @@ export default function App() {
           onApplyPreset={handleApplyPreset}
           onFocusSearch={handleFocusSearch}
           onToggleSidebar={function () { setShowSidebar(function (v) { return !v }) }}
+          showSidebar={showSidebar}
+          highlightEntry={highlightEntry}
           isSubView={Boolean(showFavorites || detailSchool)}
           targetYear={targetYear}
         />
@@ -716,6 +802,33 @@ export default function App() {
               </>
             ) : (
               <>
+                {/* Mobile First-Screen Candidate Quick-Entry Card (visible on <= 768px) */}
+                <MobileCandidateCard
+                  cardRef={mobileCandidateRef}
+                  subject={subject}
+                  setSubject={subject => updateCandidate({ subject })}
+                  electives={electives}
+                  setElectives={setElectives}
+                  score={score}
+                  setScore={score => updateCandidate({ score })}
+                  rankInput={input}
+                  setRank={manualRank => updateCandidate({ manualRank })}
+                  rank={rank}
+                  rankHint={hint}
+                  counts={counts}
+                  activeFilterCount={activeFilterCount}
+                  highlightEntry={highlightEntry}
+                  entryGuidance={entryGuidance}
+                  onOpenSidebar={() => setShowSidebar(true)}
+                  onPrimaryAction={() => {
+                    if (!rank) {
+                      guideToRankInput()
+                      return
+                    }
+                    handleJumpToSection('results')
+                  }}
+                />
+
                 {/* Stripe Flowing WebGL Mesh Gradient Hero Banner */}
                 <section className="stripe-hero-banner">
                   <div className="stripe-hero-bg" aria-hidden="true">
@@ -787,9 +900,20 @@ export default function App() {
                       </div>
                       <div className="stripe-telemetry-main">
                         <span className="stripe-telemetry-caption">当前全省排位</span>
-                        <div className="stripe-telemetry-big">
-                          {rank ? <RollingNumber value={rank} formatter={formatNumber} /> : '—'}
-                        </div>
+                        {rank ? (
+                          <div className="stripe-telemetry-big">
+                            <RollingNumber value={rank} formatter={formatNumber} />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="stripe-telemetry-empty-cta"
+                            onClick={() => guideToRankInput()}
+                          >
+                            <span>未填排位 · 点击填写</span>
+                            <HoverArrow size={0.9} />
+                          </button>
+                        )}
                       </div>
                       <div className="stripe-telemetry-tiers">
                         <button type="button" className="stripe-mini-tier chong" onClick={() => handleJumpToSection('results', '冲')}>
@@ -898,7 +1022,22 @@ export default function App() {
                     </div>
                   )}
 
-                  <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
+                  {!rank && offline.status === 'ready' ? (
+                    <div className="empty-state-box empty-rank-guide" role="status">
+                      <p className="empty-rank-guide-title">请先填写全省排位，再查看冲·稳·保智能推荐</p>
+                      {hint && <p className="empty-text">{hint}</p>}
+                      <button
+                        type="button"
+                        className="stripe-cta-primary stripe-cta-sm empty-rank-guide-btn"
+                        onClick={() => guideToRankInput()}
+                      >
+                        <span>去填排位看推荐</span>
+                        <HoverArrow />
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="rank-auto-hint" role="status">{hint}</p>
+                  )}
                   {counts.total > 0 && !admissionDataNotice && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />

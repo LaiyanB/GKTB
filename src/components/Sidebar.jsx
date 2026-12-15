@@ -1,5 +1,5 @@
 import { useRef, useCallback, useState } from 'react'
-import { Bookmark, X } from 'lucide-react'
+import { AlertCircle, Bookmark, X } from 'lucide-react'
 import { candidateCounts, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { ADMISSION_BATCHES, ADMISSION_LEVELS } from '../utils/admissionLevels'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
@@ -92,8 +92,15 @@ export default function Sidebar(props) {
           </button>
         </div>
 
-        <section className="panel">
+        <section className={'panel' + (props.highlightEntry ? ' is-highlighted' : '')}>
           <div className="panel-title"><span>01</span><h2>考生信息</h2></div>
+
+          {props.entryGuidance && !props.validRank && (
+            <div className="mobile-entry-guidance sidebar-entry-guidance" role="alert">
+              <AlertCircle size={13} aria-hidden="true" />
+              <span>{props.entryGuidance}</span>
+            </div>
+          )}
 
           {props.candidateStatus !== 'empty' && (
             <p className="rank-auto-hint" role="status">
@@ -152,13 +159,16 @@ export default function Sidebar(props) {
 
           <div className="sidebar-score-row">
             <div>
-              <label>高考分数</label>
+              <label htmlFor="sidebar-score-input">高考分数</label>
               <input
+                id="sidebar-score-input"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 max="750"
                 aria-describedby="score-range-hint"
                 aria-invalid={props.scoreInvalid ? 'true' : undefined}
+                placeholder="如 580"
                 value={props.score}
                 onChange={event => props.setScore(event.target.value)}
               />
@@ -170,13 +180,15 @@ export default function Sidebar(props) {
                 {props.scoreHint || '广东高考分数有效范围：0–750 分'}
               </p>
             </div>
-            <div>
-              <label>全省排位</label>
+            <div className={(!props.validRank ? 'sidebar-rank-required' : '') + (props.highlightEntry && !props.validRank ? ' is-focus-pulse' : '')}>
+              <label htmlFor="sidebar-rank-input">全省排位</label>
               <input
+                id="sidebar-rank-input"
                 type="number"
                 inputMode="numeric"
                 min="1"
                 step="1"
+                placeholder="如 45000"
                 value={props.rank}
                 onChange={event => props.setRank(event.target.value)}
               />
@@ -309,6 +321,27 @@ export default function Sidebar(props) {
             <HoverArrow />
           </button>
         </section>
+
+        <div className="sidebar-mobile-footer">
+          <button
+            type="button"
+            className="stripe-cta-primary sidebar-mobile-apply-btn"
+            onClick={() => {
+              if (props.onApplyAndViewResults) {
+                props.onApplyAndViewResults()
+              } else if (props.onCloseSidebar) {
+                props.onCloseSidebar()
+              }
+            }}
+          >
+            <span>
+              {props.validRank
+                ? `应用并查看推荐${props.matchedCount != null ? `（${props.matchedCount} 所）` : ''}`
+                : '请先填写全省排位'}
+            </span>
+            <HoverArrow />
+          </button>
+        </div>
       </aside>
 
       {clearConfirmOpen && (
