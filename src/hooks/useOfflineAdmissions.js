@@ -2,14 +2,21 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { loadAdmissions } from '../utils/admissionsPool.js'
 
-export function useOfflineAdmissions() {
+export function useOfflineAdmissions(enabled = true) {
   const [records, setRecords] = useState([])
-  const [status, setStatus] = useState('loading')
+  const [status, setStatus] = useState(enabled ? 'loading' : 'idle')
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!enabled) {
+      setStatus('idle')
+      return undefined
+    }
+
     let alive = true
     const controller = new AbortController()
+    setStatus('loading')
+    setError('')
 
     async function load() {
       try {
@@ -33,7 +40,7 @@ export function useOfflineAdmissions() {
       alive = false
       controller.abort()
     }
-  }, [])
+  }, [enabled])
 
   return { records, status, error }
 }

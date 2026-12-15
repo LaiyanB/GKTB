@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Eye, Lock, Sparkles, X } from 'lucide-react'
 import { supabase } from '../supabase'
 import StripeGradientCanvas from './StripeGradientCanvas'
 import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
@@ -54,12 +54,6 @@ function localizeError(err) {
   return raw ? `操作失败：${raw}` : '操作失败，请重试'
 }
 
-/* ========= 游客入口开关 ========= */
-// 仅在本地开发（npm run dev / 启动应用.bat）时显示「游客体验本地演示」，
-// 线上生产构建自动隐藏。若需在本地预览生产构建时也显示，
-// 可在本地 .env.local（已被 gitignore）中设置 VITE_SHOW_GUEST=true。
-const SHOW_GUEST_LOGIN = import.meta.env.DEV || import.meta.env.VITE_SHOW_GUEST === 'true'
-
 /* ========= 校验工具 ========= */
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const AGREEMENT_KEY = 'gd-admissions-agreement-accepted-v1'
@@ -83,17 +77,14 @@ function useCountdown(initial = 0) {
   return { seconds, start: useCallback(function (s) { setSeconds(s) }, []), stop: useCallback(function () { setSeconds(0) }, []) }
 }
 
-/* ========= Esc 关闭 hook ========= */
-function useEscapeClose(active, onClose) {
-  useEffect(function () {
-    if (!active) return
-    function onKey(e) { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return function () { window.removeEventListener('keydown', onKey) }
-  }, [active, onClose])
-}
-
-export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) {
+export default function Login({
+  onLogin,
+  onClose,
+  notice = '',
+  mode = 'page',
+  onEnterGuestPreview,
+  loginReason
+}) {
   const isModal = mode === 'modal'
   const [tab, setTab] = useState('otp')
   const [email, setEmail] = useState('')
@@ -117,9 +108,22 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
   const tabsRef = useRef(null)
   const tabIndicatorStyle = useSlidingIndicator(tabsRef, tab)
 
-  useEscapeClose(showReset, function () { setShowReset(false) })
-  useEscapeClose(showAgreement, function () { setShowAgreement(false) })
-  useEscapeClose(isModal && !showReset && !showAgreement, function () { if (onClose) onClose() })
+  useEffect(function () {
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      if (showReset) {
+        setShowReset(false)
+      } else if (showAgreement) {
+        setShowAgreement(false)
+      } else if (isModal && onClose) {
+        onClose()
+      } else if (!isModal && onEnterGuestPreview) {
+        onEnterGuestPreview()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return function () { window.removeEventListener('keydown', onKey) }
+  }, [showReset, showAgreement, isModal, onClose, onEnterGuestPreview])
 
   const firstInputRef = useRef(null)
   useEffect(function () {
@@ -310,6 +314,26 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
           : '面向广东考生与家长的智能排位推演、风险分层和志愿草案工作台。'}
       </p>
 
+      {!isModal && loginReason && (
+        <div className="login-context-banner" role="status">
+          <div className="login-context-head">
+            <Lock size={14} aria-hidden="true" />
+            <strong>继续「{loginReason.label}」请先登录</strong>
+          </div>
+          {loginReason.detail && <p className="login-context-detail">{loginReason.detail}</p>}
+          {onEnterGuestPreview && (
+            <button
+              type="button"
+              className="login-context-back"
+              onClick={onEnterGuestPreview}
+            >
+              <ArrowLeft size={13} />
+              <span>返回只读模拟志愿示例</span>
+            </button>
+          )}
+        </div>
+      )}
+
         {/* Stripe Sliding-Indicator Tabs */}
         <div className="login-tabs" role="tablist" ref={tabsRef}>
           <div className="login-tabs-indicator" style={tabIndicatorStyle} aria-hidden="true" />
@@ -412,16 +436,24 @@ export default function Login({ onLogin, onClose, notice = '', mode = 'page' }) 
           </form>
         )}
 
-        {!isModal && SHOW_GUEST_LOGIN && (
+        {!isModal && onEnterGuestPreview && (
           <>
             <div className="login-divider">
-              <span>或</span>
+              <span>或先免账号体验</span>
             </div>
 
-            <button type="button" className="login-demo-btn stripe-cta-secondary" onClick={onLogin}>
-              <span>游客体验本地演示</span>
+            <button
+              type="button"
+              className="login-demo-btn stripe-cta-secondary"
+              onClick={onEnterGuestPreview}
+            >
+              <Eye size={15} aria-hidden="true" />
+              <span>{loginReason ? '返回只读模拟志愿示例' : '免账号预览模拟志愿示例（只读）'}</span>
               <HoverArrow />
             </button>
+            <p className="login-guest-note">
+              含 2021–2024 年广东历史投档、选科、学费与冲稳保口径 · 非官方参考，需保存、收藏或同步时再登录（按 Esc 也可进入）
+            </p>
           </>
         )}
 

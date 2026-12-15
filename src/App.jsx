@@ -18,6 +18,7 @@ import { useOfflineAdmissions } from './hooks/useOfflineAdmissions'
 import { candidateResult, editCandidate, initialCandidate } from './utils/scoreReference.js'
 import { useScoreSegments } from './hooks/useScoreSegments'
 import Login from './components/Login'
+import GuestVolunteerPreview from './components/GuestVolunteerPreview'
 import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
@@ -39,6 +40,9 @@ const RECOMMEND_INFO = (
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
+  const [guestMode, setGuestMode] = useState(false)
+  const [guestPresetId, setGuestPresetId] = useState('physics-580')
+  const [loginReason, setLoginReason] = useState(null)
   const [candidate, setCandidate] = useState(initialCandidate)
   const { subject, score } = candidate
   const [city, setCity] = useState('不限')
@@ -177,6 +181,8 @@ export default function App() {
     supabase.auth.getSession().then(function (result) {
       if (result.data.session) {
         setLoggedIn(true)
+        setGuestMode(false)
+        setLoginReason(null)
         loadUserFavorites(result.data.session.user)
       }
     })
@@ -184,6 +190,8 @@ export default function App() {
     var { data: listener } = supabase.auth.onAuthStateChange(function (event, session) {
       setLoggedIn(!!session)
       if (session) {
+        setGuestMode(false)
+        setLoginReason(null)
         loadUserFavorites(session.user)
       } else {
         favoritesLoadSeqRef.current += 1
@@ -218,7 +226,7 @@ export default function App() {
   }, [])
 
   const targetYear = DEFAULT_TARGET_YEAR
-  const offline = useOfflineAdmissions()
+  const offline = useOfflineAdmissions(loggedIn)
   const { reference, status: segStatus } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => setCandidate(state => editCandidate(state, patch, reference.exact))
   const { rank, input, hint } = candidateResult(candidate, reference, segStatus)
@@ -546,7 +554,36 @@ export default function App() {
     rank: rank || null
   }), [subject, score, rank])
 
-  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
+  if (!loggedIn) {
+    if (guestMode) {
+      return (
+        <GuestVolunteerPreview
+          targetYear={targetYear}
+          presetId={guestPresetId}
+          onPresetChange={setGuestPresetId}
+          onRequestLogin={(action) => {
+            setLoginReason(action || null)
+            setGuestMode(false)
+          }}
+        />
+      )
+    }
+
+    return (
+      <Login
+        loginReason={loginReason}
+        onLogin={() => {
+          setLoginReason(null)
+          setGuestMode(false)
+          setLoggedIn(true)
+        }}
+        onEnterGuestPreview={() => {
+          setLoginReason(null)
+          setGuestMode(true)
+        }}
+      />
+    )
+  }
 
   const subjectCounts = candidateCounts[subject] || {}
   const targetCandidateCount = subjectCounts[targetYear] ?? null
