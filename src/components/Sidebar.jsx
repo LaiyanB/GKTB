@@ -1,8 +1,35 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useState } from 'react'
 import { Bookmark, X } from 'lucide-react'
 import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
+
+function ClearCandidateDialog({ onCancel, onConfirm }) {
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div
+        className="modal"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clear-candidate-title"
+        aria-describedby="clear-candidate-desc"
+      >
+        <h3 id="clear-candidate-title">清空考生信息？</h3>
+        <p id="clear-candidate-desc" className="modal-hint">
+          将清空首选科类、再选科目、高考分数和全省排位，需重新填写后才能生成推荐。
+        </p>
+        <div className="modal-actions">
+          <button type="button" className="stripe-cta-secondary" onClick={onCancel} autoFocus>取消</button>
+          <button type="button" className="stripe-cta-primary" onClick={onConfirm}>
+            <span>确认清空</span>
+            <HoverArrow />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function Sidebar(props) {
   var touchStartX = useRef(0)
@@ -10,6 +37,7 @@ export default function Sidebar(props) {
   var swiping = useRef(false)
   var segRef = useRef(null)
   var segIndicator = useSlidingIndicator(segRef, props.subject)
+  var [clearConfirmOpen, setClearConfirmOpen] = useState(false)
 
   var handleTouchStart = useCallback(function (e) {
     touchStartX.current = e.touches[0].clientX
@@ -163,6 +191,14 @@ export default function Sidebar(props) {
               </div>
             )
           })()}
+
+          <button
+            type="button"
+            className="candidate-clear-btn"
+            onClick={function () { setClearConfirmOpen(true) }}
+          >
+            清空考生信息
+          </button>
         </section>
 
         <section className="panel">
@@ -230,6 +266,16 @@ export default function Sidebar(props) {
           </button>
         </section>
       </aside>
+
+      {clearConfirmOpen && (
+        <ClearCandidateDialog
+          onCancel={function () { setClearConfirmOpen(false) }}
+          onConfirm={function () {
+            setClearConfirmOpen(false)
+            if (props.onClearCandidateInfo) props.onClearCandidateInfo()
+          }}
+        />
+      )}
     </>
   )
 }
