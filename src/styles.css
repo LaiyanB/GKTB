@@ -1749,6 +1749,8 @@ input:focus, select:focus {
   overflow-y: auto;
   display: grid;
   gap: 6px;
+  list-style: none;
+  margin: 0;
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
@@ -1771,6 +1773,12 @@ input:focus, select:focus {
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
+.sch-result-item[aria-selected="true"] {
+  background: var(--surface);
+  border-color: rgba(83, 58, 253, 0.55);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
 .sch-result-top {
   display: flex;
   justify-content: space-between;
@@ -1782,6 +1790,18 @@ input:focus, select:focus {
   align-items: center;
   font-size: 14px;
   color: var(--ink);
+}
+.sch-result-open {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sch-result-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .sch-result-top-right {
   display: flex;
