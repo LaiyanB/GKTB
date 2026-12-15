@@ -3,6 +3,45 @@ import path from 'path'
 import { BRANCH_CAMPUS_LOCATIONS, CAMPUS_CITY_RULES, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 
 const root = process.cwd()
+
+function topCount(counts) {
+  let best = ''
+  let bestCount = 0
+  for (const [value, count] of Object.entries(counts || {})) {
+    if (value && count > bestCount) {
+      best = value
+      bestCount = count
+    }
+  }
+  return best
+}
+
+function tuitionAmounts(values) {
+  const amounts = []
+  for (const value of values) {
+    const text = String(value || '').trim()
+    if (!text || text === '待定' || text === '免费' || text === '按学分') continue
+    for (const m of text.matchAll(/\d+(?:\.\d+)?/g)) amounts.push(Number(m[0]))
+  }
+  return amounts
+}
+
+function formatTuitionRange(amounts) {
+  if (amounts.length === 0) return ''
+  const min = Math.min(...amounts)
+  const max = Math.max(...amounts)
+  return min === max ? `${min}元/学年` : `${min}–${max}元/学年`
+}
+
+function summarizeRequirements(requirementSets) {
+  const out = {}
+  for (const subject of ['physics', 'history']) {
+    const list = [...(requirementSets?.[subject] || [])].sort((a, b) => a.localeCompare(b, 'zh-CN'))
+    if (list.length > 0) out[subject] = list
+  }
+  return out
+}
+
 // 存在专业级异地校区映射的学校，学校汇总沿用学校级主校所在地（universities.json），
 // 避免被某个异地校区专业行的省市影响。
 const campusRuleSchools = new Set(
@@ -23,6 +62,17 @@ if (!fs.existsSync(admissionsPath)) {
 
 const admissions = JSON.parse(fs.readFileSync(admissionsPath, 'utf-8'))
 const universities = JSON.parse(fs.readFileSync(universitiesPath, 'utf-8'))
+
+// 数据流水线重跑 map:data 会丢掉 tuition 字段（原始 xlsx 无学费列），
+// 因此用已提交的学费区间快照兜底，保证重跑后卡片上的学费区间仍可展示。
+const tuitionRangesPath = path.join(outDir, 'school-tuition-ranges.json')
+const tuitionRanges = new Map()
+if (fs.existsSync(tuitionRangesPath)) {
+  const snapshot = JSON.parse(fs.readFileSync(tuitionRangesPath, 'utf-8'))
+  for (const row of snapshot.records || []) {
+    if (row && row.school) tuitionRanges.set(row.school, row)
+  }
+}
 
 // Build a lookup: school → province, city, tags
 const uniMap = new Map()
@@ -67,10 +117,20 @@ for (const row of admissions.records) {
       is_985: meta.is_985,
       is_211: meta.is_211,
       is_double_first_class: meta.is_double_first_class,
-      subjects: {}
+      subjects: {},
+      schoolTypeCounts: {},
+      tuitionValues: new Set(),
+      requirementSets: { physics: new Set(), history: new Set() }
     }
     schoolMap.set(schoolKey, entry)
   }
+
+  if (rec.school_type && String(rec.school_type).trim()) {
+    const type = String(rec.school_type).trim()
+    entry.schoolTypeCounts[type] = (entry.schoolTypeCounts[type] || 0) + 1
+  }
+  if (rec.tuition && String(rec.tuition).trim()) entry.tuitionValues.add(String(rec.tuition).trim())
+  if (rec.requirement && String(rec.requirement).trim()) entry.requirementSets[rec.subject].add(String(rec.requirement).trim())
 
   // Init subject group
   if (!entry.subjects[rec.subject]) {
@@ -99,6 +159,27 @@ const sortedSchools = [...schoolMap.values()].sort((a, b) => a.school.localeComp
 
 // Remove unused subjects (empty after agg)
 for (const s of sortedSchools) {
+  s.school_type = topCount(s.schoolTypeCounts)
+  s.batch = '本科批'
+  s.data_year = Math.max(0, ...Object.values(s.subjects || {}).flatMap((byYear) => Object.keys(byYear).map(Number)))
+  const amounts = tuitionAmounts(s.tuitionValues)
+  if (amounts.length > 0) {
+    s.tuition_min = Math.min(...amounts)
+    s.tuition_max = Math.max(...amounts)
+    s.tuition_range = formatTuitionRange(amounts)
+  } else {
+    const snap = tuitionRanges.get(s.school)
+    if (snap && snap.tuition_range) {
+      s.tuition_min = snap.tuition_min
+      s.tuition_max = snap.tuition_max
+      s.tuition_range = snap.tuition_range
+    }
+  }
+  s.requirements = summarizeRequirements(s.requirementSets)
+  delete s.schoolTypeCounts
+  delete s.tuitionValues
+  delete s.requirementSets
+
   for (const subj of Object.keys(s.subjects)) {
     const years = Object.keys(s.subjects[subj])
     // Remove years where both min_score and min_rank are null
@@ -116,6 +197,17 @@ for (const s of sortedSchools) {
   if (Object.keys(s.subjects).length === 0) {
     delete s.subjects
   }
+}
+
+for (const s of sortedSchools) {
+  if (!s.school_type) delete s.school_type
+  if (!s.tuition_range) {
+    delete s.tuition_min
+    delete s.tuition_max
+    delete s.tuition_range
+  }
+  if (Object.keys(s.requirements).length === 0) delete s.requirements
+  if (!s.data_year) delete s.data_year
 }
 
 const output = {
