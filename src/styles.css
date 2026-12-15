@@ -697,12 +697,16 @@ input:focus, select:focus {
 
 .app-shell {
   min-height: 100vh;
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
   background: var(--bg);
 }
 
 .sidebar {
-  position: fixed;
+  grid-column: 1;
+  position: sticky;
   top: 0;
   left: 0;
   width: var(--sidebar-w);
@@ -986,11 +990,13 @@ input:focus, select:focus {
    ========================================================================== */
 
 .workspace-shell {
-  flex: 1;
+  grid-column: 2;
   min-width: 0;
-  margin-left: var(--sidebar-w);
+  width: 100%;
+  margin-left: 0;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .stripe-nav-overlay {
@@ -1023,8 +1029,9 @@ input:focus, select:focus {
 .stripe-topnav-inner {
   max-width: 1280px;
   height: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1038,8 +1045,18 @@ input:focus, select:focus {
   gap: 12px;
 }
 
+.stripe-topnav-left {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.stripe-topnav-right {
+  flex-shrink: 0;
+}
+
 .stripe-mobile-menu-btn {
   display: none;
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   border-radius: var(--radius-sm);
@@ -1057,10 +1074,13 @@ input:focus, select:focus {
   background: none;
   padding: 4px 6px 4px 0;
   color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .stripe-brand-mark {
   width: 26px;
   height: 26px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 7px;
@@ -1073,6 +1093,8 @@ input:focus, select:focus {
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .stripe-brand-pill {
   font-size: 10.5px;
@@ -1081,6 +1103,8 @@ input:focus, select:focus {
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .stripe-nav-triggers {
@@ -1088,6 +1112,7 @@ input:focus, select:focus {
   align-items: center;
   gap: 2px;
   margin-left: 8px;
+  flex-shrink: 0;
 }
 
 .stripe-nav-trigger {
@@ -1102,6 +1127,8 @@ input:focus, select:focus {
   color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 .stripe-nav-trigger:hover,
@@ -1146,6 +1173,8 @@ input:focus, select:focus {
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .stripe-nav-search-btn:hover {
@@ -1404,13 +1433,15 @@ input:focus, select:focus {
   position: relative;
   max-width: 1280px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 24px 28px 64px;
+  padding: 24px 32px 64px;
+  overflow-x: clip;
 }
 
 .stripe-guide-rails {
   position: absolute;
-  inset: 0 28px;
+  inset: 0 32px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   pointer-events: none;
@@ -1427,8 +1458,13 @@ input:focus, select:focus {
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+  min-width: 0;
   animation: page-enter 260ms var(--ease-stripe);
+}
+.workspace-content > * {
+  min-width: 0;
 }
 .workspace-content.exiting {
   opacity: 0;
@@ -1814,16 +1850,27 @@ input:focus, select:focus {
    8. Section Headers, Badges & Bento Recommendation Matrix
    ========================================================================== */
 
+.result-section {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
 .stripe-section-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   flex-wrap: wrap;
   margin-bottom: 16px;
+  min-width: 0;
+}
+.stripe-section-header > * {
+  min-width: 0;
 }
 .stripe-section-header.compact {
   margin-bottom: 14px;
+  padding-inline: 2px;
 }
 
 .stripe-section-title {
@@ -1905,6 +1952,7 @@ input:focus, select:focus {
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
   min-height: 200px;
 }
 
@@ -1936,12 +1984,14 @@ input:focus, select:focus {
 
 .result-card-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
 }
 
 /* Stripe Bento Result Card with Outward Lift & Border Illumination */
 .result-card {
   position: relative;
+  min-width: 0;
   background: var(--surface-subtle);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
@@ -3608,8 +3658,23 @@ tr:last-child td { border-bottom: none; }
    13. Responsive Breakpoints (Desktop -> Tablet -> Mobile)
    ========================================================================== */
 
-@media (max-width: 1180px) {
+@media (max-width: 1360px) {
   .stripe-nav-telemetry { display: none; }
+  .stripe-topnav-inner { padding: 0 24px; gap: 12px; }
+}
+
+@media (max-width: 1180px) {
+  .stripe-nav-search-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .stripe-nav-search-btn span,
+  .stripe-nav-search-btn kbd { display: none; }
+  .stripe-nav-trigger {
+    padding: 0 9px;
+    font-size: 13px;
+  }
   .stripe-hero-grid { grid-template-columns: 1fr; }
   .stripe-sticky-layout { grid-template-columns: 1fr; }
   .stripe-stage-col { position: static; }
@@ -3617,20 +3682,29 @@ tr:last-child td { border-bottom: none; }
   .stripe-stats-indicator { display: none; }
 }
 
+@media (max-width: 1100px) {
+  .stripe-brand-pill { display: none; }
+}
+
 @media (max-width: 1024px) {
   :root { --sidebar-w: 244px; }
   .stripe-nav-triggers { display: none; }
+  .stripe-brand-pill { display: inline-flex; }
   .stripe-nav-popup,
   .stripe-nav-overlay { display: none; }
   .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
-  .workspace-shell { margin-left: 0; }
+  .app-shell { display: block; }
+  .workspace-shell { margin-left: 0; width: 100%; }
   .stripe-mobile-menu-btn { display: grid; }
   .sidebar-close-btn { display: grid; }
 
   .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 280px;
     transform: translateX(-100%);
     transition: transform 280ms var(--ease-stripe);
@@ -3655,7 +3729,12 @@ tr:last-child td { border-bottom: none; }
     pointer-events: auto;
   }
 
-  .stripe-topnav-inner { padding: 0 16px; }
+  .stripe-topnav-inner { padding: 0 16px; gap: 10px; }
+  .stripe-nav-search-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
   .stripe-nav-search-btn span,
   .stripe-nav-search-btn kbd { display: none; }
   .workspace { padding: 16px 16px 48px; }
@@ -3669,6 +3748,37 @@ tr:last-child td { border-bottom: none; }
 }
 
 @media (max-width: 640px) {
+  .stripe-topnav-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .stripe-topnav-left,
+  .stripe-topnav-right {
+    gap: 8px;
+  }
+  .stripe-mobile-menu-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .stripe-brand-btn {
+    gap: 6px;
+    padding: 4px 2px 4px 0;
+  }
+  .stripe-brand-title {
+    font-size: 14.5px;
+  }
+  .stripe-brand-pill {
+    display: none;
+  }
+  .stripe-topnav-right .stripe-cta-sm {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  .stripe-section-title {
+    font-size: 19px;
+    gap: 8px;
+  }
+
   .desktop-columns { display: none; }
   .mobile-column { display: block; }
   .result-grid { display: block; }
