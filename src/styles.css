@@ -2269,6 +2269,16 @@ input:focus, select:focus {
   border: 1px dashed var(--hairline-strong);
   background: var(--surface-subtle);
 }
+.admissions-error {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.admissions-error > strong, .admissions-error > p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .empty-text {
   margin: 0;
   font-size: 12.5px;

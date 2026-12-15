@@ -4,7 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
-import { adaptAdmissions } from './utils/adaptAdmissions'
+import { recommendationState } from './utils/recommendationState.js'
 import {
   buildFavoriteKey,
   isSameFavorite,
@@ -56,7 +56,8 @@ export default function App() {
   const [exiting, setExiting] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
   const [detailSchool, setDetailSchool] = useState(null)
-  const [schoolMap, setSchoolMap] = useState({})
+  const [schools, setSchools] = useState(null)
+  const schoolMap = useMemo(() => new Map(schools?.map(s => [s.school, s])), [schools])
   const [activeTab, setActiveTab] = useState('冲')
   const detailRef = useRef(null)
   const resultGridRef = useRef(null)
@@ -233,23 +234,20 @@ export default function App() {
   }, [rank])
 
   useEffect(function loadSchoolMap() {
-    fetch('/data/school-summary.json')
-      .then(function (r) { return r.json() })
-      .then(function (data) {
-        var map = {}
-        var list = Array.isArray(data.records) ? data.records : []
-        list.forEach(function (s) { map[s.school] = s })
-        setSchoolMap(map)
+    const controller = new AbortController()
+    fetch('/data/school-summary.json', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('院校索引加载失败')
+        return response.json()
       })
-      .catch(function () {})
+      .then(data => setSchools(Array.isArray(data.records) ? data.records : []))
+      .catch(() => {
+        if (!controller.signal.aborted) setSchools([])
+      })
+    return () => controller.abort()
   }, [])
 
-  // 严格隔离真实数据与加载/失败/空库状态：绝不静默回退到示例数据参与正式推荐或志愿收藏
-  const sourceRecords = useMemo(() => {
-    if (offline.status !== 'ready') return []
-    return adaptAdmissions(offline.records)
-  }, [offline.status, offline.records])
-
+  const sourceRecords = offline.records
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
@@ -300,12 +298,8 @@ export default function App() {
     保: sortTier(deduped.filter((item) => item.level === '保'), '保')
   }), [deduped])
 
-  const counts = useMemo(() => ({
-    total: grouped.冲.length + grouped.稳.length + grouped.保.length,
-    chong: grouped.冲.length,
-    wen: grouped.稳.length,
-    bao: grouped.保.length
-  }), [grouped])
+  const counts = useMemo(() => recommendationState(offline.status, rank, grouped),
+    [offline.status, rank, grouped])
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
@@ -388,7 +382,7 @@ export default function App() {
   }
 
   function handleSelectSchool(schoolName) {
-    var school = schoolMap[schoolName]
+    var school = schoolMap.get(schoolName)
     setShowFavorites(false)
     if (school) {
       setDetailSchool({ ...school, _name: schoolName })
@@ -660,6 +654,7 @@ export default function App() {
             ) : detailSchool ? (
               <>
                 <SchoolSearch
+                  schools={schools}
                   onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
                   onFavorite={toggleFavorite}
                   isFavorited={isFavorited}
@@ -740,8 +735,8 @@ export default function App() {
                       <div className="stripe-telemetry-head">
                         <span className="stripe-telemetry-label">实时匹配引擎</span>
                         <span className="stripe-telemetry-status">
-                          <span className="stripe-live-dot" />
-                          实时响应
+                          {!counts.label && <span className="stripe-live-dot" />}
+                          {counts.label || '实时响应'}
                         </span>
                       </div>
                       <div className="stripe-telemetry-main">
@@ -753,15 +748,15 @@ export default function App() {
                       <div className="stripe-telemetry-tiers">
                         <button type="button" className="stripe-mini-tier chong" onClick={() => handleJumpToSection('results', '冲')}>
                           <span>冲刺 · 冲</span>
-                          <strong><RollingNumber value={counts.chong} /></strong>
+                          <strong><RollingNumber value={counts.chong ?? '—'} /></strong>
                         </button>
                         <button type="button" className="stripe-mini-tier wen" onClick={() => handleJumpToSection('results', '稳')}>
                           <span>稳妥 · 稳</span>
-                          <strong><RollingNumber value={counts.wen} /></strong>
+                          <strong><RollingNumber value={counts.wen ?? '—'} /></strong>
                         </button>
                         <button type="button" className="stripe-mini-tier bao" onClick={() => handleJumpToSection('results', '保')}>
                           <span>保底 · 保</span>
-                          <strong><RollingNumber value={counts.bao} /></strong>
+                          <strong><RollingNumber value={counts.bao ?? '—'} /></strong>
                         </button>
                       </div>
                     </div>
@@ -770,6 +765,7 @@ export default function App() {
 
                 {/* Quick Command-style School Search */}
                 <SchoolSearch
+                  schools={schools}
                   onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
                   onFavorite={toggleFavorite}
                   isFavorited={isFavorited}
@@ -783,14 +779,14 @@ export default function App() {
                       <h2 className="stripe-section-title">
                         冲稳保智能推荐清单
                         <InfoTooltip label="推荐说明" content={RECOMMEND_INFO} />
-                        <span className="stripe-title-count tabular-nums">{counts.total} 所匹配院校</span>
+                        <span className="stripe-title-count tabular-nums">{counts.label || `${counts.total} 所匹配院校`}</span>
                       </h2>
                     </div>
                     <p className="stripe-section-hint">点击任意院校卡片查看历年排位趋势与 {targetYear} 预测曲线（基于 2021–2024 历史数据估算）</p>
                   </div>
 
                   {/* Mobile Sliding Indicator Tabs */}
-                  <div className="mobile-tabs" ref={mobileTabsRef}>
+                  {counts.total > 0 && <div className="mobile-tabs" ref={mobileTabsRef}>
                     <div className="mobile-tabs-slider" style={mobileTabIndicator} aria-hidden="true" />
                     {['冲', '稳', '保'].map((tier) => (
                       <button
@@ -804,20 +800,33 @@ export default function App() {
                         <span className="mobile-tab-count tabular-nums">{grouped[tier].length}</span>
                       </button>
                     ))}
-                  </div>
+                  </div>}
 
-                  {offline.status !== 'ready' && (
-                    <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
-                      <p className="empty-text">
-                        {offline.status === 'loading' && '正在加载真实录取数据，暂不生成推荐…'}
-                        {offline.status === 'empty' && '当前数据库暂无可用录取记录，已暂停推荐（不使用示例数据填充）。'}
-                        {offline.status === 'fallback' && `真实录取数据加载失败（${offline.error || '网络或服务异常'}），已暂停推荐以避免误导。`}
-                      </p>
+                  {offline.status === 'loading' && (
+                    <div className="empty-state-box" role="status">
+                      正在加载 2021–2024 年物理类和历史类本科专业录取数据…
+                    </div>
+                  )}
+                  {offline.status === 'error' && (
+                    <div className="empty-state-box admissions-error" role="alert">
+                      <strong>2021–2024 年物理类和历史类本科专业数据加载失败，推荐已暂停。</strong>
+                      <p>{offline.error}</p>
+                      <button type="button" className="stripe-cta-primary" onClick={offline.retry}>重试加载</button>
+                      {schools?.length > 0 && (
+                        <button type="button" className="stripe-cta-secondary" onClick={handleFocusSearch}>
+                          查校（仅院校概况与投档摘要）
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {counts.total === 0 && (
+                    <div className="empty-state-box" role="status">
+                      当前位次和筛选条件下没有匹配院校，请尝试放宽城市或专业等筛选条件。
                     </div>
                   )}
 
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
-                  {rank && offline.status === 'ready' && <div className="result-grid">
+                  {counts.total > 0 && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
@@ -847,6 +856,7 @@ export default function App() {
                   only211={only211}
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
                   grouped={grouped}
+                  statusLabel={counts.label}
                   favorites={favorites}
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}

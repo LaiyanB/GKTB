@@ -455,44 +455,22 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
   )
 }
 
-export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }) {
-  var [schools, setSchools] = useState([])
+export default function SchoolSearch({ schools, onSelectSchool, onFavorite, isFavorited }) {
   var [query, setQuery] = useState('')
   var inputRef = useRef(null)
-  var [loaded, setLoaded] = useState(false)
-  var lowerNames = useRef([])
-
-  useEffect(function () {
-    var alive = true
-    async function load() {
-      try {
-        var res = await fetch('/data/school-summary.json')
-        if (!res.ok) throw new Error('school-summary not found')
-        var payload = await res.json()
-        var list = Array.isArray(payload.records) ? payload.records : []
-        if (alive) {
-          setSchools(list)
-          lowerNames.current = list.map(function (s) { return s.school.toLowerCase() })
-        }
-      } catch (_) { /* silent */ }
-      if (alive) setLoaded(true)
-    }
-    load()
-    return function () { alive = false }
-  }, [])
-
+  const lowerNames = useMemo(() => schools?.map(s => s.school.toLowerCase()) || [], [schools])
   var deferredQuery = useDeferredValue(query)
 
   var results = useMemo(function () {
     var q = deferredQuery.trim().toLowerCase()
     if (!q) return []
-    var names = lowerNames.current
+    var names = lowerNames
     var out = []
     for (var i = 0; i < names.length && out.length < 10; i++) {
       if (names[i].indexOf(q) !== -1) out.push(schools[i])
     }
     return out
-  }, [deferredQuery, schools])
+  }, [deferredQuery, schools, lowerNames])
 
   function handleSelect(school) {
     setQuery('')
@@ -520,9 +498,13 @@ export default function SchoolSearch({ onSelectSchool, onFavorite, isFavorited }
           <kbd className="sch-kbd">/</kbd>
         )}
 
-        {!loaded && query && <div className="sch-results"><p className="sch-loading">正在检索院校索引…</p></div>}
+        {!schools && query && <div className="sch-results"><p className="sch-loading">正在检索院校索引…</p></div>}
 
-        {loaded && deferredQuery && results.length === 0 && (
+        {schools?.length === 0 && query && (
+          <div className="sch-results"><p className="sch-empty">院校索引加载失败，请刷新后再试。</p></div>
+        )}
+
+        {schools?.length > 0 && deferredQuery && results.length === 0 && (
           <div className="sch-results">
             <p className="sch-empty">未找到匹配「{deferredQuery}」的院校</p>
           </div>
