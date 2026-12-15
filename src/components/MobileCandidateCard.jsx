@@ -12,6 +12,8 @@ export default function MobileCandidateCard({
   setElectives,
   score,
   setScore,
+  scoreInvalid = false,
+  scoreHint = '',
   rankInput,
   setRank,
   rank,
@@ -135,6 +137,8 @@ export default function MobileCandidateCard({
             inputMode="numeric"
             min="0"
             max="750"
+            aria-describedby="mobile-score-range-hint"
+            aria-invalid={scoreInvalid ? 'true' : undefined}
             placeholder="如 580"
             value={score}
             onChange={(e) => setScore(e.target.value)}
@@ -158,6 +162,14 @@ export default function MobileCandidateCard({
           />
         </div>
       </div>
+
+      <p
+        id="mobile-score-range-hint"
+        className={'score-range-hint' + (scoreInvalid ? ' is-invalid' : '')}
+        role={scoreInvalid ? 'alert' : undefined}
+      >
+        {scoreHint || '广东高考分数有效范围：0–750 分'}
+      </p>
 
       {rankHint && <p className="mobile-candidate-hint" role="status">{rankHint}</p>}
 

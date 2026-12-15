@@ -41,6 +41,22 @@ test('加载中与系统故障严格区分于 0 匹配，不误报暂无分档�
   assert.match(dbFallback.description, /并非您的筛选条件无匹配院校/)
   assert.notEqual(dbFallback.countLabel, '0 所匹配院校')
 
+  const dbError = getRecommendationEmptyState({
+    offlineStatus: 'error',
+    offlineError: '请求超时',
+    segStatus: 'ready',
+    reference: physics2026,
+    subject: 'physics',
+    rank: 45000,
+    rankInput: '45000',
+    totalMatches: 0
+  })
+  assert.equal(dbError.type, 'system_error')
+  assert.equal(dbError.badge, '系统故障')
+  assert.match(dbError.description, /请求超时/)
+  assert.match(dbError.guidance, /重新加载数据/)
+  assert.notEqual(dbError.countLabel, '0 所匹配院校')
+
   const dbEmpty = getRecommendationEmptyState({
     offlineStatus: 'empty',
     segStatus: 'ready',
@@ -141,7 +157,7 @@ test('生僻专业关键词与极端组合筛选归类为筛选无结果，并�
   assert.equal(rareKeyword.hasActiveFilters, true)
   assert.equal(rareKeyword.hasMajorKeyword, true)
   assert.equal(rareKeyword.majorKeyword, '火星采矿学xyz')
-  assert.deepEqual(rareKeyword.activeFilters, ['专业关键词：火星采矿学xyz'])
+  assert.deepEqual(rareKeyword.activeFilters, ['专业：火星采矿学xyz'])
   assert.match(rareKeyword.guidance, /重置全部筛选/)
 
   const extremeCombo = getRecommendationEmptyState({
@@ -158,7 +174,7 @@ test('生僻专业关键词与极端组合筛选归类为筛选无结果，并�
   assert.equal(extremeCombo.type, 'no_matches')
   assert.equal(extremeCombo.hasActiveFilters, true)
   assert.match(extremeCombo.description, /5 条专业记录/)
-  assert.deepEqual(extremeCombo.activeFilters, ['城市：珠海', '只看公办院校', '只看 985'])
+  assert.deepEqual(extremeCombo.activeFilters, ['城市：珠海', '只看公办院校', '只看 985 工程'])
 
   const noExtraFilters = getRecommendationEmptyState({
     offlineStatus: 'ready',
@@ -173,7 +189,7 @@ test('生僻专业关键词与极端组合筛选归类为筛选无结果，并�
   })
   assert.equal(noExtraFilters.type, 'no_matches')
   assert.equal(noExtraFilters.hasActiveFilters, false)
-  assert.equal(noExtraFilters.canRelaxCoop, true)
+  assert.equal(noExtraFilters.canRelaxCoop, false)
 
   const hasMatches = getRecommendationEmptyState({
     offlineStatus: 'ready',
@@ -193,5 +209,30 @@ test('默认筛选与偏好筛选判定仅追踪多维筛选字段', () => {
   assert.deepEqual(getActiveFilterLabels(DEFAULT_FILTERS), [])
   assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, major: '   ' }), false)
   assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, major: '量子速写xyz' }), true)
-  assert.deepEqual(getActiveFilterLabels({ ...DEFAULT_FILTERS, noCoop: false }), ['含中外合作'])
+  assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, noCoop: false }), false)
+  assert.deepEqual(getActiveFilterLabels({ ...DEFAULT_FILTERS, noCoop: true }), ['已排除中外合作'])
+})
+
+test('学历层次、录取批次、学费上限偏离默认值时计入已生效筛选', () => {
+  assert.deepEqual(getActiveFilterLabels({ ...DEFAULT_FILTERS, admissionLevel: '专科' }), ['学历层次：专科'])
+  assert.deepEqual(getActiveFilterLabels({ ...DEFAULT_FILTERS, admissionBatch: '本科提前批' }), ['录取批次：本科提前批'])
+  assert.deepEqual(getActiveFilterLabels({ ...DEFAULT_FILTERS, tuitionCap: '8000' }), ['每学年学费上限：8000 元'])
+  assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, admissionLevel: '专科' }), true)
+  assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, admissionBatch: '本科提前批' }), true)
+  assert.equal(hasActivePreferenceFilters({ ...DEFAULT_FILTERS, tuitionCap: '8000' }), true)
+
+  const withNewFilters = getRecommendationEmptyState({
+    offlineStatus: 'ready',
+    segStatus: 'ready',
+    reference: physics2026,
+    subject: 'physics',
+    rank: 45000,
+    rankInput: '45000',
+    totalMatches: 0,
+    filteredRowCount: 0,
+    filters: { ...DEFAULT_FILTERS, admissionLevel: '专科', admissionBatch: '本科提前批', tuitionCap: '8000' }
+  })
+  assert.equal(withNewFilters.type, 'no_matches')
+  assert.equal(withNewFilters.hasActiveFilters, true)
+  assert.deepEqual(withNewFilters.activeFilters, ['学历层次：专科', '录取批次：本科提前批', '每学年学费上限：8000 元'])
 })

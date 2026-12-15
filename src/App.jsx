@@ -41,6 +41,7 @@ import StripeTopNav from './components/StripeTopNav'
 import StripeGradientCanvas from './components/StripeGradientCanvas'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './components/StripePrimitives'
 import { supabase } from './supabase'
+import { needsSignOutConfirm, SIGN_OUT_CONFIRM_MESSAGE } from './utils/signOutGuard.js'
 
 // 重型子视图改为按需加载：首次进入对应视图时才下载独立 chunk。
 const GuestVolunteerPreview = lazy(() => import('./components/GuestVolunteerPreview'))
@@ -99,9 +100,9 @@ export default function App() {
   const [only985, setOnly985] = useState(DEFAULT_FILTERS.only985)
   const [only211, setOnly211] = useState(DEFAULT_FILTERS.only211)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(DEFAULT_FILTERS.onlyDoubleFirstClass)
-  const [admissionLevel, setAdmissionLevel] = useState('本科')
-  const [admissionBatch, setAdmissionBatch] = useState('本科批')
-  const [tuitionCap, setTuitionCap] = useState('')
+  const [admissionLevel, setAdmissionLevel] = useState(DEFAULT_FILTERS.admissionLevel)
+  const [admissionBatch, setAdmissionBatch] = useState(DEFAULT_FILTERS.admissionBatch)
+  const [tuitionCap, setTuitionCap] = useState(DEFAULT_FILTERS.tuitionCap)
   const [subjectTouched, setSubjectTouched] = useState(false)
   const [user, setUser] = useState(null)
   const [loginModal, setLoginModal] = useState({ open: false, notice: '' })
@@ -357,12 +358,12 @@ export default function App() {
     var results = []
     bySchool.forEach(function (list) {
       var representative = pickSchoolRepresentative(list)
-      if (representative) results.push({ ...representative, matchedMajorCount: list.length })
+      if (representative) results.push({ ...representative, volunteer: groupFor(representative), matchedMajorCount: list.length })
     })
     return results.sort(function (a, b) {
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [tuitionPendingRows])
+  }, [tuitionPendingRows, groupFor])
 
   const grouped = useMemo(() => ({
     冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
@@ -380,8 +381,11 @@ export default function App() {
     noCoop,
     only985,
     only211,
-    onlyDoubleFirstClass
-  }), [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+    onlyDoubleFirstClass,
+    admissionLevel,
+    admissionBatch,
+    tuitionCap
+  }), [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap])
 
   const activeFilterLabels = useMemo(
     () => getActiveFilterLabels(preferenceFilters),
@@ -593,9 +597,9 @@ export default function App() {
     setOnly985(DEFAULT_FILTERS.only985)
     setOnly211(DEFAULT_FILTERS.only211)
     setOnlyDoubleFirstClass(DEFAULT_FILTERS.onlyDoubleFirstClass)
-    setAdmissionLevel('本科')
-    setAdmissionBatch('本科批')
-    setTuitionCap('')
+    setAdmissionLevel(DEFAULT_FILTERS.admissionLevel)
+    setAdmissionBatch(DEFAULT_FILTERS.admissionBatch)
+    setTuitionCap(DEFAULT_FILTERS.tuitionCap)
   }, [])
 
   const handleClearMajor = useCallback(() => {
@@ -682,7 +686,7 @@ export default function App() {
       return
     }
     const next = clearFilterState(
-      { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass },
+      { city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap },
       key
     )
     setMajor(next.major)
@@ -691,7 +695,10 @@ export default function App() {
     setOnly985(next.only985)
     setOnly211(next.only211)
     setOnlyDoubleFirstClass(next.onlyDoubleFirstClass)
-  }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass])
+    setAdmissionLevel(next.admissionLevel)
+    setAdmissionBatch(next.admissionBatch)
+    setTuitionCap(next.tuitionCap)
+  }, [city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap])
 
   const handleResetActiveFilters = handleResetFilters
 
@@ -732,6 +739,27 @@ export default function App() {
         : '登录后免费解锁完整 45 志愿表、梯度风险体检与 Excel/打印导出（已选志愿将自动保留）'
     })
   }, [])
+
+  const handleSignOut = useCallback(async () => {
+    if (needsSignOutConfirm({ candidateStatus, status, favoritesCount: favorites.length })) {
+      const confirmed = typeof window !== 'undefined' && typeof window.confirm === 'function'
+        ? window.confirm(SIGN_OUT_CONFIRM_MESSAGE)
+        : false
+      if (!confirmed) return
+    }
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) throw error
+    } catch (err) {
+      window.alert(`退出登录失败：${err?.message || '请稍后重试'}`)
+      return
+    }
+    setShowFavorites(false)
+    setDetailSchool(null)
+    setShowSidebar(false)
+    setUser(null)
+    setLoggedIn(false)
+  }, [candidateStatus, status, favorites.length])
 
   const candidateSummary = useMemo(() => ({
     subject,
@@ -789,7 +817,7 @@ export default function App() {
   })()
 
   const activeFilterChips = buildActiveFilterChips({
-    city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass
+    city, major, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, admissionLevel, admissionBatch, tuitionCap
   })
   const activeFilterCount = activeFilterChips.length
 
@@ -862,6 +890,8 @@ export default function App() {
           setShowSidebar(false)
           handleJumpToSection('results')
         }}
+        userEmail={user?.email || ''}
+        onSignOut={handleSignOut}
       />
 
       <div className="workspace-shell">
@@ -889,6 +919,8 @@ export default function App() {
           highlightEntry={highlightEntry}
           isSubView={Boolean(showFavorites || detailSchool)}
           targetYear={targetYear}
+          userEmail={user?.email || ''}
+          onSignOut={handleSignOut}
         />
 
         <main className="workspace">
@@ -974,7 +1006,7 @@ export default function App() {
                       rankToScore={rankToScoreFor(subject)}
                       electives={electives}
                       groups={detailGroups}
-                      onFavorite={toggleFavorite}
+                      onFavorite={handleFavorite}
                       isFavorited={isFavorited}
                     />
                   </Suspense>
@@ -986,11 +1018,13 @@ export default function App() {
                 <MobileCandidateCard
                   cardRef={mobileCandidateRef}
                   subject={subject}
-                  setSubject={subject => updateCandidate({ subject })}
+                  setSubject={subject => { setSubjectTouched(true); updateCandidate({ subject }) }}
                   electives={electives}
-                  setElectives={setElectives}
+                  setElectives={electives => updateCandidate({ electives })}
                   score={score}
                   setScore={score => updateCandidate({ score })}
+                  scoreInvalid={scoreState === 'invalid'}
+                  scoreHint={scoreHint}
                   rankInput={input}
                   setRank={manualRank => updateCandidate({ manualRank })}
                   rank={rank}

@@ -50,10 +50,13 @@ test('物理类：快捷筛选重置只清偏好筛选，再选科目 2/2 与分
   assert.equal(after.city, '不限')
   assert.equal(after.major, '')
   assert.equal(after.publicOnly, false)
-  assert.equal(after.noCoop, true)
+  assert.equal(after.noCoop, false)
   assert.equal(after.only985, false)
   assert.equal(after.only211, false)
   assert.equal(after.onlyDoubleFirstClass, false)
+  assert.equal(after.admissionLevel, '本科')
+  assert.equal(after.admissionBatch, '本科批')
+  assert.equal(after.tuitionCap, '')
 
   // 原状态不被修改
   assert.equal(before.city, '东莞')
@@ -72,10 +75,13 @@ test('历史类：快捷筛选重置只清偏好筛选，再选科目 2/2 与分
   assert.equal(after.city, '不限')
   assert.equal(after.major, '')
   assert.equal(after.publicOnly, false)
-  assert.equal(after.noCoop, true)
+  assert.equal(after.noCoop, false)
   assert.equal(after.only985, false)
   assert.equal(after.only211, false)
   assert.equal(after.onlyDoubleFirstClass, false)
+  assert.equal(after.admissionLevel, '本科')
+  assert.equal(after.admissionBatch, '本科批')
+  assert.equal(after.tuitionCap, '')
 })
 
 test('清空考生信息是独立入口：清空首选科类、再选科目、分数和位次，不动偏好筛选', () => {
@@ -96,6 +102,17 @@ test('清空考生信息是独立入口：清空首选科类、再选科目、�
 test('偏好筛选默认值与重置结果一致', () => {
   assert.deepEqual(
     { ...PREFERENCE_FILTER_DEFAULTS },
-    { city: '不限', major: '', publicOnly: false, noCoop: true, only985: false, only211: false, onlyDoubleFirstClass: false }
+    {
+      city: '不限',
+      major: '',
+      publicOnly: false,
+      noCoop: false,
+      only985: false,
+      only211: false,
+      onlyDoubleFirstClass: false,
+      admissionLevel: '本科',
+      admissionBatch: '本科批',
+      tuitionCap: ''
+    }
   )
 })

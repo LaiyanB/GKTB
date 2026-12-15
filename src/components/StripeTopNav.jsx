@@ -35,6 +35,7 @@ const HOT_SCHOOLS = [
 
 export default function StripeTopNav({
   favoritesSummary,
+  favoritesCount = 0,
   counts,
   emptyState,
   subject,
@@ -52,7 +53,9 @@ export default function StripeTopNav({
   highlightEntry = false,
   isSubView,
   targetYear = DEFAULT_TARGET_YEAR,
-  dataStatus = 'ready'
+  dataStatus = 'ready',
+  userEmail = '',
+  onSignOut
 }) {
   const riskCopyReady = dataStatus === 'ready'
   const favoritesLabel = favoritesSummary?.message ?? favoritesSummary?.count ?? favoritesCount
@@ -238,6 +241,19 @@ export default function StripeTopNav({
               <strong className="tabular-nums">{rank ? rank.toLocaleString('zh-CN') + ' 名' : '—'}</strong>
               {estimateBy === 'rank' && <span className="stripe-nav-telemetry-basis">按位次估算</span>}
             </div>
+
+            {userEmail && (
+              <div className="stripe-account" aria-label="当前登录账号">
+                <span className="stripe-account-email" title={userEmail}>{userEmail}</span>
+                <button
+                  type="button"
+                  className="stripe-account-signout"
+                  onClick={() => handleAction(onSignOut)}
+                >
+                  退出登录
+                </button>
+              </div>
+            )}
 
             <button
               type="button"
