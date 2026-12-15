@@ -303,7 +303,6 @@ export default function App() {
   function clearFavorites() {
     setFavorites(current => current.filter(f => f.kind !== 'group'))
   }
-
   var favoritedKeySet = useMemo(function () {
     return new Set(favorites.map(function (f) { return buildFavoriteKey(f) }).filter(Boolean))
   }, [favorites])
@@ -453,6 +452,12 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {(status === 'saving' || status === 'failed') && (
+        <div className="stripe-toast favorites-sync" role={status === 'failed' ? 'alert' : 'status'}>
+          <span>{status === 'failed' ? `志愿同步失败${draft.error ? `：${draft.error}` : ''}` : '正在同步志愿清单…'}</span>
+          {status === 'failed' && <button type="button" onClick={() => controller.current?.retry?.()}>重试</button>}
+        </div>
+      )}
       <Sidebar
         favorites={volunteers}
         followCount={follows.filter(f => f.kind === 'school').length}

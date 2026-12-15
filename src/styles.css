@@ -2964,6 +2964,19 @@ tr:last-child td { border-bottom: none; }
   animation: modal-pop 220ms var(--ease-stripe);
 }
 .stripe-toast svg { color: #34d399; }
+.favorites-sync {
+  max-width: calc(100vw - 56px);
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+.favorites-sync button {
+  flex: none;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
 
 .fav-header {
   display: flex;

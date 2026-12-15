@@ -136,25 +136,25 @@ export default function FavoritesPage({
 
   const table = useMemo(() => volunteerTable(safeFavorites, targetYear), [safeFavorites, targetYear])
   const confirmExport = useCallback(() => {
-    if (!requireLogin()) return false
+    if (!allowExport()) return false
     if (!table.missing.length) return true
     const details = table.missing.slice(0, 5).join('\n')
     return window.confirm(`有 ${table.missing.length} 个志愿存在空字段或信息不全，请核实。\n${details}${table.missing.length > 5 ? '\n…' : ''}\n仍要继续导出吗？`)
-  }, [requireLogin, table])
+  }, [allowExport, table])
 
   const handleCopyList = useCallback(() => {
     setExportOpen(false)
-    if (!allowExport() || !confirmExport()) return
+    if (!confirmExport()) return
     const text = buildVolunteerText(safeFavorites, targetYear)
     navigator.clipboard.writeText(text).then(
       function () { showToast(`已复制 ${safeFavorites.length} 条专业组志愿到剪贴板`) },
       function () { showToast('复制失败，请手动选择复制') }
     )
-  }, [safeFavorites, targetYear, allowExport, confirmExport, showToast])
+  }, [safeFavorites, targetYear, confirmExport, showToast])
 
   const handleExportCsv = useCallback(() => {
     setExportOpen(false)
-    if (!allowExport() || !confirmExport()) return
+    if (!confirmExport()) return
     const csv = buildVolunteerCsv(safeFavorites, targetYear)
     const { compact } = formatDateCompact()
     const filename = `粤志愿-志愿草表-${compact}.csv`
@@ -168,15 +168,15 @@ export default function FavoritesPage({
     document.body.removeChild(link)
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     showToast(`已导出 ${safeFavorites.length} 条志愿至 ${filename}`)
-  }, [safeFavorites, targetYear, allowExport, confirmExport, showToast])
+  }, [safeFavorites, targetYear, confirmExport, showToast])
 
   const handlePrintSheet = useCallback(() => {
     setExportOpen(false)
-    if (!allowExport() || !confirmExport()) return
+    if (!confirmExport()) return
     setTimeout(() => {
       window.print()
     }, 60)
-  }, [allowExport, confirmExport])
+  }, [confirmExport])
 
   const handleFixOrder = useCallback(() => {
     if (onSort) {
