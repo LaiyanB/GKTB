@@ -63,6 +63,17 @@ if (!fs.existsSync(admissionsPath)) {
 const admissions = JSON.parse(fs.readFileSync(admissionsPath, 'utf-8'))
 const universities = JSON.parse(fs.readFileSync(universitiesPath, 'utf-8'))
 
+// 数据流水线重跑 map:data 会丢掉 tuition 字段（原始 xlsx 无学费列），
+// 因此用已提交的学费区间快照兜底，保证重跑后卡片上的学费区间仍可展示。
+const tuitionRangesPath = path.join(outDir, 'school-tuition-ranges.json')
+const tuitionRanges = new Map()
+if (fs.existsSync(tuitionRangesPath)) {
+  const snapshot = JSON.parse(fs.readFileSync(tuitionRangesPath, 'utf-8'))
+  for (const row of snapshot.records || []) {
+    if (row && row.school) tuitionRanges.set(row.school, row)
+  }
+}
+
 // Build a lookup: school → province, city, tags
 const uniMap = new Map()
 for (const u of universities.records) {
@@ -156,6 +167,13 @@ for (const s of sortedSchools) {
     s.tuition_min = Math.min(...amounts)
     s.tuition_max = Math.max(...amounts)
     s.tuition_range = formatTuitionRange(amounts)
+  } else {
+    const snap = tuitionRanges.get(s.school)
+    if (snap && snap.tuition_range) {
+      s.tuition_min = snap.tuition_min
+      s.tuition_max = snap.tuition_max
+      s.tuition_range = snap.tuition_range
+    }
   }
   s.requirements = summarizeRequirements(s.requirementSets)
   delete s.schoolTypeCounts

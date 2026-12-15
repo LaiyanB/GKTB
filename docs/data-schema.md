@@ -43,6 +43,9 @@ interface AdmissionRecord {
 - `tuition_min` / `tuition_max` / `tuition_range`：本科批学费区间
 - `requirements`：按科类汇总的专业组选科要求（physics / history）
 
+学费区间在 `data/normalized/school-tuition-ranges.json` 中保存快照，
+数据流水线重跑导致 admissions 的 tuition 丢失时由 `generate-school-summary.mjs` 兜底回填。
+
 `src/utils/schoolSearch.js` 的 `searchSchools()` 会同时匹配院校名与院校所在省/市，
 输入「湛江」可召回湛江的广东海洋大学、广东医科大学、岭南师范学院、湛江科技学院。
 

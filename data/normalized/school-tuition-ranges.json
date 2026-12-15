@@ -1,0 +1,5749 @@
+{
+  "generated_at": "2026-12-15T08:13:35.527Z",
+  "note": "本科批学费区间快照（由 backfill-mulu 回填后的 tuition 汇总）",
+  "total": 957,
+  "records": [
+    {
+      "school": "安徽财经大学",
+      "tuition_min": 4900,
+      "tuition_max": 21000,
+      "tuition_range": "4900–21000元/学年"
+    },
+    {
+      "school": "安徽大学",
+      "tuition_min": 5000,
+      "tuition_max": 50000,
+      "tuition_range": "5000–50000元/学年"
+    },
+    {
+      "school": "安徽工程大学",
+      "tuition_min": 5200,
+      "tuition_max": 10000,
+      "tuition_range": "5200–10000元/学年"
+    },
+    {
+      "school": "安徽工业大学",
+      "tuition_min": 5200,
+      "tuition_max": 5720,
+      "tuition_range": "5200–5720元/学年"
+    },
+    {
+      "school": "安徽建筑大学",
+      "tuition_min": 4900,
+      "tuition_max": 5980,
+      "tuition_range": "4900–5980元/学年"
+    },
+    {
+      "school": "安徽理工大学",
+      "tuition_min": 4900,
+      "tuition_max": 10000,
+      "tuition_range": "4900–10000元/学年"
+    },
+    {
+      "school": "安徽农业大学",
+      "tuition_min": 4900,
+      "tuition_max": 5980,
+      "tuition_range": "4900–5980元/学年"
+    },
+    {
+      "school": "安徽师范大学",
+      "tuition_min": 5200,
+      "tuition_max": 5720,
+      "tuition_range": "5200–5720元/学年"
+    },
+    {
+      "school": "安徽外国语学院",
+      "tuition_min": 21500,
+      "tuition_max": 25800,
+      "tuition_range": "21500–25800元/学年"
+    },
+    {
+      "school": "安徽新华学院",
+      "tuition_min": 23800,
+      "tuition_max": 26000,
+      "tuition_range": "23800–26000元/学年"
+    },
+    {
+      "school": "安徽医科大学",
+      "tuition_min": 5500,
+      "tuition_max": 6050,
+      "tuition_range": "5500–6050元/学年"
+    },
+    {
+      "school": "安徽医科大学临床医学院",
+      "tuition_min": 14520,
+      "tuition_max": 17280,
+      "tuition_range": "14520–17280元/学年"
+    },
+    {
+      "school": "安徽中医药大学",
+      "tuition_min": 4900,
+      "tuition_max": 6325,
+      "tuition_range": "4900–6325元/学年"
+    },
+    {
+      "school": "安庆师范大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "安顺学院",
+      "tuition_min": 4100,
+      "tuition_max": 10000,
+      "tuition_range": "4100–10000元/学年"
+    },
+    {
+      "school": "安阳工学院",
+      "tuition_min": 16000,
+      "tuition_max": 16000,
+      "tuition_range": "16000元/学年"
+    },
+    {
+      "school": "鞍山师范学院",
+      "tuition_min": 4800,
+      "tuition_max": 5200,
+      "tuition_range": "4800–5200元/学年"
+    },
+    {
+      "school": "白城师范学院",
+      "tuition_min": 4400,
+      "tuition_max": 7500,
+      "tuition_range": "4400–7500元/学年"
+    },
+    {
+      "school": "蚌埠工商学院",
+      "tuition_min": 15000,
+      "tuition_max": 18000,
+      "tuition_range": "15000–18000元/学年"
+    },
+    {
+      "school": "宝鸡文理学院",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "北部湾大学",
+      "tuition_min": 3800,
+      "tuition_max": 65000,
+      "tuition_range": "3800–65000元/学年"
+    },
+    {
+      "school": "北方民族大学",
+      "tuition_min": 4400,
+      "tuition_max": 16000,
+      "tuition_range": "4400–16000元/学年"
+    },
+    {
+      "school": "北海艺术设计学院",
+      "tuition_min": 15000,
+      "tuition_max": 15000,
+      "tuition_range": "15000元/学年"
+    },
+    {
+      "school": "北华大学",
+      "tuition_min": 3850,
+      "tuition_max": 6160,
+      "tuition_range": "3850–6160元/学年"
+    },
+    {
+      "school": "北华航天工业学院",
+      "tuition_min": 4600,
+      "tuition_max": 5390,
+      "tuition_range": "4600–5390元/学年"
+    },
+    {
+      "school": "北京城市学院",
+      "tuition_min": 28800,
+      "tuition_max": 45800,
+      "tuition_range": "28800–45800元/学年"
+    },
+    {
+      "school": "北京大学",
+      "tuition_min": 5000,
+      "tuition_max": 5300,
+      "tuition_range": "5000–5300元/学年"
+    },
+    {
+      "school": "北京大学医学部",
+      "tuition_min": 6000,
+      "tuition_max": 6000,
+      "tuition_range": "6000元/学年"
+    },
+    {
+      "school": "北京第二外国语学院",
+      "tuition_min": 4200,
+      "tuition_max": 5000,
+      "tuition_range": "4200–5000元/学年"
+    },
+    {
+      "school": "北京第二外国语学院中瑞酒店管理学院",
+      "tuition_min": 49800,
+      "tuition_max": 59800,
+      "tuition_range": "49800–59800元/学年"
+    },
+    {
+      "school": "北京电影学院",
+      "tuition_min": 4200,
+      "tuition_max": 10000,
+      "tuition_range": "4200–10000元/学年"
+    },
+    {
+      "school": "北京服装学院",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "北京工商大学",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "北京工业大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "北京航空航天大学",
+      "tuition_min": 5500,
+      "tuition_max": 40000,
+      "tuition_range": "5500–40000元/学年"
+    },
+    {
+      "school": "北京化工大学",
+      "tuition_min": 5000,
+      "tuition_max": 60000,
+      "tuition_range": "5000–60000元/学年"
+    },
+    {
+      "school": "北京建筑大学",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "北京交通大学",
+      "tuition_min": 5000,
+      "tuition_max": 60000,
+      "tuition_range": "5000–60000元/学年"
+    },
+    {
+      "school": "北京交通大学（威海校区）",
+      "tuition_min": 80000,
+      "tuition_max": 80000,
+      "tuition_range": "80000元/学年"
+    },
+    {
+      "school": "北京科技大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "北京科技大学天津学院",
+      "tuition_min": 15000,
+      "tuition_max": 20000,
+      "tuition_range": "15000–20000元/学年"
+    },
+    {
+      "school": "北京理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 78000,
+      "tuition_range": "5000–78000元/学年"
+    },
+    {
+      "school": "北京理工大学珠海学院",
+      "tuition_min": 25000,
+      "tuition_max": 80000,
+      "tuition_range": "25000–80000元/学年"
+    },
+    {
+      "school": "北京联合大学",
+      "tuition_min": 4200,
+      "tuition_max": 36800,
+      "tuition_range": "4200–36800元/学年"
+    },
+    {
+      "school": "北京林业大学",
+      "tuition_min": 2500,
+      "tuition_max": 40000,
+      "tuition_range": "2500–40000元/学年"
+    },
+    {
+      "school": "北京师范大学",
+      "tuition_min": 4800,
+      "tuition_max": 5400,
+      "tuition_range": "4800–5400元/学年"
+    },
+    {
+      "school": "北京师范大学-香港浸会大学联合国际学院",
+      "tuition_min": 100000,
+      "tuition_max": 100000,
+      "tuition_range": "100000元/学年"
+    },
+    {
+      "school": "北京师范大学（珠海校区）",
+      "tuition_min": 4800,
+      "tuition_max": 5400,
+      "tuition_range": "4800–5400元/学年"
+    },
+    {
+      "school": "北京石油化工学院",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "北京体育大学",
+      "tuition_min": 5000,
+      "tuition_max": 75000,
+      "tuition_range": "5000–75000元/学年"
+    },
+    {
+      "school": "北京外国语大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "北京物资学院",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "北京信息科技大学",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "北京印刷学院",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "北京邮电大学",
+      "tuition_min": 5000,
+      "tuition_max": 100000,
+      "tuition_range": "5000–100000元/学年"
+    },
+    {
+      "school": "北京邮电大学世纪学院",
+      "tuition_min": 41000,
+      "tuition_max": 41000,
+      "tuition_range": "41000元/学年"
+    },
+    {
+      "school": "北京语言大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "北京中医药大学",
+      "tuition_min": 5000,
+      "tuition_max": 5800,
+      "tuition_range": "5000–5800元/学年"
+    },
+    {
+      "school": "北京中医药大学东方学院",
+      "tuition_min": 17500,
+      "tuition_max": 19500,
+      "tuition_range": "17500–19500元/学年"
+    },
+    {
+      "school": "滨州学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "滨州医学院",
+      "tuition_min": 6600,
+      "tuition_max": 7920,
+      "tuition_range": "6600–7920元/学年"
+    },
+    {
+      "school": "渤海大学",
+      "tuition_min": 4400,
+      "tuition_max": 5200,
+      "tuition_range": "4400–5200元/学年"
+    },
+    {
+      "school": "沧州交通学院",
+      "tuition_min": 15000,
+      "tuition_max": 17000,
+      "tuition_range": "15000–17000元/学年"
+    },
+    {
+      "school": "沧州师范学院",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "tuition_range": "4900元/学年"
+    },
+    {
+      "school": "昌吉学院",
+      "tuition_min": 3500,
+      "tuition_max": 8500,
+      "tuition_range": "3500–8500元/学年"
+    },
+    {
+      "school": "常熟理工学院",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "常州大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "常州大学怀德学院",
+      "tuition_min": 15000,
+      "tuition_max": 20000,
+      "tuition_range": "15000–20000元/学年"
+    },
+    {
+      "school": "常州工学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "成都大学",
+      "tuition_min": 3700,
+      "tuition_max": 60000,
+      "tuition_range": "3700–60000元/学年"
+    },
+    {
+      "school": "成都东软学院",
+      "tuition_min": 18000,
+      "tuition_max": 19080,
+      "tuition_range": "18000–19080元/学年"
+    },
+    {
+      "school": "成都工业学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "成都锦城学院",
+      "tuition_min": 17000,
+      "tuition_max": 17000,
+      "tuition_range": "17000元/学年"
+    },
+    {
+      "school": "成都理工大学",
+      "tuition_min": 4440,
+      "tuition_max": 68000,
+      "tuition_range": "4440–68000元/学年"
+    },
+    {
+      "school": "成都理工大学工程技术学院",
+      "tuition_min": 15500,
+      "tuition_max": 17800,
+      "tuition_range": "15500–17800元/学年"
+    },
+    {
+      "school": "成都师范学院",
+      "tuition_min": 3700,
+      "tuition_max": 5200,
+      "tuition_range": "3700–5200元/学年"
+    },
+    {
+      "school": "成都外国语学院",
+      "tuition_min": 17000,
+      "tuition_max": 18000,
+      "tuition_range": "17000–18000元/学年"
+    },
+    {
+      "school": "成都信息工程大学",
+      "tuition_min": 4900,
+      "tuition_max": 5980,
+      "tuition_range": "4900–5980元/学年"
+    },
+    {
+      "school": "成都医学院",
+      "tuition_min": 4920,
+      "tuition_max": 6670,
+      "tuition_range": "4920–6670元/学年"
+    },
+    {
+      "school": "成都银杏酒店管理学院",
+      "tuition_min": 15000,
+      "tuition_max": 15900,
+      "tuition_range": "15000–15900元/学年"
+    },
+    {
+      "school": "成都中医药大学",
+      "tuition_min": 3700,
+      "tuition_max": 69000,
+      "tuition_range": "3700–69000元/学年"
+    },
+    {
+      "school": "承德医学院",
+      "tuition_min": 5720,
+      "tuition_max": 5720,
+      "tuition_range": "5720元/学年"
+    },
+    {
+      "school": "重庆财经学院",
+      "tuition_min": 15000,
+      "tuition_max": 16000,
+      "tuition_range": "15000–16000元/学年"
+    },
+    {
+      "school": "重庆大学",
+      "tuition_min": 5500,
+      "tuition_max": 53000,
+      "tuition_range": "5500–53000元/学年"
+    },
+    {
+      "school": "重庆对外经贸学院",
+      "tuition_min": 15000,
+      "tuition_max": 16000,
+      "tuition_range": "15000–16000元/学年"
+    },
+    {
+      "school": "重庆工商大学",
+      "tuition_min": 4500,
+      "tuition_max": 45000,
+      "tuition_range": "4500–45000元/学年"
+    },
+    {
+      "school": "重庆交通大学",
+      "tuition_min": 5600,
+      "tuition_max": 6800,
+      "tuition_range": "5600–6800元/学年"
+    },
+    {
+      "school": "重庆科技大学",
+      "tuition_min": 4625,
+      "tuition_max": 6250,
+      "tuition_range": "4625–6250元/学年"
+    },
+    {
+      "school": "重庆科技学院",
+      "tuition_min": 4600,
+      "tuition_max": 6200,
+      "tuition_range": "4600–6200元/学年"
+    },
+    {
+      "school": "重庆理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 10000,
+      "tuition_range": "5000–10000元/学年"
+    },
+    {
+      "school": "重庆三峡学院",
+      "tuition_min": 4600,
+      "tuition_max": 6875,
+      "tuition_range": "4600–6875元/学年"
+    },
+    {
+      "school": "重庆师范大学",
+      "tuition_min": 3100,
+      "tuition_max": 6875,
+      "tuition_range": "3100–6875元/学年"
+    },
+    {
+      "school": "重庆外语外事学院",
+      "tuition_min": 14000,
+      "tuition_max": 15000,
+      "tuition_range": "14000–15000元/学年"
+    },
+    {
+      "school": "重庆文理学院",
+      "tuition_min": 4625,
+      "tuition_max": 5625,
+      "tuition_range": "4625–5625元/学年"
+    },
+    {
+      "school": "重庆医科大学",
+      "tuition_min": 6250,
+      "tuition_max": 62000,
+      "tuition_range": "6250–62000元/学年"
+    },
+    {
+      "school": "重庆移通学院",
+      "tuition_min": 16000,
+      "tuition_max": 45000,
+      "tuition_range": "16000–45000元/学年"
+    },
+    {
+      "school": "重庆邮电大学",
+      "tuition_min": 4500,
+      "tuition_max": 40000,
+      "tuition_range": "4500–40000元/学年"
+    },
+    {
+      "school": "重庆中医药学院",
+      "tuition_min": 6200,
+      "tuition_max": 6200,
+      "tuition_range": "6200元/学年"
+    },
+    {
+      "school": "川北医学院",
+      "tuition_min": 5000,
+      "tuition_max": 6670,
+      "tuition_range": "5000–6670元/学年"
+    },
+    {
+      "school": "大理大学",
+      "tuition_min": 3400,
+      "tuition_max": 5000,
+      "tuition_range": "3400–5000元/学年"
+    },
+    {
+      "school": "大连财经学院",
+      "tuition_min": 27500,
+      "tuition_max": 29000,
+      "tuition_range": "27500–29000元/学年"
+    },
+    {
+      "school": "大连大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "大连东软信息学院",
+      "tuition_min": 28000,
+      "tuition_max": 28000,
+      "tuition_range": "28000元/学年"
+    },
+    {
+      "school": "大连工业大学",
+      "tuition_min": 5200,
+      "tuition_max": 35000,
+      "tuition_range": "5200–35000元/学年"
+    },
+    {
+      "school": "大连海事大学",
+      "tuition_min": 5200,
+      "tuition_max": 80000,
+      "tuition_range": "5200–80000元/学年"
+    },
+    {
+      "school": "大连海洋大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "大连交通大学",
+      "tuition_min": 4800,
+      "tuition_max": 48000,
+      "tuition_range": "4800–48000元/学年"
+    },
+    {
+      "school": "大连理工大学",
+      "tuition_min": 5200,
+      "tuition_max": 62000,
+      "tuition_range": "5200–62000元/学年"
+    },
+    {
+      "school": "大连理工大学城市学院",
+      "tuition_min": 25000,
+      "tuition_max": 29000,
+      "tuition_range": "25000–29000元/学年"
+    },
+    {
+      "school": "大连民族大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "大连外国语大学",
+      "tuition_min": 8000,
+      "tuition_max": 16000,
+      "tuition_range": "8000–16000元/学年"
+    },
+    {
+      "school": "大连医科大学",
+      "tuition_min": 5500,
+      "tuition_max": 12000,
+      "tuition_range": "5500–12000元/学年"
+    },
+    {
+      "school": "大连医科大学中山学院",
+      "tuition_min": 26000,
+      "tuition_max": 29000,
+      "tuition_range": "26000–29000元/学年"
+    },
+    {
+      "school": "滇池学院",
+      "tuition_min": 20000,
+      "tuition_max": 22000,
+      "tuition_range": "20000–22000元/学年"
+    },
+    {
+      "school": "滇西应用技术大学",
+      "tuition_min": 4000,
+      "tuition_max": 5000,
+      "tuition_range": "4000–5000元/学年"
+    },
+    {
+      "school": "电子科技大学",
+      "tuition_min": 4900,
+      "tuition_max": 60000,
+      "tuition_range": "4900–60000元/学年"
+    },
+    {
+      "school": "电子科技大学（沙河校区）",
+      "tuition_min": 6500,
+      "tuition_max": 100000,
+      "tuition_range": "6500–100000元/学年"
+    },
+    {
+      "school": "电子科技大学成都学院",
+      "tuition_min": 16500,
+      "tuition_max": 17400,
+      "tuition_range": "16500–17400元/学年"
+    },
+    {
+      "school": "电子科技大学中山学院",
+      "tuition_min": 26000,
+      "tuition_max": 29000,
+      "tuition_range": "26000–29000元/学年"
+    },
+    {
+      "school": "东北财经大学",
+      "tuition_min": 4800,
+      "tuition_max": 60000,
+      "tuition_range": "4800–60000元/学年"
+    },
+    {
+      "school": "东北大学",
+      "tuition_min": 5200,
+      "tuition_max": 45000,
+      "tuition_range": "5200–45000元/学年"
+    },
+    {
+      "school": "东北大学秦皇岛分校",
+      "tuition_min": 6240,
+      "tuition_max": 56000,
+      "tuition_range": "6240–56000元/学年"
+    },
+    {
+      "school": "东北电力大学",
+      "tuition_min": 3850,
+      "tuition_max": 25000,
+      "tuition_range": "3850–25000元/学年"
+    },
+    {
+      "school": "东北林业大学",
+      "tuition_min": 3000,
+      "tuition_max": 60000,
+      "tuition_range": "3000–60000元/学年"
+    },
+    {
+      "school": "东北农业大学",
+      "tuition_min": 3000,
+      "tuition_max": 5500,
+      "tuition_range": "3000–5500元/学年"
+    },
+    {
+      "school": "东北师范大学",
+      "tuition_min": 3850,
+      "tuition_max": 6320,
+      "tuition_range": "3850–6320元/学年"
+    },
+    {
+      "school": "东北石油大学",
+      "tuition_min": 3500,
+      "tuition_max": 5500,
+      "tuition_range": "3500–5500元/学年"
+    },
+    {
+      "school": "东莞城市学院",
+      "tuition_min": 26800,
+      "tuition_max": 68000,
+      "tuition_range": "26800–68000元/学年"
+    },
+    {
+      "school": "东莞理工学院",
+      "tuition_min": 5050,
+      "tuition_max": 32000,
+      "tuition_range": "5050–32000元/学年"
+    },
+    {
+      "school": "东华大学",
+      "tuition_min": 5000,
+      "tuition_max": 7700,
+      "tuition_range": "5000–7700元/学年"
+    },
+    {
+      "school": "东华理工大学",
+      "tuition_min": 4660,
+      "tuition_max": 5220,
+      "tuition_range": "4660–5220元/学年"
+    },
+    {
+      "school": "东南大学",
+      "tuition_min": 5500,
+      "tuition_max": 7480,
+      "tuition_range": "5500–7480元/学年"
+    },
+    {
+      "school": "东南大学成贤学院",
+      "tuition_min": 14000,
+      "tuition_max": 16500,
+      "tuition_range": "14000–16500元/学年"
+    },
+    {
+      "school": "对外经济贸易大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "防灾科技学院",
+      "tuition_min": 4600,
+      "tuition_max": 4900,
+      "tuition_range": "4600–4900元/学年"
+    },
+    {
+      "school": "佛山大学",
+      "tuition_min": 4568,
+      "tuition_max": 44800,
+      "tuition_range": "4568–44800元/学年"
+    },
+    {
+      "school": "佛山科学技术学院",
+      "tuition_min": 4568,
+      "tuition_max": 44800,
+      "tuition_range": "4568–44800元/学年"
+    },
+    {
+      "school": "福建工程学院",
+      "tuition_min": 5040,
+      "tuition_max": 5460,
+      "tuition_range": "5040–5460元/学年"
+    },
+    {
+      "school": "福建江夏学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "福建理工大学",
+      "tuition_min": 5040,
+      "tuition_max": 5460,
+      "tuition_range": "5040–5460元/学年"
+    },
+    {
+      "school": "福建农林大学",
+      "tuition_min": 5460,
+      "tuition_max": 58000,
+      "tuition_range": "5460–58000元/学年"
+    },
+    {
+      "school": "福建农林大学金山学院",
+      "tuition_min": 25000,
+      "tuition_max": 25000,
+      "tuition_range": "25000元/学年"
+    },
+    {
+      "school": "福建师范大学",
+      "tuition_min": 5040,
+      "tuition_max": 45000,
+      "tuition_range": "5040–45000元/学年"
+    },
+    {
+      "school": "福建师范大学协和学院",
+      "tuition_min": 17000,
+      "tuition_max": 28000,
+      "tuition_range": "17000–28000元/学年"
+    },
+    {
+      "school": "福建医科大学",
+      "tuition_min": 5000,
+      "tuition_max": 6760,
+      "tuition_range": "5000–6760元/学年"
+    },
+    {
+      "school": "福建中医药大学",
+      "tuition_min": 6760,
+      "tuition_max": 20000,
+      "tuition_range": "6760–20000元/学年"
+    },
+    {
+      "school": "福州大学",
+      "tuition_min": 5460,
+      "tuition_max": 15000,
+      "tuition_range": "5460–15000元/学年"
+    },
+    {
+      "school": "福州大学至诚学院",
+      "tuition_min": 17000,
+      "tuition_max": 23000,
+      "tuition_range": "17000–23000元/学年"
+    },
+    {
+      "school": "福州理工学院",
+      "tuition_min": 26500,
+      "tuition_max": 26500,
+      "tuition_range": "26500元/学年"
+    },
+    {
+      "school": "福州外语外贸学院",
+      "tuition_min": 22000,
+      "tuition_max": 29280,
+      "tuition_range": "22000–29280元/学年"
+    },
+    {
+      "school": "复旦大学",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "甘肃农业大学",
+      "tuition_min": 4300,
+      "tuition_max": 4300,
+      "tuition_range": "4300元/学年"
+    },
+    {
+      "school": "甘肃政法大学",
+      "tuition_min": 4300,
+      "tuition_max": 4500,
+      "tuition_range": "4300–4500元/学年"
+    },
+    {
+      "school": "甘肃中医药大学",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "赣东学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "赣南科技学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "赣南师范大学",
+      "tuition_min": 3750,
+      "tuition_max": 4790,
+      "tuition_range": "3750–4790元/学年"
+    },
+    {
+      "school": "赣南师范大学科技学院",
+      "tuition_min": 12000,
+      "tuition_max": 13500,
+      "tuition_range": "12000–13500元/学年"
+    },
+    {
+      "school": "赣南医科大学",
+      "tuition_min": 4530,
+      "tuition_max": 4790,
+      "tuition_range": "4530–4790元/学年"
+    },
+    {
+      "school": "赣南医学院",
+      "tuition_min": 4530,
+      "tuition_max": 4790,
+      "tuition_range": "4530–4790元/学年"
+    },
+    {
+      "school": "广东白云学院",
+      "tuition_min": 29800,
+      "tuition_max": 49800,
+      "tuition_range": "29800–49800元/学年"
+    },
+    {
+      "school": "广东财经大学",
+      "tuition_min": 5050,
+      "tuition_max": 6230,
+      "tuition_range": "5050–6230元/学年"
+    },
+    {
+      "school": "广东第二师范学院",
+      "tuition_min": 4590,
+      "tuition_max": 25190,
+      "tuition_range": "4590–25190元/学年"
+    },
+    {
+      "school": "广东东软学院",
+      "tuition_min": 28000,
+      "tuition_max": 68000,
+      "tuition_range": "28000–68000元/学年"
+    },
+    {
+      "school": "广东工商职业技术大学",
+      "tuition_min": 21800,
+      "tuition_max": 36600,
+      "tuition_range": "21800–36600元/学年"
+    },
+    {
+      "school": "广东工业大学",
+      "tuition_min": 6060,
+      "tuition_max": 6850,
+      "tuition_range": "6060–6850元/学年"
+    },
+    {
+      "school": "广东海洋大学",
+      "tuition_min": 4980,
+      "tuition_max": 39000,
+      "tuition_range": "4980–39000元/学年"
+    },
+    {
+      "school": "广东技术师范大学",
+      "tuition_min": 5050,
+      "tuition_max": 8000,
+      "tuition_range": "5050–8000元/学年"
+    },
+    {
+      "school": "广东金融学院",
+      "tuition_min": 5050,
+      "tuition_max": 38800,
+      "tuition_range": "5050–38800元/学年"
+    },
+    {
+      "school": "广东警官学院",
+      "tuition_min": 4590,
+      "tuition_max": 5190,
+      "tuition_range": "4590–5190元/学年"
+    },
+    {
+      "school": "广东科技学院",
+      "tuition_min": 28800,
+      "tuition_max": 49800,
+      "tuition_range": "28800–49800元/学年"
+    },
+    {
+      "school": "广东理工学院",
+      "tuition_min": 29800,
+      "tuition_max": 39900,
+      "tuition_range": "29800–39900元/学年"
+    },
+    {
+      "school": "广东培正学院",
+      "tuition_min": 29200,
+      "tuition_max": 38000,
+      "tuition_range": "29200–38000元/学年"
+    },
+    {
+      "school": "广东轻工职业技术大学",
+      "tuition_min": 5250,
+      "tuition_max": 6410,
+      "tuition_range": "5250–6410元/学年"
+    },
+    {
+      "school": "广东石油化工学院",
+      "tuition_min": 4590,
+      "tuition_max": 5710,
+      "tuition_range": "4590–5710元/学年"
+    },
+    {
+      "school": "广东外语外贸大学",
+      "tuition_min": 5510,
+      "tuition_max": 70000,
+      "tuition_range": "5510–70000元/学年"
+    },
+    {
+      "school": "广东外语外贸大学南国商学院",
+      "tuition_min": 28000,
+      "tuition_max": 43800,
+      "tuition_range": "28000–43800元/学年"
+    },
+    {
+      "school": "广东药科大学",
+      "tuition_min": 5050,
+      "tuition_max": 20580,
+      "tuition_range": "5050–20580元/学年"
+    },
+    {
+      "school": "广东医科大学",
+      "tuition_min": 5510,
+      "tuition_max": 7656,
+      "tuition_range": "5510–7656元/学年"
+    },
+    {
+      "school": "广东以色列理工学院",
+      "tuition_min": 95000,
+      "tuition_max": 95000,
+      "tuition_range": "95000元/学年"
+    },
+    {
+      "school": "广西财经学院",
+      "tuition_min": 4600,
+      "tuition_max": 35000,
+      "tuition_range": "4600–35000元/学年"
+    },
+    {
+      "school": "广西城市职业大学",
+      "tuition_min": 17000,
+      "tuition_max": 26000,
+      "tuition_range": "17000–26000元/学年"
+    },
+    {
+      "school": "广西大学",
+      "tuition_min": 4600,
+      "tuition_max": 5986,
+      "tuition_range": "4600–5986元/学年"
+    },
+    {
+      "school": "广西科技大学",
+      "tuition_min": 4200,
+      "tuition_max": 7500,
+      "tuition_range": "4200–7500元/学年"
+    },
+    {
+      "school": "广西科技师范学院",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "广西民族大学",
+      "tuition_min": 5050,
+      "tuition_max": 5550,
+      "tuition_range": "5050–5550元/学年"
+    },
+    {
+      "school": "广西民族大学相思湖学院",
+      "tuition_min": 13500,
+      "tuition_max": 15000,
+      "tuition_range": "13500–15000元/学年"
+    },
+    {
+      "school": "广西农业职业技术大学",
+      "tuition_min": 7000,
+      "tuition_max": 7500,
+      "tuition_range": "7000–7500元/学年"
+    },
+    {
+      "school": "广西师范大学",
+      "tuition_min": 5000,
+      "tuition_max": 7600,
+      "tuition_range": "5000–7600元/学年"
+    },
+    {
+      "school": "广西外国语学院",
+      "tuition_min": 9500,
+      "tuition_max": 25200,
+      "tuition_range": "9500–25200元/学年"
+    },
+    {
+      "school": "广西医科大学",
+      "tuition_min": 5000,
+      "tuition_max": 7500,
+      "tuition_range": "5000–7500元/学年"
+    },
+    {
+      "school": "广西艺术学院",
+      "tuition_min": 4200,
+      "tuition_max": 12000,
+      "tuition_range": "4200–12000元/学年"
+    },
+    {
+      "school": "广西中医药大学",
+      "tuition_min": 6435,
+      "tuition_max": 6450,
+      "tuition_range": "6435–6450元/学年"
+    },
+    {
+      "school": "广西中医药大学赛恩斯新医药学院",
+      "tuition_min": 13000,
+      "tuition_max": 15000,
+      "tuition_range": "13000–15000元/学年"
+    },
+    {
+      "school": "广州城市理工学院",
+      "tuition_min": 24000,
+      "tuition_max": 31000,
+      "tuition_range": "24000–31000元/学年"
+    },
+    {
+      "school": "广州大学",
+      "tuition_min": 5510,
+      "tuition_max": 6850,
+      "tuition_range": "5510–6850元/学年"
+    },
+    {
+      "school": "广州工商学院",
+      "tuition_min": 29800,
+      "tuition_max": 78000,
+      "tuition_range": "29800–78000元/学年"
+    },
+    {
+      "school": "广州航海学院",
+      "tuition_min": 4590,
+      "tuition_max": 52600,
+      "tuition_range": "4590–52600元/学年"
+    },
+    {
+      "school": "广州华立学院",
+      "tuition_min": 28800,
+      "tuition_max": 40800,
+      "tuition_range": "28800–40800元/学年"
+    },
+    {
+      "school": "广州华商学院",
+      "tuition_min": 28000,
+      "tuition_max": 58000,
+      "tuition_range": "28000–58000元/学年"
+    },
+    {
+      "school": "广州科技职业技术大学",
+      "tuition_min": 23800,
+      "tuition_max": 38500,
+      "tuition_range": "23800–38500元/学年"
+    },
+    {
+      "school": "广州理工学院",
+      "tuition_min": 28000,
+      "tuition_max": 32800,
+      "tuition_range": "28000–32800元/学年"
+    },
+    {
+      "school": "广州美术学院",
+      "tuition_min": 15000,
+      "tuition_max": 15000,
+      "tuition_range": "15000元/学年"
+    },
+    {
+      "school": "广州南方学院",
+      "tuition_min": 26000,
+      "tuition_max": 68000,
+      "tuition_range": "26000–68000元/学年"
+    },
+    {
+      "school": "广州软件学院",
+      "tuition_min": 26000,
+      "tuition_max": 42800,
+      "tuition_range": "26000–42800元/学年"
+    },
+    {
+      "school": "广州商学院",
+      "tuition_min": 29800,
+      "tuition_max": 69800,
+      "tuition_range": "29800–69800元/学年"
+    },
+    {
+      "school": "广州体育学院",
+      "tuition_min": 5200,
+      "tuition_max": 6380,
+      "tuition_range": "5200–6380元/学年"
+    },
+    {
+      "school": "广州新华学院",
+      "tuition_min": 26000,
+      "tuition_max": 35000,
+      "tuition_range": "26000–35000元/学年"
+    },
+    {
+      "school": "广州医科大学",
+      "tuition_min": 5510,
+      "tuition_max": 7656,
+      "tuition_range": "5510–7656元/学年"
+    },
+    {
+      "school": "广州应用科技学院",
+      "tuition_min": 26000,
+      "tuition_max": 41800,
+      "tuition_range": "26000–41800元/学年"
+    },
+    {
+      "school": "广州中医药大学",
+      "tuition_min": 6060,
+      "tuition_max": 7660,
+      "tuition_range": "6060–7660元/学年"
+    },
+    {
+      "school": "贵阳康养职业大学",
+      "tuition_min": 4100,
+      "tuition_max": 4200,
+      "tuition_range": "4100–4200元/学年"
+    },
+    {
+      "school": "贵阳人文科技学院",
+      "tuition_min": 17000,
+      "tuition_max": 18000,
+      "tuition_range": "17000–18000元/学年"
+    },
+    {
+      "school": "贵州财经大学",
+      "tuition_min": 4100,
+      "tuition_max": 60000,
+      "tuition_range": "4100–60000元/学年"
+    },
+    {
+      "school": "贵州大学",
+      "tuition_min": 4920,
+      "tuition_max": 60000,
+      "tuition_range": "4920–60000元/学年"
+    },
+    {
+      "school": "贵州工程应用技术学院",
+      "tuition_min": 4100,
+      "tuition_max": 4100,
+      "tuition_range": "4100元/学年"
+    },
+    {
+      "school": "贵州警察学院",
+      "tuition_min": 4100,
+      "tuition_max": 4200,
+      "tuition_range": "4100–4200元/学年"
+    },
+    {
+      "school": "贵州理工学院",
+      "tuition_min": 4200,
+      "tuition_max": 10000,
+      "tuition_range": "4200–10000元/学年"
+    },
+    {
+      "school": "贵州黔南科技学院",
+      "tuition_min": 12000,
+      "tuition_max": 12000,
+      "tuition_range": "12000元/学年"
+    },
+    {
+      "school": "贵州商学院",
+      "tuition_min": 4100,
+      "tuition_max": 22000,
+      "tuition_range": "4100–22000元/学年"
+    },
+    {
+      "school": "贵州师范大学",
+      "tuition_min": 4200,
+      "tuition_max": 19000,
+      "tuition_range": "4200–19000元/学年"
+    },
+    {
+      "school": "贵州师范学院",
+      "tuition_min": 4100,
+      "tuition_max": 4200,
+      "tuition_range": "4100–4200元/学年"
+    },
+    {
+      "school": "贵州医科大学",
+      "tuition_min": 4200,
+      "tuition_max": 24000,
+      "tuition_range": "4200–24000元/学年"
+    },
+    {
+      "school": "贵州中医药大学",
+      "tuition_min": 3830,
+      "tuition_max": 24000,
+      "tuition_range": "3830–24000元/学年"
+    },
+    {
+      "school": "贵州中医药大学时珍学院",
+      "tuition_min": 12000,
+      "tuition_max": 12000,
+      "tuition_range": "12000元/学年"
+    },
+    {
+      "school": "桂林电子科技大学",
+      "tuition_min": 6000,
+      "tuition_max": 40000,
+      "tuition_range": "6000–40000元/学年"
+    },
+    {
+      "school": "桂林航天工业学院",
+      "tuition_min": 4600,
+      "tuition_max": 30000,
+      "tuition_range": "4600–30000元/学年"
+    },
+    {
+      "school": "桂林理工大学",
+      "tuition_min": 5500,
+      "tuition_max": 40000,
+      "tuition_range": "5500–40000元/学年"
+    },
+    {
+      "school": "桂林旅游学院",
+      "tuition_min": 4171,
+      "tuition_max": 35995,
+      "tuition_range": "4171–35995元/学年"
+    },
+    {
+      "school": "桂林信息科技学院",
+      "tuition_min": 14500,
+      "tuition_max": 24500,
+      "tuition_range": "14500–24500元/学年"
+    },
+    {
+      "school": "桂林学院",
+      "tuition_min": 14500,
+      "tuition_max": 19000,
+      "tuition_range": "14500–19000元/学年"
+    },
+    {
+      "school": "桂林医学院",
+      "tuition_min": 5400,
+      "tuition_max": 7500,
+      "tuition_range": "5400–7500元/学年"
+    },
+    {
+      "school": "哈尔滨工程大学",
+      "tuition_min": 3500,
+      "tuition_max": 70000,
+      "tuition_range": "3500–70000元/学年"
+    },
+    {
+      "school": "哈尔滨工业大学",
+      "tuition_min": 5500,
+      "tuition_max": 100000,
+      "tuition_range": "5500–100000元/学年"
+    },
+    {
+      "school": "哈尔滨工业大学（深圳）",
+      "tuition_min": 5510,
+      "tuition_max": 6230,
+      "tuition_range": "5510–6230元/学年"
+    },
+    {
+      "school": "哈尔滨工业大学（威海）",
+      "tuition_min": 5500,
+      "tuition_max": 60000,
+      "tuition_range": "5500–60000元/学年"
+    },
+    {
+      "school": "哈尔滨华德学院",
+      "tuition_min": 20800,
+      "tuition_max": 29800,
+      "tuition_range": "20800–29800元/学年"
+    },
+    {
+      "school": "哈尔滨金融学院",
+      "tuition_min": 4500,
+      "tuition_max": 5000,
+      "tuition_range": "4500–5000元/学年"
+    },
+    {
+      "school": "哈尔滨理工大学",
+      "tuition_min": 2800,
+      "tuition_max": 10000,
+      "tuition_range": "2800–10000元/学年"
+    },
+    {
+      "school": "哈尔滨商业大学",
+      "tuition_min": 3300,
+      "tuition_max": 6000,
+      "tuition_range": "3300–6000元/学年"
+    },
+    {
+      "school": "哈尔滨师范大学",
+      "tuition_min": 2800,
+      "tuition_max": 14000,
+      "tuition_range": "2800–14000元/学年"
+    },
+    {
+      "school": "哈尔滨学院",
+      "tuition_min": 2500,
+      "tuition_max": 6000,
+      "tuition_range": "2500–6000元/学年"
+    },
+    {
+      "school": "哈尔滨医科大学",
+      "tuition_min": 4000,
+      "tuition_max": 5000,
+      "tuition_range": "4000–5000元/学年"
+    },
+    {
+      "school": "哈尔滨远东理工学院",
+      "tuition_min": 20800,
+      "tuition_max": 25800,
+      "tuition_range": "20800–25800元/学年"
+    },
+    {
+      "school": "海口经济学院",
+      "tuition_min": 34900,
+      "tuition_max": 54900,
+      "tuition_range": "34900–54900元/学年"
+    },
+    {
+      "school": "海南比勒费尔德应用科学大学",
+      "tuition_min": 80000,
+      "tuition_max": 100000,
+      "tuition_range": "80000–100000元/学年"
+    },
+    {
+      "school": "海南大学",
+      "tuition_min": 4100,
+      "tuition_max": 80000,
+      "tuition_range": "4100–80000元/学年"
+    },
+    {
+      "school": "海南科技职业大学",
+      "tuition_min": 19900,
+      "tuition_max": 35900,
+      "tuition_range": "19900–35900元/学年"
+    },
+    {
+      "school": "海南热带海洋学院",
+      "tuition_min": 4180,
+      "tuition_max": 38500,
+      "tuition_range": "4180–38500元/学年"
+    },
+    {
+      "school": "海南师范大学",
+      "tuition_min": 4180,
+      "tuition_max": 37000,
+      "tuition_range": "4180–37000元/学年"
+    },
+    {
+      "school": "海南医学院",
+      "tuition_min": 4620,
+      "tuition_max": 6000,
+      "tuition_range": "4620–6000元/学年"
+    },
+    {
+      "school": "邯郸学院",
+      "tuition_min": 4600,
+      "tuition_max": 4900,
+      "tuition_range": "4600–4900元/学年"
+    },
+    {
+      "school": "韩山师范学院",
+      "tuition_min": 4590,
+      "tuition_max": 33000,
+      "tuition_range": "4590–33000元/学年"
+    },
+    {
+      "school": "汉口学院",
+      "tuition_min": 23800,
+      "tuition_max": 25500,
+      "tuition_range": "23800–25500元/学年"
+    },
+    {
+      "school": "杭州电子科技大学",
+      "tuition_min": 5300,
+      "tuition_max": 28000,
+      "tuition_range": "5300–28000元/学年"
+    },
+    {
+      "school": "杭州电子科技大学信息工程学院",
+      "tuition_min": 18000,
+      "tuition_max": 27750,
+      "tuition_range": "18000–27750元/学年"
+    },
+    {
+      "school": "杭州师范大学",
+      "tuition_min": 5300,
+      "tuition_max": 25000,
+      "tuition_range": "5300–25000元/学年"
+    },
+    {
+      "school": "杭州医学院",
+      "tuition_min": 5500,
+      "tuition_max": 6300,
+      "tuition_range": "5500–6300元/学年"
+    },
+    {
+      "school": "合肥城市学院",
+      "tuition_min": 17000,
+      "tuition_max": 18200,
+      "tuition_range": "17000–18200元/学年"
+    },
+    {
+      "school": "合肥大学",
+      "tuition_min": 4900,
+      "tuition_max": 5980,
+      "tuition_range": "4900–5980元/学年"
+    },
+    {
+      "school": "合肥工业大学",
+      "tuition_min": 5000,
+      "tuition_max": 50000,
+      "tuition_range": "5000–50000元/学年"
+    },
+    {
+      "school": "合肥师范学院",
+      "tuition_min": 3900,
+      "tuition_max": 4900,
+      "tuition_range": "3900–4900元/学年"
+    },
+    {
+      "school": "合肥学院",
+      "tuition_min": 4600,
+      "tuition_max": 5390,
+      "tuition_range": "4600–5390元/学年"
+    },
+    {
+      "school": "河北北方学院",
+      "tuition_min": 5700,
+      "tuition_max": 5700,
+      "tuition_range": "5700元/学年"
+    },
+    {
+      "school": "河北传媒学院",
+      "tuition_min": 18000,
+      "tuition_max": 18000,
+      "tuition_range": "18000元/学年"
+    },
+    {
+      "school": "河北地质大学",
+      "tuition_min": 4600,
+      "tuition_max": 8000,
+      "tuition_range": "4600–8000元/学年"
+    },
+    {
+      "school": "河北地质大学华信学院",
+      "tuition_min": 15000,
+      "tuition_max": 21000,
+      "tuition_range": "15000–21000元/学年"
+    },
+    {
+      "school": "河北东方学院",
+      "tuition_min": 17000,
+      "tuition_max": 20000,
+      "tuition_range": "17000–20000元/学年"
+    },
+    {
+      "school": "河北工程大学",
+      "tuition_min": 4600,
+      "tuition_max": 8000,
+      "tuition_range": "4600–8000元/学年"
+    },
+    {
+      "school": "河北工程大学科信学院",
+      "tuition_min": 10000,
+      "tuition_max": 10000,
+      "tuition_range": "10000元/学年"
+    },
+    {
+      "school": "河北工业大学",
+      "tuition_min": 5000,
+      "tuition_max": 5800,
+      "tuition_range": "5000–5800元/学年"
+    },
+    {
+      "school": "河北环境工程学院",
+      "tuition_min": 4600,
+      "tuition_max": 5390,
+      "tuition_range": "4600–5390元/学年"
+    },
+    {
+      "school": "河北金融学院",
+      "tuition_min": 4600,
+      "tuition_max": 18000,
+      "tuition_range": "4600–18000元/学年"
+    },
+    {
+      "school": "河北科技工程职业技术大学",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "tuition_range": "4900元/学年"
+    },
+    {
+      "school": "河北师范大学",
+      "tuition_min": 4900,
+      "tuition_max": 17000,
+      "tuition_range": "4900–17000元/学年"
+    },
+    {
+      "school": "河北石油职业技术大学",
+      "tuition_min": 4600,
+      "tuition_max": 4900,
+      "tuition_range": "4600–4900元/学年"
+    },
+    {
+      "school": "河北外国语学院",
+      "tuition_min": 19000,
+      "tuition_max": 29900,
+      "tuition_range": "19000–29900元/学年"
+    },
+    {
+      "school": "河北医科大学",
+      "tuition_min": 5200,
+      "tuition_max": 5700,
+      "tuition_range": "5200–5700元/学年"
+    },
+    {
+      "school": "河北医科大学临床学院",
+      "tuition_min": 10000,
+      "tuition_max": 10000,
+      "tuition_range": "10000元/学年"
+    },
+    {
+      "school": "河北中医学院",
+      "tuition_min": 5200,
+      "tuition_max": 5700,
+      "tuition_range": "5200–5700元/学年"
+    },
+    {
+      "school": "河北中医药大学",
+      "tuition_min": 5200,
+      "tuition_max": 5700,
+      "tuition_range": "5200–5700元/学年"
+    },
+    {
+      "school": "河池学院",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "河海大学",
+      "tuition_min": 5200,
+      "tuition_max": 58000,
+      "tuition_range": "5200–58000元/学年"
+    },
+    {
+      "school": "河南财经政法大学",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "河南财政金融学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "河南城建学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "河南大学",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "河南工程学院",
+      "tuition_min": 4400,
+      "tuition_max": 12000,
+      "tuition_range": "4400–12000元/学年"
+    },
+    {
+      "school": "河南工业大学",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "河南开封科技传媒学院",
+      "tuition_min": 17000,
+      "tuition_max": 17000,
+      "tuition_range": "17000元/学年"
+    },
+    {
+      "school": "河南科技大学",
+      "tuition_min": 5000,
+      "tuition_max": 18000,
+      "tuition_range": "5000–18000元/学年"
+    },
+    {
+      "school": "河南理工大学",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "河南农业大学",
+      "tuition_min": 4400,
+      "tuition_max": 14000,
+      "tuition_range": "4400–14000元/学年"
+    },
+    {
+      "school": "河南师范大学",
+      "tuition_min": 5000,
+      "tuition_max": 5500,
+      "tuition_range": "5000–5500元/学年"
+    },
+    {
+      "school": "河南中医药大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "菏泽学院",
+      "tuition_min": 4400,
+      "tuition_max": 6325,
+      "tuition_range": "4400–6325元/学年"
+    },
+    {
+      "school": "贺州学院",
+      "tuition_min": 4200,
+      "tuition_max": 6000,
+      "tuition_range": "4200–6000元/学年"
+    },
+    {
+      "school": "黑河学院",
+      "tuition_min": 3000,
+      "tuition_max": 4200,
+      "tuition_range": "3000–4200元/学年"
+    },
+    {
+      "school": "黑龙江大学",
+      "tuition_min": 2500,
+      "tuition_max": 68000,
+      "tuition_range": "2500–68000元/学年"
+    },
+    {
+      "school": "黑龙江东方学院",
+      "tuition_min": 23000,
+      "tuition_max": 25000,
+      "tuition_range": "23000–25000元/学年"
+    },
+    {
+      "school": "黑龙江工程学院",
+      "tuition_min": 3500,
+      "tuition_max": 5000,
+      "tuition_range": "3500–5000元/学年"
+    },
+    {
+      "school": "黑龙江工商学院",
+      "tuition_min": 24800,
+      "tuition_max": 29800,
+      "tuition_range": "24800–29800元/学年"
+    },
+    {
+      "school": "黑龙江科技大学",
+      "tuition_min": 3000,
+      "tuition_max": 5500,
+      "tuition_range": "3000–5500元/学年"
+    },
+    {
+      "school": "黑龙江外国语学院",
+      "tuition_min": 26000,
+      "tuition_max": 32000,
+      "tuition_range": "26000–32000元/学年"
+    },
+    {
+      "school": "黑龙江中医药大学",
+      "tuition_min": 4000,
+      "tuition_max": 5500,
+      "tuition_range": "4000–5500元/学年"
+    },
+    {
+      "school": "衡水学院",
+      "tuition_min": 4600,
+      "tuition_max": 29000,
+      "tuition_range": "4600–29000元/学年"
+    },
+    {
+      "school": "衡阳师范学院",
+      "tuition_min": 4000,
+      "tuition_max": 6000,
+      "tuition_range": "4000–6000元/学年"
+    },
+    {
+      "school": "衡阳师范学院南岳学院",
+      "tuition_min": 12700,
+      "tuition_max": 13000,
+      "tuition_range": "12700–13000元/学年"
+    },
+    {
+      "school": "红河学院",
+      "tuition_min": 3400,
+      "tuition_max": 4500,
+      "tuition_range": "3400–4500元/学年"
+    },
+    {
+      "school": "湖北大学",
+      "tuition_min": 4500,
+      "tuition_max": 60000,
+      "tuition_range": "4500–60000元/学年"
+    },
+    {
+      "school": "湖北大学知行学院",
+      "tuition_min": 16000,
+      "tuition_max": 18000,
+      "tuition_range": "16000–18000元/学年"
+    },
+    {
+      "school": "湖北第二师范学院",
+      "tuition_min": 5200,
+      "tuition_max": 25000,
+      "tuition_range": "5200–25000元/学年"
+    },
+    {
+      "school": "湖北恩施学院",
+      "tuition_min": 24800,
+      "tuition_max": 26800,
+      "tuition_range": "24800–26800元/学年"
+    },
+    {
+      "school": "湖北工程学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北工业大学",
+      "tuition_min": 4500,
+      "tuition_max": 60000,
+      "tuition_range": "4500–60000元/学年"
+    },
+    {
+      "school": "湖北工业大学工程技术学院",
+      "tuition_min": 18000,
+      "tuition_max": 21000,
+      "tuition_range": "18000–21000元/学年"
+    },
+    {
+      "school": "湖北经济学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北经济学院法商学院",
+      "tuition_min": 20000,
+      "tuition_max": 24000,
+      "tuition_range": "20000–24000元/学年"
+    },
+    {
+      "school": "湖北科技学院",
+      "tuition_min": 4000,
+      "tuition_max": 25000,
+      "tuition_range": "4000–25000元/学年"
+    },
+    {
+      "school": "湖北理工学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北汽车工业学院",
+      "tuition_min": 4000,
+      "tuition_max": 25000,
+      "tuition_range": "4000–25000元/学年"
+    },
+    {
+      "school": "湖北汽车工业学院科技学院",
+      "tuition_min": 13000,
+      "tuition_max": 16000,
+      "tuition_range": "13000–16000元/学年"
+    },
+    {
+      "school": "湖北商贸学院",
+      "tuition_min": 21800,
+      "tuition_max": 25800,
+      "tuition_range": "21800–25800元/学年"
+    },
+    {
+      "school": "湖北师范大学",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北师范大学文理学院",
+      "tuition_min": 18000,
+      "tuition_max": 21000,
+      "tuition_range": "18000–21000元/学年"
+    },
+    {
+      "school": "湖北文理学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北文理学院理工学院",
+      "tuition_min": 13000,
+      "tuition_max": 19000,
+      "tuition_range": "13000–19000元/学年"
+    },
+    {
+      "school": "湖北医药学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖北医药学院药护学院",
+      "tuition_min": 18000,
+      "tuition_max": 20000,
+      "tuition_range": "18000–20000元/学年"
+    },
+    {
+      "school": "湖北中医药大学",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "湖南财政经济学院",
+      "tuition_min": 5000,
+      "tuition_max": 5900,
+      "tuition_range": "5000–5900元/学年"
+    },
+    {
+      "school": "湖南城市学院",
+      "tuition_min": 5900,
+      "tuition_max": 5900,
+      "tuition_range": "5900元/学年"
+    },
+    {
+      "school": "湖南大学",
+      "tuition_min": 4000,
+      "tuition_max": 8950,
+      "tuition_range": "4000–8950元/学年"
+    },
+    {
+      "school": "湖南工程学院",
+      "tuition_min": 4500,
+      "tuition_max": 25400,
+      "tuition_range": "4500–25400元/学年"
+    },
+    {
+      "school": "湖南工程学院应用技术学院",
+      "tuition_min": 13000,
+      "tuition_max": 14950,
+      "tuition_range": "13000–14950元/学年"
+    },
+    {
+      "school": "湖南工商大学",
+      "tuition_min": 4500,
+      "tuition_max": 5900,
+      "tuition_range": "4500–5900元/学年"
+    },
+    {
+      "school": "湖南工学院",
+      "tuition_min": 4000,
+      "tuition_max": 5900,
+      "tuition_range": "4000–5900元/学年"
+    },
+    {
+      "school": "湖南工业大学",
+      "tuition_min": 4000,
+      "tuition_max": 8000,
+      "tuition_range": "4000–8000元/学年"
+    },
+    {
+      "school": "湖南工业大学科技学院",
+      "tuition_min": 13000,
+      "tuition_max": 14950,
+      "tuition_range": "13000–14950元/学年"
+    },
+    {
+      "school": "湖南交通工程学院",
+      "tuition_min": 25180,
+      "tuition_max": 27180,
+      "tuition_range": "25180–27180元/学年"
+    },
+    {
+      "school": "湖南警察学院",
+      "tuition_min": 3800,
+      "tuition_max": 4800,
+      "tuition_range": "3800–4800元/学年"
+    },
+    {
+      "school": "湖南科技大学",
+      "tuition_min": 3600,
+      "tuition_max": 6000,
+      "tuition_range": "3600–6000元/学年"
+    },
+    {
+      "school": "湖南科技大学潇湘学院",
+      "tuition_min": 12500,
+      "tuition_max": 16000,
+      "tuition_range": "12500–16000元/学年"
+    },
+    {
+      "school": "湖南科技学院",
+      "tuition_min": 3800,
+      "tuition_max": 4800,
+      "tuition_range": "3800–4800元/学年"
+    },
+    {
+      "school": "湖南理工学院",
+      "tuition_min": 4500,
+      "tuition_max": 23600,
+      "tuition_range": "4500–23600元/学年"
+    },
+    {
+      "school": "湖南理工学院南湖学院",
+      "tuition_min": 13000,
+      "tuition_max": 14950,
+      "tuition_range": "13000–14950元/学年"
+    },
+    {
+      "school": "湖南农业大学",
+      "tuition_min": 3600,
+      "tuition_max": 23000,
+      "tuition_range": "3600–23000元/学年"
+    },
+    {
+      "school": "湖南农业大学东方科技学院",
+      "tuition_min": 13000,
+      "tuition_max": 13000,
+      "tuition_range": "13000元/学年"
+    },
+    {
+      "school": "湖南女子学院",
+      "tuition_min": 4000,
+      "tuition_max": 5000,
+      "tuition_range": "4000–5000元/学年"
+    },
+    {
+      "school": "湖南人文科技学院",
+      "tuition_min": 3800,
+      "tuition_max": 18000,
+      "tuition_range": "3800–18000元/学年"
+    },
+    {
+      "school": "湖南涉外经济学院",
+      "tuition_min": 27800,
+      "tuition_max": 32800,
+      "tuition_range": "27800–32800元/学年"
+    },
+    {
+      "school": "湖南师范大学",
+      "tuition_min": 4000,
+      "tuition_max": 7800,
+      "tuition_range": "4000–7800元/学年"
+    },
+    {
+      "school": "湖南师范大学树达学院",
+      "tuition_min": 12500,
+      "tuition_max": 17250,
+      "tuition_range": "12500–17250元/学年"
+    },
+    {
+      "school": "湖南文理学院",
+      "tuition_min": 3600,
+      "tuition_max": 7500,
+      "tuition_range": "3600–7500元/学年"
+    },
+    {
+      "school": "湖南文理学院芙蓉学院",
+      "tuition_min": 13000,
+      "tuition_max": 14950,
+      "tuition_range": "13000–14950元/学年"
+    },
+    {
+      "school": "湖南医药学院",
+      "tuition_min": 5500,
+      "tuition_max": 7150,
+      "tuition_range": "5500–7150元/学年"
+    },
+    {
+      "school": "湖南应用技术学院",
+      "tuition_min": 18600,
+      "tuition_max": 22300,
+      "tuition_range": "18600–22300元/学年"
+    },
+    {
+      "school": "湖南中医药大学",
+      "tuition_min": 4500,
+      "tuition_max": 7500,
+      "tuition_range": "4500–7500元/学年"
+    },
+    {
+      "school": "湖南中医药大学湘杏学院",
+      "tuition_min": 15000,
+      "tuition_max": 17250,
+      "tuition_range": "15000–17250元/学年"
+    },
+    {
+      "school": "湖州师范学院",
+      "tuition_min": 4800,
+      "tuition_max": 6300,
+      "tuition_range": "4800–6300元/学年"
+    },
+    {
+      "school": "华北电力大学",
+      "tuition_min": 5000,
+      "tuition_max": 5500,
+      "tuition_range": "5000–5500元/学年"
+    },
+    {
+      "school": "华北科技学院",
+      "tuition_min": 4600,
+      "tuition_max": 4900,
+      "tuition_range": "4600–4900元/学年"
+    },
+    {
+      "school": "华北理工大学",
+      "tuition_min": 4600,
+      "tuition_max": 5700,
+      "tuition_range": "4600–5700元/学年"
+    },
+    {
+      "school": "华北理工大学轻工学院",
+      "tuition_min": 19500,
+      "tuition_max": 19500,
+      "tuition_range": "19500元/学年"
+    },
+    {
+      "school": "华北水利水电大学",
+      "tuition_min": 5000,
+      "tuition_max": 18000,
+      "tuition_range": "5000–18000元/学年"
+    },
+    {
+      "school": "华东交通大学",
+      "tuition_min": 4660,
+      "tuition_max": 14000,
+      "tuition_range": "4660–14000元/学年"
+    },
+    {
+      "school": "华东理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 21000,
+      "tuition_range": "5000–21000元/学年"
+    },
+    {
+      "school": "华东师范大学",
+      "tuition_min": 5000,
+      "tuition_max": 16000,
+      "tuition_range": "5000–16000元/学年"
+    },
+    {
+      "school": "华东政法大学",
+      "tuition_min": 5000,
+      "tuition_max": 6500,
+      "tuition_range": "5000–6500元/学年"
+    },
+    {
+      "school": "华南理工大学",
+      "tuition_min": 6060,
+      "tuition_max": 16000,
+      "tuition_range": "6060–16000元/学年"
+    },
+    {
+      "school": "华南农业大学",
+      "tuition_min": 5480,
+      "tuition_max": 65000,
+      "tuition_range": "5480–65000元/学年"
+    },
+    {
+      "school": "华南农业大学珠江学院",
+      "tuition_min": 35000,
+      "tuition_max": 49800,
+      "tuition_range": "35000–49800元/学年"
+    },
+    {
+      "school": "华南师范大学",
+      "tuition_min": 6060,
+      "tuition_max": 70000,
+      "tuition_range": "6060–70000元/学年"
+    },
+    {
+      "school": "华侨大学",
+      "tuition_min": 5460,
+      "tuition_max": 28000,
+      "tuition_range": "5460–28000元/学年"
+    },
+    {
+      "school": "华中科技大学",
+      "tuition_min": 4500,
+      "tuition_max": 108000,
+      "tuition_range": "4500–108000元/学年"
+    },
+    {
+      "school": "华中农业大学",
+      "tuition_min": 4500,
+      "tuition_max": 5850,
+      "tuition_range": "4500–5850元/学年"
+    },
+    {
+      "school": "华中师范大学",
+      "tuition_min": 4500,
+      "tuition_max": 5850,
+      "tuition_range": "4500–5850元/学年"
+    },
+    {
+      "school": "怀化学院",
+      "tuition_min": 4250,
+      "tuition_max": 6350,
+      "tuition_range": "4250–6350元/学年"
+    },
+    {
+      "school": "淮北师范大学",
+      "tuition_min": 4900,
+      "tuition_max": 5720,
+      "tuition_range": "4900–5720元/学年"
+    },
+    {
+      "school": "淮阴工学院",
+      "tuition_min": 2500,
+      "tuition_max": 7800,
+      "tuition_range": "2500–7800元/学年"
+    },
+    {
+      "school": "黄河科技学院",
+      "tuition_min": 15000,
+      "tuition_max": 16000,
+      "tuition_range": "15000–16000元/学年"
+    },
+    {
+      "school": "黄淮学院",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "惠州学院",
+      "tuition_min": 4152,
+      "tuition_max": 55000,
+      "tuition_range": "4152–55000元/学年"
+    },
+    {
+      "school": "吉利学院",
+      "tuition_min": 26800,
+      "tuition_max": 26800,
+      "tuition_range": "26800元/学年"
+    },
+    {
+      "school": "吉林财经大学",
+      "tuition_min": 3850,
+      "tuition_max": 26000,
+      "tuition_range": "3850–26000元/学年"
+    },
+    {
+      "school": "吉林大学",
+      "tuition_min": 4180,
+      "tuition_max": 14000,
+      "tuition_range": "4180–14000元/学年"
+    },
+    {
+      "school": "吉林工商学院",
+      "tuition_min": 3800,
+      "tuition_max": 5940,
+      "tuition_range": "3800–5940元/学年"
+    },
+    {
+      "school": "吉林建筑大学",
+      "tuition_min": 3800,
+      "tuition_max": 25000,
+      "tuition_range": "3800–25000元/学年"
+    },
+    {
+      "school": "吉林建筑科技学院",
+      "tuition_min": 26000,
+      "tuition_max": 26000,
+      "tuition_range": "26000元/学年"
+    },
+    {
+      "school": "吉林农业大学",
+      "tuition_min": 4800,
+      "tuition_max": 5600,
+      "tuition_range": "4800–5600元/学年"
+    },
+    {
+      "school": "吉林农业科技学院",
+      "tuition_min": 3500,
+      "tuition_max": 20000,
+      "tuition_range": "3500–20000元/学年"
+    },
+    {
+      "school": "吉林师范大学",
+      "tuition_min": 3850,
+      "tuition_max": 5940,
+      "tuition_range": "3850–5940元/学年"
+    },
+    {
+      "school": "吉林师范大学博达学院",
+      "tuition_min": 25000,
+      "tuition_max": 26000,
+      "tuition_range": "25000–26000元/学年"
+    },
+    {
+      "school": "吉林外国语大学",
+      "tuition_min": 22000,
+      "tuition_max": 38000,
+      "tuition_range": "22000–38000元/学年"
+    },
+    {
+      "school": "吉首大学",
+      "tuition_min": 4000,
+      "tuition_max": 10000,
+      "tuition_range": "4000–10000元/学年"
+    },
+    {
+      "school": "吉首大学张家界学院",
+      "tuition_min": 12700,
+      "tuition_max": 13000,
+      "tuition_range": "12700–13000元/学年"
+    },
+    {
+      "school": "集美大学",
+      "tuition_min": 5460,
+      "tuition_max": 13000,
+      "tuition_range": "5460–13000元/学年"
+    },
+    {
+      "school": "集美大学诚毅学院",
+      "tuition_min": 17000,
+      "tuition_max": 23000,
+      "tuition_range": "17000–23000元/学年"
+    },
+    {
+      "school": "济南大学",
+      "tuition_min": 4400,
+      "tuition_max": 6600,
+      "tuition_range": "4400–6600元/学年"
+    },
+    {
+      "school": "济宁医学院",
+      "tuition_min": 5900,
+      "tuition_max": 7900,
+      "tuition_range": "5900–7900元/学年"
+    },
+    {
+      "school": "暨南大学",
+      "tuition_min": 6000,
+      "tuition_max": 100000,
+      "tuition_range": "6000–100000元/学年"
+    },
+    {
+      "school": "佳木斯大学",
+      "tuition_min": 2500,
+      "tuition_max": 5000,
+      "tuition_range": "2500–5000元/学年"
+    },
+    {
+      "school": "嘉兴大学",
+      "tuition_min": 4800,
+      "tuition_max": 6325,
+      "tuition_range": "4800–6325元/学年"
+    },
+    {
+      "school": "嘉兴南湖学院",
+      "tuition_min": 5500,
+      "tuition_max": 5500,
+      "tuition_range": "5500元/学年"
+    },
+    {
+      "school": "嘉兴学院",
+      "tuition_min": 4800,
+      "tuition_max": 5500,
+      "tuition_range": "4800–5500元/学年"
+    },
+    {
+      "school": "嘉应学院",
+      "tuition_min": 4152,
+      "tuition_max": 8000,
+      "tuition_range": "4152–8000元/学年"
+    },
+    {
+      "school": "江汉大学",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "江南大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "江苏大学",
+      "tuition_min": 5200,
+      "tuition_max": 7480,
+      "tuition_range": "5200–7480元/学年"
+    },
+    {
+      "school": "江苏大学京江学院",
+      "tuition_min": 14000,
+      "tuition_max": 16500,
+      "tuition_range": "14000–16500元/学年"
+    },
+    {
+      "school": "江苏海洋大学",
+      "tuition_min": 5800,
+      "tuition_max": 5800,
+      "tuition_range": "5800元/学年"
+    },
+    {
+      "school": "江苏警官学院",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "江苏科技大学",
+      "tuition_min": 5500,
+      "tuition_max": 7800,
+      "tuition_range": "5500–7800元/学年"
+    },
+    {
+      "school": "江苏科技大学苏州理工学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "江苏理工学院",
+      "tuition_min": 5800,
+      "tuition_max": 7800,
+      "tuition_range": "5800–7800元/学年"
+    },
+    {
+      "school": "江苏师范大学",
+      "tuition_min": 5800,
+      "tuition_max": 26400,
+      "tuition_range": "5800–26400元/学年"
+    },
+    {
+      "school": "江苏师范大学科文学院",
+      "tuition_min": 14000,
+      "tuition_max": 22000,
+      "tuition_range": "14000–22000元/学年"
+    },
+    {
+      "school": "江西财经大学",
+      "tuition_min": 4380,
+      "tuition_max": 27000,
+      "tuition_range": "4380–27000元/学年"
+    },
+    {
+      "school": "江西财经大学现代经济管理学院",
+      "tuition_min": 13000,
+      "tuition_max": 14500,
+      "tuition_range": "13000–14500元/学年"
+    },
+    {
+      "school": "江西飞行学院",
+      "tuition_min": 3880,
+      "tuition_max": 4120,
+      "tuition_range": "3880–4120元/学年"
+    },
+    {
+      "school": "江西服装学院",
+      "tuition_min": 13000,
+      "tuition_max": 26000,
+      "tuition_range": "13000–26000元/学年"
+    },
+    {
+      "school": "江西工程学院",
+      "tuition_min": 18000,
+      "tuition_max": 19800,
+      "tuition_range": "18000–19800元/学年"
+    },
+    {
+      "school": "江西警察学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "江西科技师范大学",
+      "tuition_min": 4270,
+      "tuition_max": 6600,
+      "tuition_range": "4270–6600元/学年"
+    },
+    {
+      "school": "江西科技学院",
+      "tuition_min": 25000,
+      "tuition_max": 25000,
+      "tuition_range": "25000元/学年"
+    },
+    {
+      "school": "江西理工大学",
+      "tuition_min": 4660,
+      "tuition_max": 14000,
+      "tuition_range": "4660–14000元/学年"
+    },
+    {
+      "school": "江西农业大学",
+      "tuition_min": 4090,
+      "tuition_max": 10000,
+      "tuition_range": "4090–10000元/学年"
+    },
+    {
+      "school": "江西农业大学南昌商学院",
+      "tuition_min": 13000,
+      "tuition_max": 14500,
+      "tuition_range": "13000–14500元/学年"
+    },
+    {
+      "school": "江西软件职业技术大学",
+      "tuition_min": 25300,
+      "tuition_max": 36000,
+      "tuition_range": "25300–36000元/学年"
+    },
+    {
+      "school": "江西师范大学",
+      "tuition_min": 4660,
+      "tuition_max": 9600,
+      "tuition_range": "4660–9600元/学年"
+    },
+    {
+      "school": "江西师范大学科学技术学院",
+      "tuition_min": 13000,
+      "tuition_max": 14500,
+      "tuition_range": "13000–14500元/学年"
+    },
+    {
+      "school": "江西应用科技学院",
+      "tuition_min": 14800,
+      "tuition_max": 37500,
+      "tuition_range": "14800–37500元/学年"
+    },
+    {
+      "school": "江西中医药大学",
+      "tuition_min": 4660,
+      "tuition_max": 5220,
+      "tuition_range": "4660–5220元/学年"
+    },
+    {
+      "school": "金陵科技学院",
+      "tuition_min": 2500,
+      "tuition_max": 5800,
+      "tuition_range": "2500–5800元/学年"
+    },
+    {
+      "school": "锦州医科大学",
+      "tuition_min": 5200,
+      "tuition_max": 5500,
+      "tuition_range": "5200–5500元/学年"
+    },
+    {
+      "school": "锦州医科大学医疗学院",
+      "tuition_min": 27500,
+      "tuition_max": 29500,
+      "tuition_range": "27500–29500元/学年"
+    },
+    {
+      "school": "荆楚理工学院",
+      "tuition_min": 4000,
+      "tuition_max": 25000,
+      "tuition_range": "4000–25000元/学年"
+    },
+    {
+      "school": "井冈山大学",
+      "tuition_min": 4270,
+      "tuition_max": 6600,
+      "tuition_range": "4270–6600元/学年"
+    },
+    {
+      "school": "景德镇陶瓷大学",
+      "tuition_min": 4660,
+      "tuition_max": 5220,
+      "tuition_range": "4660–5220元/学年"
+    },
+    {
+      "school": "景德镇学院",
+      "tuition_min": 4350,
+      "tuition_max": 4350,
+      "tuition_range": "4350元/学年"
+    },
+    {
+      "school": "景德镇艺术职业大学",
+      "tuition_min": 18000,
+      "tuition_max": 19000,
+      "tuition_range": "18000–19000元/学年"
+    },
+    {
+      "school": "九江学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "喀什大学",
+      "tuition_min": 3100,
+      "tuition_max": 4000,
+      "tuition_range": "3100–4000元/学年"
+    },
+    {
+      "school": "凯里学院",
+      "tuition_min": 4100,
+      "tuition_max": 24000,
+      "tuition_range": "4100–24000元/学年"
+    },
+    {
+      "school": "昆明城市学院",
+      "tuition_min": 22000,
+      "tuition_max": 22000,
+      "tuition_range": "22000元/学年"
+    },
+    {
+      "school": "昆明理工大学",
+      "tuition_min": 4000,
+      "tuition_max": 4500,
+      "tuition_range": "4000–4500元/学年"
+    },
+    {
+      "school": "昆明理工大学津桥学院",
+      "tuition_min": 16000,
+      "tuition_max": 22000,
+      "tuition_range": "16000–22000元/学年"
+    },
+    {
+      "school": "昆明文理学院",
+      "tuition_min": 21000,
+      "tuition_max": 21000,
+      "tuition_range": "21000元/学年"
+    },
+    {
+      "school": "昆明学院",
+      "tuition_min": 4000,
+      "tuition_max": 5000,
+      "tuition_range": "4000–5000元/学年"
+    },
+    {
+      "school": "昆明医科大学",
+      "tuition_min": 5000,
+      "tuition_max": 22000,
+      "tuition_range": "5000–22000元/学年"
+    },
+    {
+      "school": "昆明医科大学海源学院",
+      "tuition_min": 22000,
+      "tuition_max": 28000,
+      "tuition_range": "22000–28000元/学年"
+    },
+    {
+      "school": "兰州博文科技学院",
+      "tuition_min": 20000,
+      "tuition_max": 20000,
+      "tuition_range": "20000元/学年"
+    },
+    {
+      "school": "兰州财经大学",
+      "tuition_min": 3800,
+      "tuition_max": 12000,
+      "tuition_range": "3800–12000元/学年"
+    },
+    {
+      "school": "兰州大学",
+      "tuition_min": 5500,
+      "tuition_max": 65000,
+      "tuition_range": "5500–65000元/学年"
+    },
+    {
+      "school": "兰州交通大学",
+      "tuition_min": 4700,
+      "tuition_max": 9000,
+      "tuition_range": "4700–9000元/学年"
+    },
+    {
+      "school": "兰州理工大学",
+      "tuition_min": 4000,
+      "tuition_max": 14000,
+      "tuition_range": "4000–14000元/学年"
+    },
+    {
+      "school": "兰州石化职业技术大学",
+      "tuition_min": 6500,
+      "tuition_max": 6500,
+      "tuition_range": "6500元/学年"
+    },
+    {
+      "school": "兰州资源环境职业技术大学",
+      "tuition_min": 6500,
+      "tuition_max": 6500,
+      "tuition_range": "6500元/学年"
+    },
+    {
+      "school": "乐山师范学院",
+      "tuition_min": 3700,
+      "tuition_max": 5200,
+      "tuition_range": "3700–5200元/学年"
+    },
+    {
+      "school": "丽江文化旅游学院",
+      "tuition_min": 18000,
+      "tuition_max": 24000,
+      "tuition_range": "18000–24000元/学年"
+    },
+    {
+      "school": "丽水学院",
+      "tuition_min": 4800,
+      "tuition_max": 6325,
+      "tuition_range": "4800–6325元/学年"
+    },
+    {
+      "school": "辽宁大学",
+      "tuition_min": 5200,
+      "tuition_max": 50000,
+      "tuition_range": "5200–50000元/学年"
+    },
+    {
+      "school": "辽宁对外经贸学院",
+      "tuition_min": 30000,
+      "tuition_max": 30000,
+      "tuition_range": "30000元/学年"
+    },
+    {
+      "school": "辽宁工程技术大学",
+      "tuition_min": 5200,
+      "tuition_max": 5700,
+      "tuition_range": "5200–5700元/学年"
+    },
+    {
+      "school": "辽宁何氏医学院",
+      "tuition_min": 24000,
+      "tuition_max": 29000,
+      "tuition_range": "24000–29000元/学年"
+    },
+    {
+      "school": "辽宁科技大学",
+      "tuition_min": 4600,
+      "tuition_max": 25000,
+      "tuition_range": "4600–25000元/学年"
+    },
+    {
+      "school": "辽宁师范大学",
+      "tuition_min": 39000,
+      "tuition_max": 39000,
+      "tuition_range": "39000元/学年"
+    },
+    {
+      "school": "辽宁师范大学海华学院",
+      "tuition_min": 27000,
+      "tuition_max": 28000,
+      "tuition_range": "27000–28000元/学年"
+    },
+    {
+      "school": "辽宁石油化工大学",
+      "tuition_min": 5200,
+      "tuition_max": 35000,
+      "tuition_range": "5200–35000元/学年"
+    },
+    {
+      "school": "辽宁中医药大学",
+      "tuition_min": 5500,
+      "tuition_max": 5500,
+      "tuition_range": "5500元/学年"
+    },
+    {
+      "school": "辽宁中医药大学杏林学院",
+      "tuition_min": 27500,
+      "tuition_max": 29000,
+      "tuition_range": "27500–29000元/学年"
+    },
+    {
+      "school": "聊城大学",
+      "tuition_min": 4400,
+      "tuition_max": 5500,
+      "tuition_range": "4400–5500元/学年"
+    },
+    {
+      "school": "临沂大学",
+      "tuition_min": 5000,
+      "tuition_max": 28000,
+      "tuition_range": "5000–28000元/学年"
+    },
+    {
+      "school": "岭南师范学院",
+      "tuition_min": 4152,
+      "tuition_max": 36000,
+      "tuition_range": "4152–36000元/学年"
+    },
+    {
+      "school": "柳州工学院",
+      "tuition_min": 19000,
+      "tuition_max": 22500,
+      "tuition_range": "19000–22500元/学年"
+    },
+    {
+      "school": "陇东学院",
+      "tuition_min": 3800,
+      "tuition_max": 8500,
+      "tuition_range": "3800–8500元/学年"
+    },
+    {
+      "school": "鲁东大学",
+      "tuition_min": 5000,
+      "tuition_max": 6600,
+      "tuition_range": "5000–6600元/学年"
+    },
+    {
+      "school": "吕梁学院",
+      "tuition_min": 4500,
+      "tuition_max": 5280,
+      "tuition_range": "4500–5280元/学年"
+    },
+    {
+      "school": "洛阳理工学院",
+      "tuition_min": 5000,
+      "tuition_max": 18000,
+      "tuition_range": "5000–18000元/学年"
+    },
+    {
+      "school": "洛阳师范学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "马鞍山学院",
+      "tuition_min": 18800,
+      "tuition_max": 18800,
+      "tuition_range": "18800元/学年"
+    },
+    {
+      "school": "茅台学院",
+      "tuition_min": 7500,
+      "tuition_max": 9000,
+      "tuition_range": "7500–9000元/学年"
+    },
+    {
+      "school": "闽江学院",
+      "tuition_min": 5040,
+      "tuition_max": 5460,
+      "tuition_range": "5040–5460元/学年"
+    },
+    {
+      "school": "闽南科技学院",
+      "tuition_min": 18000,
+      "tuition_max": 25000,
+      "tuition_range": "18000–25000元/学年"
+    },
+    {
+      "school": "闽南理工学院",
+      "tuition_min": 23000,
+      "tuition_max": 27880,
+      "tuition_range": "23000–27880元/学年"
+    },
+    {
+      "school": "闽南师范大学",
+      "tuition_min": 5040,
+      "tuition_max": 9200,
+      "tuition_range": "5040–9200元/学年"
+    },
+    {
+      "school": "牡丹江师范学院",
+      "tuition_min": 2500,
+      "tuition_max": 5000,
+      "tuition_range": "2500–5000元/学年"
+    },
+    {
+      "school": "牡丹江医科大学",
+      "tuition_min": 4000,
+      "tuition_max": 5500,
+      "tuition_range": "4000–5500元/学年"
+    },
+    {
+      "school": "牡丹江医学院",
+      "tuition_min": 4400,
+      "tuition_max": 5500,
+      "tuition_range": "4400–5500元/学年"
+    },
+    {
+      "school": "南昌大学",
+      "tuition_min": 4950,
+      "tuition_max": 60000,
+      "tuition_range": "4950–60000元/学年"
+    },
+    {
+      "school": "南昌大学科学技术学院",
+      "tuition_min": 13000,
+      "tuition_max": 14500,
+      "tuition_range": "13000–14500元/学年"
+    },
+    {
+      "school": "南昌工程学院",
+      "tuition_min": 3750,
+      "tuition_max": 16800,
+      "tuition_range": "3750–16800元/学年"
+    },
+    {
+      "school": "南昌工学院",
+      "tuition_min": 22600,
+      "tuition_max": 28800,
+      "tuition_range": "22600–28800元/学年"
+    },
+    {
+      "school": "南昌航空大学",
+      "tuition_min": 4270,
+      "tuition_max": 14000,
+      "tuition_range": "4270–14000元/学年"
+    },
+    {
+      "school": "南昌航空大学科技学院",
+      "tuition_min": 13000,
+      "tuition_max": 15500,
+      "tuition_range": "13000–15500元/学年"
+    },
+    {
+      "school": "南昌交通学院",
+      "tuition_min": 19800,
+      "tuition_max": 23000,
+      "tuition_range": "19800–23000元/学年"
+    },
+    {
+      "school": "南昌理工学院",
+      "tuition_min": 23500,
+      "tuition_max": 24800,
+      "tuition_range": "23500–24800元/学年"
+    },
+    {
+      "school": "南昌师范学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "南昌医学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "南昌应用技术师范学院",
+      "tuition_min": 16500,
+      "tuition_max": 28800,
+      "tuition_range": "16500–28800元/学年"
+    },
+    {
+      "school": "南昌职业大学",
+      "tuition_min": 18500,
+      "tuition_max": 26300,
+      "tuition_range": "18500–26300元/学年"
+    },
+    {
+      "school": "南方医科大学",
+      "tuition_min": 6060,
+      "tuition_max": 7760,
+      "tuition_range": "6060–7760元/学年"
+    },
+    {
+      "school": "南华大学",
+      "tuition_min": 168,
+      "tuition_max": 7500,
+      "tuition_range": "168–7500元/学年"
+    },
+    {
+      "school": "南华大学船山学院",
+      "tuition_min": 13000,
+      "tuition_max": 17250,
+      "tuition_range": "13000–17250元/学年"
+    },
+    {
+      "school": "南京财经大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "南京财经大学红山学院",
+      "tuition_min": 14000,
+      "tuition_max": 18000,
+      "tuition_range": "14000–18000元/学年"
+    },
+    {
+      "school": "南京传媒学院",
+      "tuition_min": 18200,
+      "tuition_max": 25000,
+      "tuition_range": "18200–25000元/学年"
+    },
+    {
+      "school": "南京大学",
+      "tuition_min": 5720,
+      "tuition_max": 75000,
+      "tuition_range": "5720–75000元/学年"
+    },
+    {
+      "school": "南京工程学院",
+      "tuition_min": 5200,
+      "tuition_max": 7800,
+      "tuition_range": "5200–7800元/学年"
+    },
+    {
+      "school": "南京工业大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "南京工业大学浦江学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "南京工业职业技术大学",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "南京航空航天大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "南京航空航天大学金城学院",
+      "tuition_min": 15000,
+      "tuition_max": 17000,
+      "tuition_range": "15000–17000元/学年"
+    },
+    {
+      "school": "南京理工大学",
+      "tuition_min": 5200,
+      "tuition_max": 6380,
+      "tuition_range": "5200–6380元/学年"
+    },
+    {
+      "school": "南京理工大学泰州科技学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "南京理工大学紫金学院",
+      "tuition_min": 14000,
+      "tuition_max": 17000,
+      "tuition_range": "14000–17000元/学年"
+    },
+    {
+      "school": "南京林业大学",
+      "tuition_min": 2500,
+      "tuition_max": 6380,
+      "tuition_range": "2500–6380元/学年"
+    },
+    {
+      "school": "南京农业大学",
+      "tuition_min": 2500,
+      "tuition_max": 6800,
+      "tuition_range": "2500–6800元/学年"
+    },
+    {
+      "school": "南京审计大学",
+      "tuition_min": 5200,
+      "tuition_max": 56000,
+      "tuition_range": "5200–56000元/学年"
+    },
+    {
+      "school": "南京审计大学金审学院",
+      "tuition_min": 14000,
+      "tuition_max": 22000,
+      "tuition_range": "14000–22000元/学年"
+    },
+    {
+      "school": "南京师范大学",
+      "tuition_min": 5200,
+      "tuition_max": 6050,
+      "tuition_range": "5200–6050元/学年"
+    },
+    {
+      "school": "南京师范大学中北学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "南京特殊教育师范学院",
+      "tuition_min": 5200,
+      "tuition_max": 6800,
+      "tuition_range": "5200–6800元/学年"
+    },
+    {
+      "school": "南京体育学院",
+      "tuition_min": 6800,
+      "tuition_max": 6800,
+      "tuition_range": "6800元/学年"
+    },
+    {
+      "school": "南京信息工程大学",
+      "tuition_min": 5200,
+      "tuition_max": 57000,
+      "tuition_range": "5200–57000元/学年"
+    },
+    {
+      "school": "南京医科大学",
+      "tuition_min": 5200,
+      "tuition_max": 7480,
+      "tuition_range": "5200–7480元/学年"
+    },
+    {
+      "school": "南京医科大学康达学院",
+      "tuition_min": 14000,
+      "tuition_max": 22000,
+      "tuition_range": "14000–22000元/学年"
+    },
+    {
+      "school": "南京艺术学院",
+      "tuition_min": 10000,
+      "tuition_max": 10000,
+      "tuition_range": "10000元/学年"
+    },
+    {
+      "school": "南京邮电大学",
+      "tuition_min": 5200,
+      "tuition_max": 6380,
+      "tuition_range": "5200–6380元/学年"
+    },
+    {
+      "school": "南京邮电大学通达学院",
+      "tuition_min": 14000,
+      "tuition_max": 22000,
+      "tuition_range": "14000–22000元/学年"
+    },
+    {
+      "school": "南京中医药大学",
+      "tuition_min": 6800,
+      "tuition_max": 7400,
+      "tuition_range": "6800–7400元/学年"
+    },
+    {
+      "school": "南开大学",
+      "tuition_min": 5200,
+      "tuition_max": 6200,
+      "tuition_range": "5200–6200元/学年"
+    },
+    {
+      "school": "南宁理工学院",
+      "tuition_min": 24800,
+      "tuition_max": 24800,
+      "tuition_range": "24800元/学年"
+    },
+    {
+      "school": "南宁师范大学",
+      "tuition_min": 4189,
+      "tuition_max": 18000,
+      "tuition_range": "4189–18000元/学年"
+    },
+    {
+      "school": "南宁师范大学师园学院",
+      "tuition_min": 13500,
+      "tuition_max": 15000,
+      "tuition_range": "13500–15000元/学年"
+    },
+    {
+      "school": "南宁学院",
+      "tuition_min": 16000,
+      "tuition_max": 22500,
+      "tuition_range": "16000–22500元/学年"
+    },
+    {
+      "school": "南通大学",
+      "tuition_min": 5200,
+      "tuition_max": 6800,
+      "tuition_range": "5200–6800元/学年"
+    },
+    {
+      "school": "南通大学杏林学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "南通理工学院",
+      "tuition_min": 18000,
+      "tuition_max": 30000,
+      "tuition_range": "18000–30000元/学年"
+    },
+    {
+      "school": "南阳理工学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "南阳师范学院",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "内江师范学院",
+      "tuition_min": 4800,
+      "tuition_max": 5200,
+      "tuition_range": "4800–5200元/学年"
+    },
+    {
+      "school": "内蒙古大学",
+      "tuition_min": 4840,
+      "tuition_max": 9000,
+      "tuition_range": "4840–9000元/学年"
+    },
+    {
+      "school": "内蒙古工业大学",
+      "tuition_min": 4600,
+      "tuition_max": 10000,
+      "tuition_range": "4600–10000元/学年"
+    },
+    {
+      "school": "内蒙古科技大学",
+      "tuition_min": 4400,
+      "tuition_max": 4600,
+      "tuition_range": "4400–4600元/学年"
+    },
+    {
+      "school": "内蒙古民族大学",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "内蒙古农业大学",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "内蒙古师范大学",
+      "tuition_min": 4600,
+      "tuition_max": 10000,
+      "tuition_range": "4600–10000元/学年"
+    },
+    {
+      "school": "内蒙古医科大学",
+      "tuition_min": 4600,
+      "tuition_max": 5000,
+      "tuition_range": "4600–5000元/学年"
+    },
+    {
+      "school": "宁波大学",
+      "tuition_min": 5300,
+      "tuition_max": 6900,
+      "tuition_range": "5300–6900元/学年"
+    },
+    {
+      "school": "宁波工程学院",
+      "tuition_min": 4800,
+      "tuition_max": 28000,
+      "tuition_range": "4800–28000元/学年"
+    },
+    {
+      "school": "宁波诺丁汉大学",
+      "tuition_min": 100000,
+      "tuition_max": 100000,
+      "tuition_range": "100000元/学年"
+    },
+    {
+      "school": "宁夏大学",
+      "tuition_min": 4800,
+      "tuition_max": 19000,
+      "tuition_range": "4800–19000元/学年"
+    },
+    {
+      "school": "宁夏理工学院",
+      "tuition_min": 17000,
+      "tuition_max": 22000,
+      "tuition_range": "17000–22000元/学年"
+    },
+    {
+      "school": "宁夏医科大学",
+      "tuition_min": 4400,
+      "tuition_max": 5800,
+      "tuition_range": "4400–5800元/学年"
+    },
+    {
+      "school": "攀枝花学院",
+      "tuition_min": 4100,
+      "tuition_max": 5980,
+      "tuition_range": "4100–5980元/学年"
+    },
+    {
+      "school": "平顶山学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "萍乡学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "普洱学院",
+      "tuition_min": 4500,
+      "tuition_max": 4500,
+      "tuition_range": "4500元/学年"
+    },
+    {
+      "school": "齐鲁工业大学",
+      "tuition_min": 4400,
+      "tuition_max": 6600,
+      "tuition_range": "4400–6600元/学年"
+    },
+    {
+      "school": "齐鲁理工学院",
+      "tuition_min": 25600,
+      "tuition_max": 27500,
+      "tuition_range": "25600–27500元/学年"
+    },
+    {
+      "school": "齐齐哈尔大学",
+      "tuition_min": 2500,
+      "tuition_max": 5500,
+      "tuition_range": "2500–5500元/学年"
+    },
+    {
+      "school": "齐齐哈尔医学院",
+      "tuition_min": 5000,
+      "tuition_max": 6500,
+      "tuition_range": "5000–6500元/学年"
+    },
+    {
+      "school": "青岛城市学院",
+      "tuition_min": 22000,
+      "tuition_max": 24800,
+      "tuition_range": "22000–24800元/学年"
+    },
+    {
+      "school": "青岛大学",
+      "tuition_min": 5500,
+      "tuition_max": 7920,
+      "tuition_range": "5500–7920元/学年"
+    },
+    {
+      "school": "青岛工学院",
+      "tuition_min": 21000,
+      "tuition_max": 25000,
+      "tuition_range": "21000–25000元/学年"
+    },
+    {
+      "school": "青岛科技大学",
+      "tuition_min": 4400,
+      "tuition_max": 6600,
+      "tuition_range": "4400–6600元/学年"
+    },
+    {
+      "school": "青岛理工大学",
+      "tuition_min": 5400,
+      "tuition_max": 5400,
+      "tuition_range": "5400元/学年"
+    },
+    {
+      "school": "青岛农业大学",
+      "tuition_min": 4400,
+      "tuition_max": 58000,
+      "tuition_range": "4400–58000元/学年"
+    },
+    {
+      "school": "青海大学",
+      "tuition_min": 3600,
+      "tuition_max": 5200,
+      "tuition_range": "3600–5200元/学年"
+    },
+    {
+      "school": "青海师范大学",
+      "tuition_min": 3100,
+      "tuition_max": 5200,
+      "tuition_range": "3100–5200元/学年"
+    },
+    {
+      "school": "清华大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "琼台师范学院",
+      "tuition_min": 4600,
+      "tuition_max": 4620,
+      "tuition_range": "4600–4620元/学年"
+    },
+    {
+      "school": "泉州师范学院",
+      "tuition_min": 5040,
+      "tuition_max": 5460,
+      "tuition_range": "5040–5460元/学年"
+    },
+    {
+      "school": "泉州信息工程学院",
+      "tuition_min": 21800,
+      "tuition_max": 38800,
+      "tuition_range": "21800–38800元/学年"
+    },
+    {
+      "school": "泉州职业技术大学",
+      "tuition_min": 20000,
+      "tuition_max": 24800,
+      "tuition_range": "20000–24800元/学年"
+    },
+    {
+      "school": "三江学院",
+      "tuition_min": 17000,
+      "tuition_max": 26000,
+      "tuition_range": "17000–26000元/学年"
+    },
+    {
+      "school": "三明学院",
+      "tuition_min": 4800,
+      "tuition_max": 5200,
+      "tuition_range": "4800–5200元/学年"
+    },
+    {
+      "school": "三峡大学",
+      "tuition_min": 4500,
+      "tuition_max": 50000,
+      "tuition_range": "4500–50000元/学年"
+    },
+    {
+      "school": "三峡大学科技学院",
+      "tuition_min": 15000,
+      "tuition_max": 21000,
+      "tuition_range": "15000–21000元/学年"
+    },
+    {
+      "school": "三亚学院",
+      "tuition_min": 24800,
+      "tuition_max": 60000,
+      "tuition_range": "24800–60000元/学年"
+    },
+    {
+      "school": "厦门大学",
+      "tuition_min": 5460,
+      "tuition_max": 9360,
+      "tuition_range": "5460–9360元/学年"
+    },
+    {
+      "school": "厦门大学（马来西亚分校）",
+      "tuition_min": 25000,
+      "tuition_max": 28000,
+      "tuition_range": "25000–28000元/学年"
+    },
+    {
+      "school": "厦门大学嘉庚学院",
+      "tuition_min": 18000,
+      "tuition_max": 23000,
+      "tuition_range": "18000–23000元/学年"
+    },
+    {
+      "school": "厦门工学院",
+      "tuition_min": 25000,
+      "tuition_max": 41000,
+      "tuition_range": "25000–41000元/学年"
+    },
+    {
+      "school": "厦门华厦学院",
+      "tuition_min": 22000,
+      "tuition_max": 33000,
+      "tuition_range": "22000–33000元/学年"
+    },
+    {
+      "school": "厦门理工学院",
+      "tuition_min": 5040,
+      "tuition_max": 20000,
+      "tuition_range": "5040–20000元/学年"
+    },
+    {
+      "school": "厦门医学院",
+      "tuition_min": 4800,
+      "tuition_max": 6000,
+      "tuition_range": "4800–6000元/学年"
+    },
+    {
+      "school": "山东财经大学",
+      "tuition_min": 4400,
+      "tuition_max": 6600,
+      "tuition_range": "4400–6600元/学年"
+    },
+    {
+      "school": "山东大学",
+      "tuition_min": 5100,
+      "tuition_max": 12000,
+      "tuition_range": "5100–12000元/学年"
+    },
+    {
+      "school": "山东大学（威海）",
+      "tuition_min": 5100,
+      "tuition_max": 6000,
+      "tuition_range": "5100–6000元/学年"
+    },
+    {
+      "school": "山东第二医科大学",
+      "tuition_min": 6600,
+      "tuition_max": 7920,
+      "tuition_range": "6600–7920元/学年"
+    },
+    {
+      "school": "山东第一医科大学",
+      "tuition_min": 5500,
+      "tuition_max": 7900,
+      "tuition_range": "5500–7900元/学年"
+    },
+    {
+      "school": "山东工商学院",
+      "tuition_min": 5000,
+      "tuition_max": 6600,
+      "tuition_range": "5000–6600元/学年"
+    },
+    {
+      "school": "山东工艺美术学院",
+      "tuition_min": 9000,
+      "tuition_max": 9000,
+      "tuition_range": "9000元/学年"
+    },
+    {
+      "school": "山东建筑大学",
+      "tuition_min": 4900,
+      "tuition_max": 50000,
+      "tuition_range": "4900–50000元/学年"
+    },
+    {
+      "school": "山东交通学院",
+      "tuition_min": 5500,
+      "tuition_max": 6600,
+      "tuition_range": "5500–6600元/学年"
+    },
+    {
+      "school": "山东科技大学",
+      "tuition_min": 5500,
+      "tuition_max": 6600,
+      "tuition_range": "5500–6600元/学年"
+    },
+    {
+      "school": "山东理工大学",
+      "tuition_min": 5500,
+      "tuition_max": 6600,
+      "tuition_range": "5500–6600元/学年"
+    },
+    {
+      "school": "山东农业大学",
+      "tuition_min": 4900,
+      "tuition_max": 6600,
+      "tuition_range": "4900–6600元/学年"
+    },
+    {
+      "school": "山东师范大学",
+      "tuition_min": 4400,
+      "tuition_max": 32000,
+      "tuition_range": "4400–32000元/学年"
+    },
+    {
+      "school": "山东石油化工学院",
+      "tuition_min": 4000,
+      "tuition_max": 5000,
+      "tuition_range": "4000–5000元/学年"
+    },
+    {
+      "school": "山东协和学院",
+      "tuition_min": 19800,
+      "tuition_max": 39800,
+      "tuition_range": "19800–39800元/学年"
+    },
+    {
+      "school": "山东英才学院",
+      "tuition_min": 26000,
+      "tuition_max": 32000,
+      "tuition_range": "26000–32000元/学年"
+    },
+    {
+      "school": "山东中医药大学",
+      "tuition_min": 6300,
+      "tuition_max": 50000,
+      "tuition_range": "6300–50000元/学年"
+    },
+    {
+      "school": "山西财经大学",
+      "tuition_min": 5000,
+      "tuition_max": 5100,
+      "tuition_range": "5000–5100元/学年"
+    },
+    {
+      "school": "山西传媒学院",
+      "tuition_min": 5000,
+      "tuition_max": 8500,
+      "tuition_range": "5000–8500元/学年"
+    },
+    {
+      "school": "山西大同大学",
+      "tuition_min": 5370,
+      "tuition_max": 5480,
+      "tuition_range": "5370–5480元/学年"
+    },
+    {
+      "school": "山西大学",
+      "tuition_min": 5175,
+      "tuition_max": 5520,
+      "tuition_range": "5175–5520元/学年"
+    },
+    {
+      "school": "山西工程技术学院",
+      "tuition_min": 4500,
+      "tuition_max": 5280,
+      "tuition_range": "4500–5280元/学年"
+    },
+    {
+      "school": "山西工学院",
+      "tuition_min": 4800,
+      "tuition_max": 16000,
+      "tuition_range": "4800–16000元/学年"
+    },
+    {
+      "school": "山西晋中理工学院",
+      "tuition_min": 14800,
+      "tuition_max": 15800,
+      "tuition_range": "14800–15800元/学年"
+    },
+    {
+      "school": "山西科技学院",
+      "tuition_min": 4500,
+      "tuition_max": 5280,
+      "tuition_range": "4500–5280元/学年"
+    },
+    {
+      "school": "山西农业大学",
+      "tuition_min": 4500,
+      "tuition_max": 5500,
+      "tuition_range": "4500–5500元/学年"
+    },
+    {
+      "school": "山西师范大学",
+      "tuition_min": 5100,
+      "tuition_max": 5520,
+      "tuition_range": "5100–5520元/学年"
+    },
+    {
+      "school": "山西医科大学",
+      "tuition_min": 5500,
+      "tuition_max": 5600,
+      "tuition_range": "5500–5600元/学年"
+    },
+    {
+      "school": "山西应用科技学院",
+      "tuition_min": 15100,
+      "tuition_max": 16180,
+      "tuition_range": "15100–16180元/学年"
+    },
+    {
+      "school": "山西中医药大学",
+      "tuition_min": 4860,
+      "tuition_max": 5488,
+      "tuition_range": "4860–5488元/学年"
+    },
+    {
+      "school": "陕西科技大学",
+      "tuition_min": 6000,
+      "tuition_max": 60000,
+      "tuition_range": "6000–60000元/学年"
+    },
+    {
+      "school": "陕西理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 50000,
+      "tuition_range": "5000–50000元/学年"
+    },
+    {
+      "school": "陕西师范大学",
+      "tuition_min": 5500,
+      "tuition_max": 6600,
+      "tuition_range": "5500–6600元/学年"
+    },
+    {
+      "school": "陕西中医药大学",
+      "tuition_min": 6500,
+      "tuition_max": 6955,
+      "tuition_range": "6500–6955元/学年"
+    },
+    {
+      "school": "汕头大学",
+      "tuition_min": 5510,
+      "tuition_max": 6960,
+      "tuition_range": "5510–6960元/学年"
+    },
+    {
+      "school": "商洛学院",
+      "tuition_min": 5000,
+      "tuition_max": 6500,
+      "tuition_range": "5000–6500元/学年"
+    },
+    {
+      "school": "商丘工学院",
+      "tuition_min": 15000,
+      "tuition_max": 15800,
+      "tuition_range": "15000–15800元/学年"
+    },
+    {
+      "school": "商丘师范学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "上海财经大学",
+      "tuition_min": 5000,
+      "tuition_max": 19500,
+      "tuition_range": "5000–19500元/学年"
+    },
+    {
+      "school": "上海财经大学浙江学院",
+      "tuition_min": 18000,
+      "tuition_max": 24750,
+      "tuition_range": "18000–24750元/学年"
+    },
+    {
+      "school": "上海大学",
+      "tuition_min": 25000,
+      "tuition_max": 25000,
+      "tuition_range": "25000元/学年"
+    },
+    {
+      "school": "上海第二工业大学",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海电机学院",
+      "tuition_min": 5000,
+      "tuition_max": 21000,
+      "tuition_range": "5000–21000元/学年"
+    },
+    {
+      "school": "上海电力大学",
+      "tuition_min": 5000,
+      "tuition_max": 21000,
+      "tuition_range": "5000–21000元/学年"
+    },
+    {
+      "school": "上海工程技术大学",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海海关学院",
+      "tuition_min": 6500,
+      "tuition_max": 6500,
+      "tuition_range": "6500元/学年"
+    },
+    {
+      "school": "上海海事大学",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海海洋大学",
+      "tuition_min": 5000,
+      "tuition_max": 19500,
+      "tuition_range": "5000–19500元/学年"
+    },
+    {
+      "school": "上海建桥学院",
+      "tuition_min": 30000,
+      "tuition_max": 58000,
+      "tuition_range": "30000–58000元/学年"
+    },
+    {
+      "school": "上海健康医学院",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海交通大学",
+      "tuition_min": 5000,
+      "tuition_max": 75000,
+      "tuition_range": "5000–75000元/学年"
+    },
+    {
+      "school": "上海交通大学医学院",
+      "tuition_min": 6500,
+      "tuition_max": 19500,
+      "tuition_range": "6500–19500元/学年"
+    },
+    {
+      "school": "上海理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 30000,
+      "tuition_range": "5000–30000元/学年"
+    },
+    {
+      "school": "上海立信会计金融学院",
+      "tuition_min": 5000,
+      "tuition_max": 15000,
+      "tuition_range": "5000–15000元/学年"
+    },
+    {
+      "school": "上海杉达学院",
+      "tuition_min": 29000,
+      "tuition_max": 48000,
+      "tuition_range": "29000–48000元/学年"
+    },
+    {
+      "school": "上海商学院",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海师范大学",
+      "tuition_min": 15000,
+      "tuition_max": 21000,
+      "tuition_range": "15000–21000元/学年"
+    },
+    {
+      "school": "上海师范大学天华学院",
+      "tuition_min": 29500,
+      "tuition_max": 48000,
+      "tuition_range": "29500–48000元/学年"
+    },
+    {
+      "school": "上海视觉艺术学院",
+      "tuition_min": 30000,
+      "tuition_max": 30000,
+      "tuition_range": "30000元/学年"
+    },
+    {
+      "school": "上海体育大学",
+      "tuition_min": 6500,
+      "tuition_max": 7000,
+      "tuition_range": "6500–7000元/学年"
+    },
+    {
+      "school": "上海体育学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "上海外国语大学",
+      "tuition_min": 5000,
+      "tuition_max": 19500,
+      "tuition_range": "5000–19500元/学年"
+    },
+    {
+      "school": "上海应用技术大学",
+      "tuition_min": 5000,
+      "tuition_max": 7000,
+      "tuition_range": "5000–7000元/学年"
+    },
+    {
+      "school": "上海政法学院",
+      "tuition_min": 4150,
+      "tuition_max": 6500,
+      "tuition_range": "4150–6500元/学年"
+    },
+    {
+      "school": "上海中侨职业技术大学",
+      "tuition_min": 29800,
+      "tuition_max": 35000,
+      "tuition_range": "29800–35000元/学年"
+    },
+    {
+      "school": "上饶师范学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "韶关学院",
+      "tuition_min": 4150,
+      "tuition_max": 8000,
+      "tuition_range": "4150–8000元/学年"
+    },
+    {
+      "school": "邵阳学院",
+      "tuition_min": 3800,
+      "tuition_max": 7150,
+      "tuition_range": "3800–7150元/学年"
+    },
+    {
+      "school": "深圳北理莫斯科大学",
+      "tuition_min": 40000,
+      "tuition_max": 40000,
+      "tuition_range": "40000元/学年"
+    },
+    {
+      "school": "深圳大学",
+      "tuition_min": 5510,
+      "tuition_max": 81500,
+      "tuition_range": "5510–81500元/学年"
+    },
+    {
+      "school": "深圳技术大学",
+      "tuition_min": 5500,
+      "tuition_max": 6200,
+      "tuition_range": "5500–6200元/学年"
+    },
+    {
+      "school": "深圳理工大学",
+      "tuition_min": 6000,
+      "tuition_max": 6000,
+      "tuition_range": "6000元/学年"
+    },
+    {
+      "school": "深圳职业技术大学",
+      "tuition_min": 6000,
+      "tuition_max": 6000,
+      "tuition_range": "6000元/学年"
+    },
+    {
+      "school": "沈阳城市建设学院",
+      "tuition_min": 27500,
+      "tuition_max": 29000,
+      "tuition_range": "27500–29000元/学年"
+    },
+    {
+      "school": "沈阳城市学院",
+      "tuition_min": 27000,
+      "tuition_max": 31000,
+      "tuition_range": "27000–31000元/学年"
+    },
+    {
+      "school": "沈阳大学",
+      "tuition_min": 5200,
+      "tuition_max": 39000,
+      "tuition_range": "5200–39000元/学年"
+    },
+    {
+      "school": "沈阳工程学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "沈阳工学院",
+      "tuition_min": 26000,
+      "tuition_max": 28000,
+      "tuition_range": "26000–28000元/学年"
+    },
+    {
+      "school": "沈阳工业大学",
+      "tuition_min": 5200,
+      "tuition_max": 5700,
+      "tuition_range": "5200–5700元/学年"
+    },
+    {
+      "school": "沈阳航空航天大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "沈阳化工大学",
+      "tuition_min": 5200,
+      "tuition_max": 30000,
+      "tuition_range": "5200–30000元/学年"
+    },
+    {
+      "school": "沈阳建筑大学",
+      "tuition_min": 5200,
+      "tuition_max": 50000,
+      "tuition_range": "5200–50000元/学年"
+    },
+    {
+      "school": "沈阳理工大学",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "沈阳药科大学",
+      "tuition_min": 5200,
+      "tuition_max": 50000,
+      "tuition_range": "5200–50000元/学年"
+    },
+    {
+      "school": "沈阳医学院",
+      "tuition_min": 5500,
+      "tuition_max": 5500,
+      "tuition_range": "5500元/学年"
+    },
+    {
+      "school": "沈阳音乐学院",
+      "tuition_min": 13000,
+      "tuition_max": 13000,
+      "tuition_range": "13000元/学年"
+    },
+    {
+      "school": "石河子大学",
+      "tuition_min": 3000,
+      "tuition_max": 4000,
+      "tuition_range": "3000–4000元/学年"
+    },
+    {
+      "school": "石家庄铁道大学",
+      "tuition_min": 4900,
+      "tuition_max": 5390,
+      "tuition_range": "4900–5390元/学年"
+    },
+    {
+      "school": "石家庄铁道大学四方学院",
+      "tuition_min": 10000,
+      "tuition_max": 10000,
+      "tuition_range": "10000元/学年"
+    },
+    {
+      "school": "首都经济贸易大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "首都师范大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "四川传媒学院",
+      "tuition_min": 17000,
+      "tuition_max": 20000,
+      "tuition_range": "17000–20000元/学年"
+    },
+    {
+      "school": "四川大学",
+      "tuition_min": 4440,
+      "tuition_max": 85000,
+      "tuition_range": "4440–85000元/学年"
+    },
+    {
+      "school": "四川大学锦江学院",
+      "tuition_min": 17000,
+      "tuition_max": 20000,
+      "tuition_range": "17000–20000元/学年"
+    },
+    {
+      "school": "四川电影电视学院",
+      "tuition_min": 15000,
+      "tuition_max": 18000,
+      "tuition_range": "15000–18000元/学年"
+    },
+    {
+      "school": "四川工程职业技术大学",
+      "tuition_min": 5720,
+      "tuition_max": 5720,
+      "tuition_range": "5720元/学年"
+    },
+    {
+      "school": "四川工商学院",
+      "tuition_min": 15600,
+      "tuition_max": 15600,
+      "tuition_range": "15600元/学年"
+    },
+    {
+      "school": "四川工业科技学院",
+      "tuition_min": 17000,
+      "tuition_max": 18000,
+      "tuition_range": "17000–18000元/学年"
+    },
+    {
+      "school": "四川旅游学院",
+      "tuition_min": 38000,
+      "tuition_max": 38000,
+      "tuition_range": "38000元/学年"
+    },
+    {
+      "school": "四川美术学院",
+      "tuition_min": 13800,
+      "tuition_max": 13800,
+      "tuition_range": "13800元/学年"
+    },
+    {
+      "school": "四川农业大学",
+      "tuition_min": 4440,
+      "tuition_max": 6960,
+      "tuition_range": "4440–6960元/学年"
+    },
+    {
+      "school": "四川轻化工大学",
+      "tuition_min": 3700,
+      "tuition_max": 5980,
+      "tuition_range": "3700–5980元/学年"
+    },
+    {
+      "school": "四川师范大学",
+      "tuition_min": 216,
+      "tuition_max": 6240,
+      "tuition_range": "216–6240元/学年"
+    },
+    {
+      "school": "四川外国语大学",
+      "tuition_min": 4000,
+      "tuition_max": 35000,
+      "tuition_range": "4000–35000元/学年"
+    },
+    {
+      "school": "四川外国语大学成都学院",
+      "tuition_min": 15000,
+      "tuition_max": 17000,
+      "tuition_range": "15000–17000元/学年"
+    },
+    {
+      "school": "四川文理学院",
+      "tuition_min": 3700,
+      "tuition_max": 4800,
+      "tuition_range": "3700–4800元/学年"
+    },
+    {
+      "school": "四川音乐学院",
+      "tuition_min": 7200,
+      "tuition_max": 15000,
+      "tuition_range": "7200–15000元/学年"
+    },
+    {
+      "school": "苏州城市学院",
+      "tuition_min": 5800,
+      "tuition_max": 5800,
+      "tuition_range": "5800元/学年"
+    },
+    {
+      "school": "苏州大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "苏州大学应用技术学院",
+      "tuition_min": 14000,
+      "tuition_max": 18000,
+      "tuition_range": "14000–18000元/学年"
+    },
+    {
+      "school": "苏州科技大学",
+      "tuition_min": 5500,
+      "tuition_max": 26000,
+      "tuition_range": "5500–26000元/学年"
+    },
+    {
+      "school": "苏州科技大学天平学院",
+      "tuition_min": 14000,
+      "tuition_max": 15000,
+      "tuition_range": "14000–15000元/学年"
+    },
+    {
+      "school": "宿迁学院",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "塔里木大学",
+      "tuition_min": 3000,
+      "tuition_max": 3500,
+      "tuition_range": "3000–3500元/学年"
+    },
+    {
+      "school": "太原工业学院",
+      "tuition_min": 4950,
+      "tuition_max": 5280,
+      "tuition_range": "4950–5280元/学年"
+    },
+    {
+      "school": "太原科技大学",
+      "tuition_min": 5175,
+      "tuition_max": 5500,
+      "tuition_range": "5175–5500元/学年"
+    },
+    {
+      "school": "太原理工大学",
+      "tuition_min": 5100,
+      "tuition_max": 5500,
+      "tuition_range": "5100–5500元/学年"
+    },
+    {
+      "school": "太原学院",
+      "tuition_min": 4950,
+      "tuition_max": 5800,
+      "tuition_range": "4950–5800元/学年"
+    },
+    {
+      "school": "泰山学院",
+      "tuition_min": 4900,
+      "tuition_max": 5500,
+      "tuition_range": "4900–5500元/学年"
+    },
+    {
+      "school": "天津财经大学",
+      "tuition_min": 4400,
+      "tuition_max": 34000,
+      "tuition_range": "4400–34000元/学年"
+    },
+    {
+      "school": "天津财经大学珠江学院",
+      "tuition_min": 15000,
+      "tuition_max": 15000,
+      "tuition_range": "15000元/学年"
+    },
+    {
+      "school": "天津城建大学",
+      "tuition_min": 4400,
+      "tuition_max": 30000,
+      "tuition_range": "4400–30000元/学年"
+    },
+    {
+      "school": "天津大学",
+      "tuition_min": 5800,
+      "tuition_max": 14000,
+      "tuition_range": "5800–14000元/学年"
+    },
+    {
+      "school": "天津工业大学",
+      "tuition_min": 4400,
+      "tuition_max": 22000,
+      "tuition_range": "4400–22000元/学年"
+    },
+    {
+      "school": "天津科技大学",
+      "tuition_min": 4400,
+      "tuition_max": 25000,
+      "tuition_range": "4400–25000元/学年"
+    },
+    {
+      "school": "天津理工大学",
+      "tuition_min": 4400,
+      "tuition_max": 24000,
+      "tuition_range": "4400–24000元/学年"
+    },
+    {
+      "school": "天津理工大学中环信息学院",
+      "tuition_min": 15000,
+      "tuition_max": 18000,
+      "tuition_range": "15000–18000元/学年"
+    },
+    {
+      "school": "天津农学院",
+      "tuition_min": 4400,
+      "tuition_max": 8000,
+      "tuition_range": "4400–8000元/学年"
+    },
+    {
+      "school": "天津仁爱学院",
+      "tuition_min": 15000,
+      "tuition_max": 32000,
+      "tuition_range": "15000–32000元/学年"
+    },
+    {
+      "school": "天津商业大学",
+      "tuition_min": 4400,
+      "tuition_max": 25000,
+      "tuition_range": "4400–25000元/学年"
+    },
+    {
+      "school": "天津商业大学宝德学院",
+      "tuition_min": 15000,
+      "tuition_max": 22000,
+      "tuition_range": "15000–22000元/学年"
+    },
+    {
+      "school": "天津师范大学",
+      "tuition_min": 4400,
+      "tuition_max": 5400,
+      "tuition_range": "4400–5400元/学年"
+    },
+    {
+      "school": "天津体育学院",
+      "tuition_min": 4400,
+      "tuition_max": 4400,
+      "tuition_range": "4400元/学年"
+    },
+    {
+      "school": "天津外国语大学",
+      "tuition_min": 4400,
+      "tuition_max": 5400,
+      "tuition_range": "4400–5400元/学年"
+    },
+    {
+      "school": "天津医科大学临床医学院",
+      "tuition_min": 15000,
+      "tuition_max": 20000,
+      "tuition_range": "15000–20000元/学年"
+    },
+    {
+      "school": "天津职业技术师范大学",
+      "tuition_min": 4400,
+      "tuition_max": 5400,
+      "tuition_range": "4400–5400元/学年"
+    },
+    {
+      "school": "天津中医药大学",
+      "tuition_min": 4400,
+      "tuition_max": 5800,
+      "tuition_range": "4400–5800元/学年"
+    },
+    {
+      "school": "天水师范学院",
+      "tuition_min": 3800,
+      "tuition_max": 8000,
+      "tuition_range": "3800–8000元/学年"
+    },
+    {
+      "school": "同济大学",
+      "tuition_min": 5000,
+      "tuition_max": 21000,
+      "tuition_range": "5000–21000元/学年"
+    },
+    {
+      "school": "铜陵学院",
+      "tuition_min": 4600,
+      "tuition_max": 5390,
+      "tuition_range": "4600–5390元/学年"
+    },
+    {
+      "school": "皖江工学院",
+      "tuition_min": 19200,
+      "tuition_max": 23000,
+      "tuition_range": "19200–23000元/学年"
+    },
+    {
+      "school": "潍坊学院",
+      "tuition_min": 4900,
+      "tuition_max": 6325,
+      "tuition_range": "4900–6325元/学年"
+    },
+    {
+      "school": "潍坊医学院",
+      "tuition_min": 4900,
+      "tuition_max": 6200,
+      "tuition_range": "4900–6200元/学年"
+    },
+    {
+      "school": "温州大学",
+      "tuition_min": 4800,
+      "tuition_max": 26000,
+      "tuition_range": "4800–26000元/学年"
+    },
+    {
+      "school": "温州肯恩大学",
+      "tuition_min": 65000,
+      "tuition_max": 75000,
+      "tuition_range": "65000–75000元/学年"
+    },
+    {
+      "school": "温州医科大学",
+      "tuition_min": 6000,
+      "tuition_max": 60000,
+      "tuition_range": "6000–60000元/学年"
+    },
+    {
+      "school": "文华学院",
+      "tuition_min": 22000,
+      "tuition_max": 24750,
+      "tuition_range": "22000–24750元/学年"
+    },
+    {
+      "school": "无锡太湖学院",
+      "tuition_min": 18000,
+      "tuition_max": 29700,
+      "tuition_range": "18000–29700元/学年"
+    },
+    {
+      "school": "无锡学院",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "梧州学院",
+      "tuition_min": 3740,
+      "tuition_max": 4600,
+      "tuition_range": "3740–4600元/学年"
+    },
+    {
+      "school": "五邑大学",
+      "tuition_min": 5050,
+      "tuition_max": 5710,
+      "tuition_range": "5050–5710元/学年"
+    },
+    {
+      "school": "武昌工学院",
+      "tuition_min": 22800,
+      "tuition_max": 22800,
+      "tuition_range": "22800元/学年"
+    },
+    {
+      "school": "武昌理工学院",
+      "tuition_min": 27000,
+      "tuition_max": 28800,
+      "tuition_range": "27000–28800元/学年"
+    },
+    {
+      "school": "武昌首义学院",
+      "tuition_min": 19000,
+      "tuition_max": 26800,
+      "tuition_range": "19000–26800元/学年"
+    },
+    {
+      "school": "武汉城市学院",
+      "tuition_min": 20800,
+      "tuition_max": 22800,
+      "tuition_range": "20800–22800元/学年"
+    },
+    {
+      "school": "武汉传媒学院",
+      "tuition_min": 20000,
+      "tuition_max": 29800,
+      "tuition_range": "20000–29800元/学年"
+    },
+    {
+      "school": "武汉大学",
+      "tuition_min": 4500,
+      "tuition_max": 25000,
+      "tuition_range": "4500–25000元/学年"
+    },
+    {
+      "school": "武汉东湖学院",
+      "tuition_min": 24800,
+      "tuition_max": 25800,
+      "tuition_range": "24800–25800元/学年"
+    },
+    {
+      "school": "武汉纺织大学",
+      "tuition_min": 4000,
+      "tuition_max": 20000,
+      "tuition_range": "4000–20000元/学年"
+    },
+    {
+      "school": "武汉纺织大学外经贸学院",
+      "tuition_min": 22800,
+      "tuition_max": 23800,
+      "tuition_range": "22800–23800元/学年"
+    },
+    {
+      "school": "武汉工程大学",
+      "tuition_min": 4500,
+      "tuition_max": 25000,
+      "tuition_range": "4500–25000元/学年"
+    },
+    {
+      "school": "武汉工程大学邮电与信息工程学院",
+      "tuition_min": 19000,
+      "tuition_max": 19000,
+      "tuition_range": "19000元/学年"
+    },
+    {
+      "school": "武汉工程科技学院",
+      "tuition_min": 25800,
+      "tuition_max": 25800,
+      "tuition_range": "25800元/学年"
+    },
+    {
+      "school": "武汉工商学院",
+      "tuition_min": 22800,
+      "tuition_max": 24800,
+      "tuition_range": "22800–24800元/学年"
+    },
+    {
+      "school": "武汉华夏理工学院",
+      "tuition_min": 21000,
+      "tuition_max": 36800,
+      "tuition_range": "21000–36800元/学年"
+    },
+    {
+      "school": "武汉科技大学",
+      "tuition_min": 4500,
+      "tuition_max": 5850,
+      "tuition_range": "4500–5850元/学年"
+    },
+    {
+      "school": "武汉理工大学",
+      "tuition_min": 4500,
+      "tuition_max": 42000,
+      "tuition_range": "4500–42000元/学年"
+    },
+    {
+      "school": "武汉轻工大学",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "武汉晴川学院",
+      "tuition_min": 21000,
+      "tuition_max": 22000,
+      "tuition_range": "21000–22000元/学年"
+    },
+    {
+      "school": "武汉生物工程学院",
+      "tuition_min": 19000,
+      "tuition_max": 21800,
+      "tuition_range": "19000–21800元/学年"
+    },
+    {
+      "school": "武汉体育学院",
+      "tuition_min": 4000,
+      "tuition_max": 5200,
+      "tuition_range": "4000–5200元/学年"
+    },
+    {
+      "school": "武汉学院",
+      "tuition_min": 20000,
+      "tuition_max": 22000,
+      "tuition_range": "20000–22000元/学年"
+    },
+    {
+      "school": "武夷学院",
+      "tuition_min": 4800,
+      "tuition_max": 6000,
+      "tuition_range": "4800–6000元/学年"
+    },
+    {
+      "school": "西安财经大学",
+      "tuition_min": 5000,
+      "tuition_max": 50000,
+      "tuition_range": "5000–50000元/学年"
+    },
+    {
+      "school": "西安电子科技大学",
+      "tuition_min": 5500,
+      "tuition_max": 68000,
+      "tuition_range": "5500–68000元/学年"
+    },
+    {
+      "school": "西安翻译学院",
+      "tuition_min": 14000,
+      "tuition_max": 26000,
+      "tuition_range": "14000–26000元/学年"
+    },
+    {
+      "school": "西安工程大学",
+      "tuition_min": 5000,
+      "tuition_max": 6480,
+      "tuition_range": "5000–6480元/学年"
+    },
+    {
+      "school": "西安工商学院",
+      "tuition_min": 27500,
+      "tuition_max": 27500,
+      "tuition_range": "27500元/学年"
+    },
+    {
+      "school": "西安工业大学",
+      "tuition_min": 5400,
+      "tuition_max": 29000,
+      "tuition_range": "5400–29000元/学年"
+    },
+    {
+      "school": "西安航空学院",
+      "tuition_min": 5000,
+      "tuition_max": 35000,
+      "tuition_range": "5000–35000元/学年"
+    },
+    {
+      "school": "西安建筑科技大学",
+      "tuition_min": 5400,
+      "tuition_max": 50000,
+      "tuition_range": "5400–50000元/学年"
+    },
+    {
+      "school": "西安建筑科技大学华清学院",
+      "tuition_min": 20000,
+      "tuition_max": 20000,
+      "tuition_range": "20000元/学年"
+    },
+    {
+      "school": "西安交通大学",
+      "tuition_min": 5500,
+      "tuition_max": 90000,
+      "tuition_range": "5500–90000元/学年"
+    },
+    {
+      "school": "西安交通大学城市学院",
+      "tuition_min": 21000,
+      "tuition_max": 23000,
+      "tuition_range": "21000–23000元/学年"
+    },
+    {
+      "school": "西安科技大学",
+      "tuition_min": 5000,
+      "tuition_max": 22000,
+      "tuition_range": "5000–22000元/学年"
+    },
+    {
+      "school": "西安科技大学高新学院",
+      "tuition_min": 20000,
+      "tuition_max": 49600,
+      "tuition_range": "20000–49600元/学年"
+    },
+    {
+      "school": "西安理工大学",
+      "tuition_min": 5000,
+      "tuition_max": 50000,
+      "tuition_range": "5000–50000元/学年"
+    },
+    {
+      "school": "西安明德理工学院",
+      "tuition_min": 22000,
+      "tuition_max": 26000,
+      "tuition_range": "22000–26000元/学年"
+    },
+    {
+      "school": "西安欧亚学院",
+      "tuition_min": 22000,
+      "tuition_max": 49800,
+      "tuition_range": "22000–49800元/学年"
+    },
+    {
+      "school": "西安培华学院",
+      "tuition_min": 19800,
+      "tuition_max": 22880,
+      "tuition_range": "19800–22880元/学年"
+    },
+    {
+      "school": "西安石油大学",
+      "tuition_min": 5000,
+      "tuition_max": 6480,
+      "tuition_range": "5000–6480元/学年"
+    },
+    {
+      "school": "西安思源学院",
+      "tuition_min": 17000,
+      "tuition_max": 20900,
+      "tuition_range": "17000–20900元/学年"
+    },
+    {
+      "school": "西安外国语大学",
+      "tuition_min": 5000,
+      "tuition_max": 5400,
+      "tuition_range": "5000–5400元/学年"
+    },
+    {
+      "school": "西安外事学院",
+      "tuition_min": 23000,
+      "tuition_max": 27000,
+      "tuition_range": "23000–27000元/学年"
+    },
+    {
+      "school": "西安文理学院",
+      "tuition_min": 5250,
+      "tuition_max": 6000,
+      "tuition_range": "5250–6000元/学年"
+    },
+    {
+      "school": "西安信息职业大学",
+      "tuition_min": 21000,
+      "tuition_max": 23100,
+      "tuition_range": "21000–23100元/学年"
+    },
+    {
+      "school": "西安邮电大学",
+      "tuition_min": 5000,
+      "tuition_max": 6480,
+      "tuition_range": "5000–6480元/学年"
+    },
+    {
+      "school": "西北大学",
+      "tuition_min": 5250,
+      "tuition_max": 48000,
+      "tuition_range": "5250–48000元/学年"
+    },
+    {
+      "school": "西北大学现代学院",
+      "tuition_min": 25000,
+      "tuition_max": 26000,
+      "tuition_range": "25000–26000元/学年"
+    },
+    {
+      "school": "西北工业大学",
+      "tuition_min": 5250,
+      "tuition_max": 6600,
+      "tuition_range": "5250–6600元/学年"
+    },
+    {
+      "school": "西北民族大学",
+      "tuition_min": 4500,
+      "tuition_max": 4500,
+      "tuition_range": "4500元/学年"
+    },
+    {
+      "school": "西北农林科技大学",
+      "tuition_min": 5500,
+      "tuition_max": 60000,
+      "tuition_range": "5500–60000元/学年"
+    },
+    {
+      "school": "西北师范大学",
+      "tuition_min": 3800,
+      "tuition_max": 9750,
+      "tuition_range": "3800–9750元/学年"
+    },
+    {
+      "school": "西北政法大学",
+      "tuition_min": 5000,
+      "tuition_max": 5350,
+      "tuition_range": "5000–5350元/学年"
+    },
+    {
+      "school": "西藏大学",
+      "tuition_min": 2800,
+      "tuition_max": 3360,
+      "tuition_range": "2800–3360元/学年"
+    },
+    {
+      "school": "西昌学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "西华大学",
+      "tuition_min": 3700,
+      "tuition_max": 12000,
+      "tuition_range": "3700–12000元/学年"
+    },
+    {
+      "school": "西华师范大学",
+      "tuition_min": 3700,
+      "tuition_max": 5980,
+      "tuition_range": "3700–5980元/学年"
+    },
+    {
+      "school": "西交利物浦大学",
+      "tuition_min": 88000,
+      "tuition_max": 88000,
+      "tuition_range": "88000元/学年"
+    },
+    {
+      "school": "西京学院",
+      "tuition_min": 26000,
+      "tuition_max": 28600,
+      "tuition_range": "26000–28600元/学年"
+    },
+    {
+      "school": "西南财经大学",
+      "tuition_min": 4400,
+      "tuition_max": 76000,
+      "tuition_range": "4400–76000元/学年"
+    },
+    {
+      "school": "西南财经大学天府学院",
+      "tuition_min": 17000,
+      "tuition_max": 18000,
+      "tuition_range": "17000–18000元/学年"
+    },
+    {
+      "school": "西南大学",
+      "tuition_min": 3700,
+      "tuition_max": 50000,
+      "tuition_range": "3700–50000元/学年"
+    },
+    {
+      "school": "西南大学（荣昌校区）",
+      "tuition_min": 3700,
+      "tuition_max": 40000,
+      "tuition_range": "3700–40000元/学年"
+    },
+    {
+      "school": "西南交通大学",
+      "tuition_min": 4500,
+      "tuition_max": 100000,
+      "tuition_range": "4500–100000元/学年"
+    },
+    {
+      "school": "西南科技大学",
+      "tuition_min": 4440,
+      "tuition_max": 45000,
+      "tuition_range": "4440–45000元/学年"
+    },
+    {
+      "school": "西南林业大学",
+      "tuition_min": 4000,
+      "tuition_max": 20000,
+      "tuition_range": "4000–20000元/学年"
+    },
+    {
+      "school": "西南民族大学",
+      "tuition_min": 4400,
+      "tuition_max": 4900,
+      "tuition_range": "4400–4900元/学年"
+    },
+    {
+      "school": "西南石油大学",
+      "tuition_min": 4440,
+      "tuition_max": 6240,
+      "tuition_range": "4440–6240元/学年"
+    },
+    {
+      "school": "西南医科大学",
+      "tuition_min": 4100,
+      "tuition_max": 6960,
+      "tuition_range": "4100–6960元/学年"
+    },
+    {
+      "school": "西南政法大学",
+      "tuition_min": 5600,
+      "tuition_max": 28000,
+      "tuition_range": "5600–28000元/学年"
+    },
+    {
+      "school": "咸阳师范学院",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "香港城市大学（东莞）",
+      "tuition_min": 115000,
+      "tuition_max": 115000,
+      "tuition_range": "115000元/学年"
+    },
+    {
+      "school": "湘南学院",
+      "tuition_min": 3800,
+      "tuition_max": 7150,
+      "tuition_range": "3800–7150元/学年"
+    },
+    {
+      "school": "湘潭大学",
+      "tuition_min": 5300,
+      "tuition_max": 9910,
+      "tuition_range": "5300–9910元/学年"
+    },
+    {
+      "school": "湘潭大学兴湘学院",
+      "tuition_min": 13000,
+      "tuition_max": 13000,
+      "tuition_range": "13000元/学年"
+    },
+    {
+      "school": "湘潭理工学院",
+      "tuition_min": 16500,
+      "tuition_max": 22500,
+      "tuition_range": "16500–22500元/学年"
+    },
+    {
+      "school": "忻州师范学院",
+      "tuition_min": 4800,
+      "tuition_max": 5280,
+      "tuition_range": "4800–5280元/学年"
+    },
+    {
+      "school": "新疆财经大学",
+      "tuition_min": 3200,
+      "tuition_max": 5400,
+      "tuition_range": "3200–5400元/学年"
+    },
+    {
+      "school": "新疆大学",
+      "tuition_min": 3100,
+      "tuition_max": 9000,
+      "tuition_range": "3100–9000元/学年"
+    },
+    {
+      "school": "新疆第二医学院",
+      "tuition_min": 4000,
+      "tuition_max": 4000,
+      "tuition_range": "4000元/学年"
+    },
+    {
+      "school": "新疆工程学院",
+      "tuition_min": 3500,
+      "tuition_max": 8500,
+      "tuition_range": "3500–8500元/学年"
+    },
+    {
+      "school": "新疆和田学院",
+      "tuition_min": 3500,
+      "tuition_max": 4000,
+      "tuition_range": "3500–4000元/学年"
+    },
+    {
+      "school": "新疆理工学院",
+      "tuition_min": 3500,
+      "tuition_max": 27000,
+      "tuition_range": "3500–27000元/学年"
+    },
+    {
+      "school": "新疆农业大学",
+      "tuition_min": 3500,
+      "tuition_max": 18000,
+      "tuition_range": "3500–18000元/学年"
+    },
+    {
+      "school": "新疆师范大学",
+      "tuition_min": 3100,
+      "tuition_max": 3800,
+      "tuition_range": "3100–3800元/学年"
+    },
+    {
+      "school": "新疆医科大学",
+      "tuition_min": 4000,
+      "tuition_max": 4000,
+      "tuition_range": "4000元/学年"
+    },
+    {
+      "school": "新疆政法学院",
+      "tuition_min": 3100,
+      "tuition_max": 3800,
+      "tuition_range": "3100–3800元/学年"
+    },
+    {
+      "school": "新乡学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "新乡医学院",
+      "tuition_min": 5500,
+      "tuition_max": 6050,
+      "tuition_range": "5500–6050元/学年"
+    },
+    {
+      "school": "新乡医学院三全学院",
+      "tuition_min": 17000,
+      "tuition_max": 17000,
+      "tuition_range": "17000元/学年"
+    },
+    {
+      "school": "新余学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "信阳农林学院",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "信阳师范大学",
+      "tuition_min": 16000,
+      "tuition_max": 18000,
+      "tuition_range": "16000–18000元/学年"
+    },
+    {
+      "school": "信阳师范学院",
+      "tuition_min": 16000,
+      "tuition_max": 16000,
+      "tuition_range": "16000元/学年"
+    },
+    {
+      "school": "信阳学院",
+      "tuition_min": 16000,
+      "tuition_max": 16000,
+      "tuition_range": "16000元/学年"
+    },
+    {
+      "school": "邢台学院",
+      "tuition_min": 4600,
+      "tuition_max": 4600,
+      "tuition_range": "4600元/学年"
+    },
+    {
+      "school": "徐州工程学院",
+      "tuition_min": 5200,
+      "tuition_max": 5200,
+      "tuition_range": "5200元/学年"
+    },
+    {
+      "school": "烟台大学",
+      "tuition_min": 5500,
+      "tuition_max": 10000,
+      "tuition_range": "5500–10000元/学年"
+    },
+    {
+      "school": "烟台南山学院",
+      "tuition_min": 13800,
+      "tuition_max": 17800,
+      "tuition_range": "13800–17800元/学年"
+    },
+    {
+      "school": "延安大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "延边大学",
+      "tuition_min": 3850,
+      "tuition_max": 6160,
+      "tuition_range": "3850–6160元/学年"
+    },
+    {
+      "school": "盐城工学院",
+      "tuition_min": 5500,
+      "tuition_max": 5800,
+      "tuition_range": "5500–5800元/学年"
+    },
+    {
+      "school": "盐城师范学院",
+      "tuition_min": 5200,
+      "tuition_max": 7800,
+      "tuition_range": "5200–7800元/学年"
+    },
+    {
+      "school": "燕京理工学院",
+      "tuition_min": 20000,
+      "tuition_max": 20000,
+      "tuition_range": "20000元/学年"
+    },
+    {
+      "school": "燕山大学",
+      "tuition_min": 5060,
+      "tuition_max": 10000,
+      "tuition_range": "5060–10000元/学年"
+    },
+    {
+      "school": "燕山大学里仁学院",
+      "tuition_min": 10000,
+      "tuition_max": 10000,
+      "tuition_range": "10000元/学年"
+    },
+    {
+      "school": "扬州大学",
+      "tuition_min": 5200,
+      "tuition_max": 6380,
+      "tuition_range": "5200–6380元/学年"
+    },
+    {
+      "school": "扬州大学广陵学院",
+      "tuition_min": 14000,
+      "tuition_max": 22000,
+      "tuition_range": "14000–22000元/学年"
+    },
+    {
+      "school": "阳光学院",
+      "tuition_min": 26400,
+      "tuition_max": 43800,
+      "tuition_range": "26400–43800元/学年"
+    },
+    {
+      "school": "伊犁师范大学",
+      "tuition_min": 3200,
+      "tuition_max": 3500,
+      "tuition_range": "3200–3500元/学年"
+    },
+    {
+      "school": "宜春学院",
+      "tuition_min": 3750,
+      "tuition_max": 11000,
+      "tuition_range": "3750–11000元/学年"
+    },
+    {
+      "school": "右江民族医学院",
+      "tuition_min": 4200,
+      "tuition_max": 5400,
+      "tuition_range": "4200–5400元/学年"
+    },
+    {
+      "school": "玉林师范学院",
+      "tuition_min": 3800,
+      "tuition_max": 5550,
+      "tuition_range": "3800–5550元/学年"
+    },
+    {
+      "school": "玉溪师范学院",
+      "tuition_min": 3400,
+      "tuition_max": 4500,
+      "tuition_range": "3400–4500元/学年"
+    },
+    {
+      "school": "豫章师范学院",
+      "tuition_min": 3880,
+      "tuition_max": 4350,
+      "tuition_range": "3880–4350元/学年"
+    },
+    {
+      "school": "云南财经大学",
+      "tuition_min": 4000,
+      "tuition_max": 26000,
+      "tuition_range": "4000–26000元/学年"
+    },
+    {
+      "school": "云南大学",
+      "tuition_min": 3400,
+      "tuition_max": 35000,
+      "tuition_range": "3400–35000元/学年"
+    },
+    {
+      "school": "云南大学滇池学院",
+      "tuition_min": 20000,
+      "tuition_max": 22000,
+      "tuition_range": "20000–22000元/学年"
+    },
+    {
+      "school": "云南经济管理学院",
+      "tuition_min": 20000,
+      "tuition_max": 24000,
+      "tuition_range": "20000–24000元/学年"
+    },
+    {
+      "school": "云南民族大学",
+      "tuition_min": 4500,
+      "tuition_max": 4500,
+      "tuition_range": "4500元/学年"
+    },
+    {
+      "school": "云南农业大学",
+      "tuition_min": 3400,
+      "tuition_max": 36000,
+      "tuition_range": "3400–36000元/学年"
+    },
+    {
+      "school": "云南师范大学",
+      "tuition_min": 3400,
+      "tuition_max": 4500,
+      "tuition_range": "3400–4500元/学年"
+    },
+    {
+      "school": "云南中医药大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "运城职业技术大学",
+      "tuition_min": 15000,
+      "tuition_max": 16000,
+      "tuition_range": "15000–16000元/学年"
+    },
+    {
+      "school": "枣庄学院",
+      "tuition_min": 4900,
+      "tuition_max": 5500,
+      "tuition_range": "4900–5500元/学年"
+    },
+    {
+      "school": "湛江科技学院",
+      "tuition_min": 27000,
+      "tuition_max": 40800,
+      "tuition_range": "27000–40800元/学年"
+    },
+    {
+      "school": "张家界学院",
+      "tuition_min": 22700,
+      "tuition_max": 22700,
+      "tuition_range": "22700元/学年"
+    },
+    {
+      "school": "长安大学",
+      "tuition_min": 5500,
+      "tuition_max": 70000,
+      "tuition_range": "5500–70000元/学年"
+    },
+    {
+      "school": "长春财经学院",
+      "tuition_min": 25000,
+      "tuition_max": 26000,
+      "tuition_range": "25000–26000元/学年"
+    },
+    {
+      "school": "长春大学",
+      "tuition_min": 3500,
+      "tuition_max": 40000,
+      "tuition_range": "3500–40000元/学年"
+    },
+    {
+      "school": "长春电子科技学院",
+      "tuition_min": 26000,
+      "tuition_max": 26000,
+      "tuition_range": "26000元/学年"
+    },
+    {
+      "school": "长春工程学院",
+      "tuition_min": 3500,
+      "tuition_max": 5940,
+      "tuition_range": "3500–5940元/学年"
+    },
+    {
+      "school": "长春工业大学",
+      "tuition_min": 3850,
+      "tuition_max": 26000,
+      "tuition_range": "3850–26000元/学年"
+    },
+    {
+      "school": "长春建筑学院",
+      "tuition_min": 26000,
+      "tuition_max": 26000,
+      "tuition_range": "26000元/学年"
+    },
+    {
+      "school": "长春科技学院",
+      "tuition_min": 25000,
+      "tuition_max": 36000,
+      "tuition_range": "25000–36000元/学年"
+    },
+    {
+      "school": "长春理工大学",
+      "tuition_min": 3850,
+      "tuition_max": 55000,
+      "tuition_range": "3850–55000元/学年"
+    },
+    {
+      "school": "长春汽车职业技术大学",
+      "tuition_min": 8800,
+      "tuition_max": 8800,
+      "tuition_range": "8800元/学年"
+    },
+    {
+      "school": "长春人文学院",
+      "tuition_min": 25000,
+      "tuition_max": 25000,
+      "tuition_range": "25000元/学年"
+    },
+    {
+      "school": "长春师范大学",
+      "tuition_min": 3500,
+      "tuition_max": 8500,
+      "tuition_range": "3500–8500元/学年"
+    },
+    {
+      "school": "长春中医药大学",
+      "tuition_min": 4840,
+      "tuition_max": 6160,
+      "tuition_range": "4840–6160元/学年"
+    },
+    {
+      "school": "长江大学",
+      "tuition_min": 4500,
+      "tuition_max": 35000,
+      "tuition_range": "4500–35000元/学年"
+    },
+    {
+      "school": "长江大学文理学院",
+      "tuition_min": 15000,
+      "tuition_max": 16500,
+      "tuition_range": "15000–16500元/学年"
+    },
+    {
+      "school": "长江师范学院",
+      "tuition_min": 5625,
+      "tuition_max": 23000,
+      "tuition_range": "5625–23000元/学年"
+    },
+    {
+      "school": "长沙理工大学",
+      "tuition_min": 4500,
+      "tuition_max": 30000,
+      "tuition_range": "4500–30000元/学年"
+    },
+    {
+      "school": "长沙理工大学城南学院",
+      "tuition_min": 12700,
+      "tuition_max": 14950,
+      "tuition_range": "12700–14950元/学年"
+    },
+    {
+      "school": "长沙学院",
+      "tuition_min": 4500,
+      "tuition_max": 6850,
+      "tuition_range": "4500–6850元/学年"
+    },
+    {
+      "school": "长沙医学院",
+      "tuition_min": 31855,
+      "tuition_max": 41544,
+      "tuition_range": "31855–41544元/学年"
+    },
+    {
+      "school": "长治医学院",
+      "tuition_min": 5370,
+      "tuition_max": 5480,
+      "tuition_range": "5370–5480元/学年"
+    },
+    {
+      "school": "肇庆学院",
+      "tuition_min": 4150,
+      "tuition_max": 8000,
+      "tuition_range": "4150–8000元/学年"
+    },
+    {
+      "school": "肇庆医学院",
+      "tuition_min": 6410,
+      "tuition_max": 6410,
+      "tuition_range": "6410元/学年"
+    },
+    {
+      "school": "浙大城市学院",
+      "tuition_min": 4800,
+      "tuition_max": 63000,
+      "tuition_range": "4800–63000元/学年"
+    },
+    {
+      "school": "浙大宁波理工学院",
+      "tuition_min": 4800,
+      "tuition_max": 6325,
+      "tuition_range": "4800–6325元/学年"
+    },
+    {
+      "school": "浙江财经大学",
+      "tuition_min": 5300,
+      "tuition_max": 28800,
+      "tuition_range": "5300–28800元/学年"
+    },
+    {
+      "school": "浙江传媒学院",
+      "tuition_min": 4800,
+      "tuition_max": 58000,
+      "tuition_range": "4800–58000元/学年"
+    },
+    {
+      "school": "浙江大学",
+      "tuition_min": 5300,
+      "tuition_max": 6900,
+      "tuition_range": "5300–6900元/学年"
+    },
+    {
+      "school": "浙江大学医学院",
+      "tuition_min": 6000,
+      "tuition_max": 6000,
+      "tuition_range": "6000元/学年"
+    },
+    {
+      "school": "浙江工商大学",
+      "tuition_min": 5300,
+      "tuition_max": 6095,
+      "tuition_range": "5300–6095元/学年"
+    },
+    {
+      "school": "浙江工商大学杭州商学院",
+      "tuition_min": 18000,
+      "tuition_max": 27750,
+      "tuition_range": "18000–27750元/学年"
+    },
+    {
+      "school": "浙江工业大学",
+      "tuition_min": 5300,
+      "tuition_max": 28000,
+      "tuition_range": "5300–28000元/学年"
+    },
+    {
+      "school": "浙江海洋大学",
+      "tuition_min": 4800,
+      "tuition_max": 25000,
+      "tuition_range": "4800–25000元/学年"
+    },
+    {
+      "school": "浙江科技大学",
+      "tuition_min": 4800,
+      "tuition_max": 6300,
+      "tuition_range": "4800–6300元/学年"
+    },
+    {
+      "school": "浙江科技学院",
+      "tuition_min": 4800,
+      "tuition_max": 6300,
+      "tuition_range": "4800–6300元/学年"
+    },
+    {
+      "school": "浙江理工大学",
+      "tuition_min": 5300,
+      "tuition_max": 23000,
+      "tuition_range": "5300–23000元/学年"
+    },
+    {
+      "school": "浙江农林大学",
+      "tuition_min": 5300,
+      "tuition_max": 20000,
+      "tuition_range": "5300–20000元/学年"
+    },
+    {
+      "school": "浙江师范大学",
+      "tuition_min": 5300,
+      "tuition_max": 80000,
+      "tuition_range": "5300–80000元/学年"
+    },
+    {
+      "school": "浙江万里学院",
+      "tuition_min": 30000,
+      "tuition_max": 33000,
+      "tuition_range": "30000–33000元/学年"
+    },
+    {
+      "school": "浙江越秀外国语学院",
+      "tuition_min": 28000,
+      "tuition_max": 32000,
+      "tuition_range": "28000–32000元/学年"
+    },
+    {
+      "school": "浙江中医药大学",
+      "tuition_min": 5300,
+      "tuition_max": 6900,
+      "tuition_range": "5300–6900元/学年"
+    },
+    {
+      "school": "郑州财经学院",
+      "tuition_min": 14600,
+      "tuition_max": 16000,
+      "tuition_range": "14600–16000元/学年"
+    },
+    {
+      "school": "郑州大学",
+      "tuition_min": 4400,
+      "tuition_max": 6300,
+      "tuition_range": "4400–6300元/学年"
+    },
+    {
+      "school": "郑州工程技术学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "郑州工业应用技术学院",
+      "tuition_min": 15000,
+      "tuition_max": 17000,
+      "tuition_range": "15000–17000元/学年"
+    },
+    {
+      "school": "郑州航空工业管理学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "郑州轻工业大学",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "郑州西亚斯学院",
+      "tuition_min": 16000,
+      "tuition_max": 26850,
+      "tuition_range": "16000–26850元/学年"
+    },
+    {
+      "school": "中北大学",
+      "tuition_min": 5100,
+      "tuition_max": 5500,
+      "tuition_range": "5100–5500元/学年"
+    },
+    {
+      "school": "中国传媒大学",
+      "tuition_min": 5000,
+      "tuition_max": 100000,
+      "tuition_range": "5000–100000元/学年"
+    },
+    {
+      "school": "中国地质大学（北京）",
+      "tuition_min": 4500,
+      "tuition_max": 6000,
+      "tuition_range": "4500–6000元/学年"
+    },
+    {
+      "school": "中国地质大学（武汉）",
+      "tuition_min": 4500,
+      "tuition_max": 55000,
+      "tuition_range": "4500–55000元/学年"
+    },
+    {
+      "school": "中国海洋大学",
+      "tuition_min": 5000,
+      "tuition_max": 70000,
+      "tuition_range": "5000–70000元/学年"
+    },
+    {
+      "school": "中国计量大学",
+      "tuition_min": 4800,
+      "tuition_max": 6325,
+      "tuition_range": "4800–6325元/学年"
+    },
+    {
+      "school": "中国计量大学现代科技学院",
+      "tuition_min": 19000,
+      "tuition_max": 26000,
+      "tuition_range": "19000–26000元/学年"
+    },
+    {
+      "school": "中国科学技术大学",
+      "tuition_min": 121,
+      "tuition_max": 4800,
+      "tuition_range": "121–4800元/学年"
+    },
+    {
+      "school": "中国矿业大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "中国矿业大学（北京）",
+      "tuition_min": 5000,
+      "tuition_max": 5500,
+      "tuition_range": "5000–5500元/学年"
+    },
+    {
+      "school": "中国矿业大学徐海学院",
+      "tuition_min": 14000,
+      "tuition_max": 20000,
+      "tuition_range": "14000–20000元/学年"
+    },
+    {
+      "school": "中国劳动关系学院",
+      "tuition_min": 4200,
+      "tuition_max": 4600,
+      "tuition_range": "4200–4600元/学年"
+    },
+    {
+      "school": "中国美术学院",
+      "tuition_min": 15000,
+      "tuition_max": 18000,
+      "tuition_range": "15000–18000元/学年"
+    },
+    {
+      "school": "中国民航大学",
+      "tuition_min": 5200,
+      "tuition_max": 5800,
+      "tuition_range": "5200–5800元/学年"
+    },
+    {
+      "school": "中国民用航空飞行学院",
+      "tuition_min": 4440,
+      "tuition_max": 4920,
+      "tuition_range": "4440–4920元/学年"
+    },
+    {
+      "school": "中国农业大学",
+      "tuition_min": 3000,
+      "tuition_max": 95000,
+      "tuition_range": "3000–95000元/学年"
+    },
+    {
+      "school": "中国人民大学",
+      "tuition_min": 5000,
+      "tuition_max": 70000,
+      "tuition_range": "5000–70000元/学年"
+    },
+    {
+      "school": "中国人民大学（苏州校区）",
+      "tuition_min": 60000,
+      "tuition_max": 70000,
+      "tuition_range": "60000–70000元/学年"
+    },
+    {
+      "school": "中国人民公安大学",
+      "tuition_min": 4200,
+      "tuition_max": 4200,
+      "tuition_range": "4200元/学年"
+    },
+    {
+      "school": "中国人民警察大学",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "tuition_range": "4900元/学年"
+    },
+    {
+      "school": "中国社会科学院大学",
+      "tuition_min": 5000,
+      "tuition_max": 5000,
+      "tuition_range": "5000元/学年"
+    },
+    {
+      "school": "中国石油大学（北京）",
+      "tuition_min": 5000,
+      "tuition_max": 6600,
+      "tuition_range": "5000–6600元/学年"
+    },
+    {
+      "school": "中国石油大学（华东）",
+      "tuition_min": 5280,
+      "tuition_max": 12000,
+      "tuition_range": "5280–12000元/学年"
+    },
+    {
+      "school": "中国石油大学克拉玛依校区",
+      "tuition_min": 3200,
+      "tuition_max": 3500,
+      "tuition_range": "3200–3500元/学年"
+    },
+    {
+      "school": "中国药科大学",
+      "tuition_min": 5200,
+      "tuition_max": 26400,
+      "tuition_range": "5200–26400元/学年"
+    },
+    {
+      "school": "中国医科大学",
+      "tuition_min": 5500,
+      "tuition_max": 69000,
+      "tuition_range": "5500–69000元/学年"
+    },
+    {
+      "school": "中国政法大学",
+      "tuition_min": 5000,
+      "tuition_max": 6000,
+      "tuition_range": "5000–6000元/学年"
+    },
+    {
+      "school": "中南财经政法大学",
+      "tuition_min": 4500,
+      "tuition_max": 48000,
+      "tuition_range": "4500–48000元/学年"
+    },
+    {
+      "school": "中南大学",
+      "tuition_min": 5300,
+      "tuition_max": 69000,
+      "tuition_range": "5300–69000元/学年"
+    },
+    {
+      "school": "中南林业科技大学",
+      "tuition_min": 3600,
+      "tuition_max": 5900,
+      "tuition_range": "3600–5900元/学年"
+    },
+    {
+      "school": "中南林业科技大学涉外学院",
+      "tuition_min": 12700,
+      "tuition_max": 14950,
+      "tuition_range": "12700–14950元/学年"
+    },
+    {
+      "school": "中南民族大学",
+      "tuition_min": 4500,
+      "tuition_max": 5850,
+      "tuition_range": "4500–5850元/学年"
+    },
+    {
+      "school": "中山大学",
+      "tuition_min": 6060,
+      "tuition_max": 8000,
+      "tuition_range": "6060–8000元/学年"
+    },
+    {
+      "school": "中央财经大学",
+      "tuition_min": 5000,
+      "tuition_max": 100000,
+      "tuition_range": "5000–100000元/学年"
+    },
+    {
+      "school": "中央美术学院",
+      "tuition_min": 8000,
+      "tuition_max": 15000,
+      "tuition_range": "8000–15000元/学年"
+    },
+    {
+      "school": "中央民族大学",
+      "tuition_min": 5000,
+      "tuition_max": 70000,
+      "tuition_range": "5000–70000元/学年"
+    },
+    {
+      "school": "中原工学院",
+      "tuition_min": 4400,
+      "tuition_max": 18000,
+      "tuition_range": "4400–18000元/学年"
+    },
+    {
+      "school": "仲恺农业工程学院",
+      "tuition_min": 4570,
+      "tuition_max": 31000,
+      "tuition_range": "4570–31000元/学年"
+    },
+    {
+      "school": "周口师范学院",
+      "tuition_min": 4400,
+      "tuition_max": 5000,
+      "tuition_range": "4400–5000元/学年"
+    },
+    {
+      "school": "珠海科技学院",
+      "tuition_min": 26000,
+      "tuition_max": 38000,
+      "tuition_range": "26000–38000元/学年"
+    },
+    {
+      "school": "遵义医科大学",
+      "tuition_min": 4100,
+      "tuition_max": 6960,
+      "tuition_range": "4100–6960元/学年"
+    },
+    {
+      "school": "遵义医科大学医学与科技学院",
+      "tuition_min": 12000,
+      "tuition_max": 12000,
+      "tuition_range": "12000元/学年"
+    }
+  ]
+}
