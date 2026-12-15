@@ -691,6 +691,19 @@ input:focus, select:focus {
   border-radius: var(--radius-sm);
 }
 
+/* 协议 / 隐私政策弹窗改用原生 <dialog>.showModal()：移除默认边框并使用 ::backdrop */
+.modal-dialog {
+  border: 0;
+  color: inherit;
+  overflow: hidden;
+}
+.modal-dialog:not([open]) { display: none; }
+.modal-dialog::backdrop {
+  background: rgba(10, 37, 64, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 /* ==========================================================================
    3. App Shell, Left Control Console (Sidebar) & Workspace Container
    ========================================================================== */
