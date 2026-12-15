@@ -2,6 +2,7 @@ import { useRef, useCallback } from 'react'
 import { Bookmark, X } from 'lucide-react'
 import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
+import { BATCH_OPTIONS, EDUCATION_LEVEL_OPTIONS } from '../utils/admissionLevels'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
 
 export default function Sidebar(props) {
@@ -167,6 +168,30 @@ export default function Sidebar(props) {
           <select value={props.city} onChange={(event) => props.setCity(event.target.value)}>
             {cityOptions.map((item) => <option key={item}>{item}</option>)}
           </select>
+
+          <label htmlFor="filter-education-level">学历层次</label>
+          <select
+            id="filter-education-level"
+            value={props.educationLevel || '不限'}
+            onChange={(event) => props.setEducationLevel(event.target.value)}
+          >
+            {EDUCATION_LEVEL_OPTIONS.map((item) => <option key={item}>{item}</option>)}
+          </select>
+
+          <label htmlFor="filter-admission-batch">录取批次</label>
+          <select
+            id="filter-admission-batch"
+            value={props.admissionBatch || '不限'}
+            onChange={(event) => props.setAdmissionBatch(event.target.value)}
+          >
+            {BATCH_OPTIONS.map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <p className="filter-coverage-note">
+            当前数据覆盖：{props.admissionCoverage?.levels?.join(' / ') || '—'} · {props.admissionCoverage?.batches?.join(' / ') || '—'}
+          </p>
+          {props.missingAdmissionNotice && (
+            <p className="filter-coverage-warning" role="status">{props.missingAdmissionNotice}</p>
+          )}
 
           <label>专业方向</label>
           <div className="major-input-wrap">

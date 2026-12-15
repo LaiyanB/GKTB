@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
+import { matchesBatch, matchesEducationLevel, missingFilterNotice, summarizeAdmissionCoverage } from './utils/admissionLevels'
 import { adaptAdmissions } from './utils/adaptAdmissions'
 import {
   buildFavoriteKey,
@@ -48,6 +49,8 @@ export default function App() {
   const [only985, setOnly985] = useState(false)
   const [only211, setOnly211] = useState(false)
   const [onlyDoubleFirstClass, setOnlyDoubleFirstClass] = useState(false)
+  const [educationLevel, setEducationLevel] = useState('不限')
+  const [admissionBatch, setAdmissionBatch] = useState('不限')
   const [electives, setElectives] = useState([])
   const [favorites, setFavorites] = useState([])
   const [user, setUser] = useState(null)
@@ -264,10 +267,18 @@ export default function App() {
       .filter((item) => !only985 || item.is985)
       .filter((item) => !only211 || item.is211)
       .filter((item) => !onlyDoubleFirstClass || item.isDoubleFirstClass)
+      .filter((item) => matchesEducationLevel(item, educationLevel))
+      .filter((item) => matchesBatch(item, admissionBatch))
       .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, educationLevel, admissionBatch, rank, rankToScoreFor])
+
+  const admissionCoverage = useMemo(() => summarizeAdmissionCoverage(sourceRecords), [sourceRecords])
+  const missingAdmissionNotice = useMemo(
+    () => missingFilterNotice({ educationLevel, batch: admissionBatch, coverage: admissionCoverage }),
+    [educationLevel, admissionBatch, admissionCoverage]
+  )
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -478,6 +489,8 @@ export default function App() {
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
       setElectives([])
+      setEducationLevel('不限')
+      setAdmissionBatch('不限')
     }
     setTimeout(() => {
       resultGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -589,6 +602,12 @@ export default function App() {
         setOnly211={setOnly211}
         onlyDoubleFirstClass={onlyDoubleFirstClass}
         setOnlyDoubleFirstClass={setOnlyDoubleFirstClass}
+        educationLevel={educationLevel}
+        setEducationLevel={setEducationLevel}
+        admissionBatch={admissionBatch}
+        setAdmissionBatch={setAdmissionBatch}
+        admissionCoverage={admissionCoverage}
+        missingAdmissionNotice={offline.status === 'ready' ? missingAdmissionNotice : ''}
         electives={electives}
         setElectives={setElectives}
         targetYear={targetYear}
@@ -816,8 +835,21 @@ export default function App() {
                     </div>
                   )}
 
+                  {offline.status === 'ready' && missingAdmissionNotice && (
+                    <div className="filter-coverage-notice" role="status">
+                      <p>{missingAdmissionNotice}</p>
+                      <button
+                        type="button"
+                        className="filter-coverage-reset"
+                        onClick={() => { setEducationLevel('不限'); setAdmissionBatch('不限') }}
+                      >
+                        清除层次/批次筛选
+                      </button>
+                    </div>
+                  )}
+
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
-                  {rank && offline.status === 'ready' && <div className="result-grid">
+                  {rank && offline.status === 'ready' && !missingAdmissionNotice && <div className="result-grid">
                     <div className="desktop-columns">
                       <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
                       <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
@@ -846,6 +878,8 @@ export default function App() {
                   only985={only985}
                   only211={only211}
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
+                  educationLevel={educationLevel}
+                  admissionBatch={admissionBatch}
                   grouped={grouped}
                   favorites={favorites}
                   onSelectSchool={handleSelectSchool}

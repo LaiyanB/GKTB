@@ -1,4 +1,5 @@
 import { DEFAULT_TARGET_YEAR, formatNumber, computeTrend } from '../utils/predict'
+import { formatAdmissionLevel } from '../utils/admissionLevels'
 import { HoverArrow } from './StripePrimitives'
 
 function SchoolTags({ item }) {
@@ -8,6 +9,7 @@ function SchoolTags({ item }) {
       {item.is211 && <span className="tag-tier-211">211</span>}
       {item.isDoubleFirstClass && <span className="tag-tier-df">双一流</span>}
       {item.city && <span className="tag-city">{item.city}</span>}
+      {item.batch && <span className="tag-level">层次：{formatAdmissionLevel(item)}</span>}
       {item.dataYears?.length > 0 && <span className="tag-years">{item.dataYears.join('/')}</span>}
     </div>
   )
@@ -85,7 +87,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
 
       <div className="rank-grid">
         <div>
-          <span>{latestYear != null ? latestYear + ' 排位' : '往年排位'}</span>
+          <span>{latestYear != null ? `往年排位（${latestYear}）` : '往年排位'}</span>
           <strong className="tabular-nums">{formatNumber(latestRank)}</strong>
         </div>
         <div>
