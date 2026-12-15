@@ -2,13 +2,6 @@ name: Run Data Pipeline
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "*.xlsx"
-      - "*.xls"
-      - "scripts/**"
-      - "package.json"
-      - ".github/workflows/data-pipeline.yml"
 
 permissions:
   contents: write
@@ -46,6 +39,9 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Run regression tests
+        run: node --test tests/*.test.mjs
 
       - name: Commit generated offline data
         uses: stefanzweifel/git-auto-commit-action@v5
