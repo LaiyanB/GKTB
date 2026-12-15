@@ -46,11 +46,14 @@ export default function InfoTooltip({ label, content, ariaLabel, className = '' 
     const maxLeft = Math.max(VIEWPORT_PADDING, viewportWidth - width - VIEWPORT_PADDING)
     const left = Math.min(Math.max(centeredLeft, VIEWPORT_PADDING), maxLeft)
 
+    const stickyNavHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-nav-height')) || 0
+    const minTop = stickyNavHeight + VIEWPORT_PADDING
+
     let top = triggerRect.top - height - BUBBLE_GAP
-    if (top < VIEWPORT_PADDING) {
+    if (top < minTop) {
       top = triggerRect.bottom + BUBBLE_GAP
       if (top + height > viewportHeight - VIEWPORT_PADDING) {
-        top = Math.max(VIEWPORT_PADDING, viewportHeight - height - VIEWPORT_PADDING)
+        top = Math.max(minTop, viewportHeight - height - VIEWPORT_PADDING)
       }
     }
 

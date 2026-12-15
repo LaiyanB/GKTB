@@ -60,6 +60,8 @@
 
   --sidebar-w: 268px;
   --topnav-h: 64px;
+  --sticky-nav-height: var(--topnav-h);
+  --scroll-anchor-gap: 16px;
 }
 
 * {
@@ -70,6 +72,7 @@
 html {
   overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--sticky-nav-height);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -2154,6 +2157,10 @@ input:focus, select:focus {
    8. Section Headers, Badges & Bento Recommendation Matrix
    ========================================================================== */
 
+.result-section {
+  scroll-margin-top: var(--scroll-anchor-gap);
+}
+
 .stripe-section-header {
   display: flex;
   align-items: flex-end;
@@ -2674,6 +2681,7 @@ input:focus, select:focus {
    ========================================================================== */
 
 .stripe-showcase-section {
+  scroll-margin-top: var(--scroll-anchor-gap);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-xl);
@@ -2788,7 +2796,7 @@ input:focus, select:focus {
 /* Sticky Right Visual Stage */
 .stripe-stage-col {
   position: sticky;
-  top: calc(var(--topnav-h) + 20px);
+  top: calc(var(--sticky-nav-height) + 20px);
 }
 
 .stripe-sticky-stage {
@@ -3067,6 +3075,7 @@ input:focus, select:focus {
    ========================================================================== */
 
 .detail-card {
+  scroll-margin-top: var(--scroll-anchor-gap);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-xl);
@@ -3933,6 +3942,7 @@ tr:last-child td { border-bottom: none; }
 }
 
 @media (max-width: 768px) {
+  :root { --scroll-anchor-gap: 12px; }
   .workspace-shell { margin-left: 0; }
   .stripe-mobile-menu-btn { display: grid; }
   .sidebar-close-btn { display: grid; }

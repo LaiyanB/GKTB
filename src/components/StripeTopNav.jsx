@@ -95,6 +95,34 @@ export default function StripeTopNav({
     setPrevIdx(null)
   }, [])
 
+  // Keep root --sticky-nav-height in sync with the actual rendered header height across viewports
+  useLayoutEffect(() => {
+    const headerEl = navWrapRef.current
+    if (!headerEl || typeof document === 'undefined') return
+
+    const syncStickyHeaderHeight = () => {
+      const height = Math.ceil(headerEl.getBoundingClientRect().height)
+      if (height > 0) {
+        document.documentElement.style.setProperty('--sticky-nav-height', `${height}px`)
+      }
+    }
+
+    syncStickyHeaderHeight()
+
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncStickyHeaderHeight)
+      ro.observe(headerEl)
+    }
+    window.addEventListener('resize', syncStickyHeaderHeight)
+
+    return () => {
+      if (ro) ro.disconnect()
+      window.removeEventListener('resize', syncStickyHeaderHeight)
+      document.documentElement.style.removeProperty('--sticky-nav-height')
+    }
+  }, [])
+
   // Escape key closes morphing dropdown
   useEffect(() => {
     if (activeIdx === null) return
