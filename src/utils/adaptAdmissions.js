@@ -145,13 +145,16 @@ export function adaptAdmissions(rawRows) {
   // 第一阶段：按「跨年专业族」归桶（不把仅 2021 存在的 admission_type、跨年易变的专业组号、校内办学点打断历史曲线）
   // 同时记录各科类最新专业级年份，用于拦截过时旧选科/已停招记录进入推荐。
   const families = new Map()
-  const latestMajorYearBySubject = {}
+  // 按「科类 + 批次」分别记录最新专业级年份：本科提前批只有 2021/2022 数据，
+  // 不能拿本科批的 2024 年去判它「过期」而整批过滤掉。
+  const latestMajorYearBySubjectBatch = {}
 
   for (const row of rawRows) {
     if (!isUndergraduateMajor(row)) continue
 
     const year = Number(row.year)
-    latestMajorYearBySubject[row.subject] = Math.max(latestMajorYearBySubject[row.subject] || 0, year)
+    const latestKey = row.subject + '::' + row.batch
+    latestMajorYearBySubjectBatch[latestKey] = Math.max(latestMajorYearBySubjectBatch[latestKey] || 0, year)
 
     const specialProgram = detectSpecialProgram(row.major, row.admission_type)
     const unit = resolveAdmissionUnit(row)
@@ -205,7 +208,7 @@ export function adaptAdmissions(rawRows) {
         isDoubleFirstClass: Boolean(anchor.is_double_first_class),
         requirement: String(anchor.requirement || '').trim(),
         latestYear,
-        isCurrentActive: latestYear === latestMajorYearBySubject[subject],
+        isCurrentActive: latestYear === latestMajorYearBySubjectBatch[subject + '::' + anchor.batch],
         requirementsByYear: {},
         ranks: {},
         scores: {},

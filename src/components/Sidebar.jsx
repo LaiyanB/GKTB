@@ -1,6 +1,7 @@
 import { useRef, useCallback } from 'react'
 import { Bookmark, X } from 'lucide-react'
 import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
+import { ADMISSION_BATCHES, ADMISSION_LEVELS } from '../utils/admissionLevels'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
 
@@ -167,6 +168,39 @@ export default function Sidebar(props) {
           <select value={props.city} onChange={(event) => props.setCity(event.target.value)}>
             {cityOptions.map((item) => <option key={item}>{item}</option>)}
           </select>
+
+          <label htmlFor="admission-level-filter">学历层次</label>
+          <select
+            id="admission-level-filter"
+            value={props.admissionLevel}
+            onChange={(event) => props.setAdmissionLevel(event.target.value)}
+          >
+            {ADMISSION_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {level === '专科' && !(props.admissionLevelCounts && props.admissionLevelCounts['专科'])
+                  ? '专科（暂无数据）'
+                  : level}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="admission-batch-filter">录取批次</label>
+          <select
+            id="admission-batch-filter"
+            value={props.admissionBatch}
+            onChange={(event) => props.setAdmissionBatch(event.target.value)}
+          >
+            {ADMISSION_BATCHES.map((batch) => (
+              <option key={batch} value={batch}>
+                {batch !== '不限' && !(props.admissionBatchCounts && props.admissionBatchCounts[batch])
+                  ? `${batch}（暂无数据）`
+                  : batch}
+              </option>
+            ))}
+          </select>
+          {props.admissionDataNotice && (
+            <p className="admission-data-hint" role="status">{props.admissionDataNotice}</p>
+          )}
 
           <label>专业方向</label>
           <div className="major-input-wrap">

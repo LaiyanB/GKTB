@@ -1,13 +1,20 @@
 import { DEFAULT_TARGET_YEAR, formatNumber, computeTrend } from '../utils/predict'
+import { levelOfBatch } from '../utils/admissionLevels'
 import { HoverArrow } from './StripePrimitives'
 
 function SchoolTags({ item }) {
+  var admissionLevel = levelOfBatch(item.batch)
   return (
     <div className="school-tags">
       {item.is985 && <span className="tag-tier-985">985</span>}
       {item.is211 && <span className="tag-tier-211">211</span>}
       {item.isDoubleFirstClass && <span className="tag-tier-df">双一流</span>}
       {item.city && <span className="tag-city">{item.city}</span>}
+      {item.batch && (
+        <span className="tag-admission-batch">
+          学历层次：{admissionLevel || '—'}{item.batch ? `（${item.batch}）` : ''}
+        </span>
+      )}
       {item.dataYears?.length > 0 && <span className="tag-years">{item.dataYears.join('/')}</span>}
     </div>
   )
@@ -85,7 +92,7 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
 
       <div className="rank-grid">
         <div>
-          <span>{latestYear != null ? latestYear + ' 排位' : '往年排位'}</span>
+          <span>{latestYear != null ? `往年排位（${latestYear}）` : '往年排位'}</span>
           <strong className="tabular-nums">{formatNumber(latestRank)}</strong>
         </div>
         <div>
@@ -93,6 +100,12 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
           <strong className="tabular-nums">{item.predictedRank != null ? formatNumber(item.predictedRank) : '无预测'}</strong>
         </div>
       </div>
+
+      {item.level === '保' && (
+        <p className="result-card-safe-meta">
+          保底档 · 学历层次：{levelOfBatch(item.batch) || '—'} · 往年排位：{latestYear != null ? `${latestYear} 年 ${formatNumber(latestRank)} 名` : '—'}
+        </p>
+      )}
 
       <div className={`probability-line prob-${item.level}`}>
         <div className="probability-meta">

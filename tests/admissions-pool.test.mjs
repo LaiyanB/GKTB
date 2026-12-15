@@ -33,12 +33,16 @@ test('全量分页与真实 2025 SQL 混入后，两个科类的专业池和资�
   assert.ok(groups.every(row => !isUndergraduateMajor(row)))
   const dirty = [...rows, ...groups]
   const loaded = await loadAdmissions(client(dirty))
-  assert.equal(loaded.length, 66753)
+  assert.equal(loaded.length, 67999)
   assert.deepEqual(loaded, await loadAdmissions(client(rows)))
   const clean = adaptAdmissions(loaded)
   assert.deepEqual(adaptAdmissions(dirty), clean)
   const active = clean.filter(r => r.isCurrentActive)
-  assert.ok(active.every(r => r.latestYear === 2024 && r.batch === '本科批'))
+  assert.equal(active.filter(r => r.batch === '本科批').length, 18099)
+  assert.ok(active.filter(r => r.batch === '本科批').every(r => r.latestYear === 2024))
+  assert.equal(active.filter(r => r.batch === '本科提前批').length, 1239)
+  assert.ok(active.filter(r => r.batch === '本科提前批').every(r => r.latestYear === 2022))
+  assert.ok(active.every(r => r.batch === '本科批' || r.batch === '本科提前批'))
   const chemistry = active.filter(r => r.requirement === '首选物理，再选化学')
   assert.ok(chemistry.length > 8000)
   assert.ok(chemistry.every(r => !matchesElectives(r.requirement, ['生物', '地理'])))
@@ -62,8 +66,9 @@ test('拒绝截断、失败、计数漂移、重复页和表面完整的旧年�
 
 test('独立过滤批次、显式组级标记、空专业与错误选科', () => {
   const anchor = rows[0]
+  assert.equal(isUndergraduateMajor({ ...anchor, batch: '本科提前批' }), true)
   for (const patch of [
-    { batch: '专科批' }, { batch: '本科提前批' }, { batch: '' },
+    { batch: '专科批' }, { batch: '' },
     { record_level: 'group' }, { major: ' ' }, { major: '专业组A01' },
     { requirement: '' }, { requirement: '首选历史，再选不限' }
   ]) assert.equal(isUndergraduateMajor({ ...anchor, ...patch }), false)
