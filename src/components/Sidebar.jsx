@@ -219,7 +219,10 @@ export default function Sidebar(props) {
           <div className="panel-title"><span>03</span><h2>志愿清单</h2></div>
           <div className="sidebar-fav-summary">
             <Bookmark size={15} />
-            <span>志愿 <strong className="tabular-nums">{props.favorites.length}</strong> 组 · 关注 {props.followCount} 所</span>
+            <span role="status">
+              {props.favoritesSummary?.message
+                || <>志愿 <strong className="tabular-nums">{props.favoritesSummary ? props.favoritesSummary.count : (props.favorites ? props.favorites.length : 0)}</strong> 组 · 关注 {props.followCount || 0} 所</>}
+            </span>
           </div>
           <button type="button" className="stripe-cta-primary stripe-cta-sm fav-open-btn" onClick={props.onOpenFavorites}>
             <span>管理志愿清单</span>

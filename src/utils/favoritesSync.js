@@ -12,6 +12,13 @@
 
 export const LEGACY_FAVORITES_STORAGE_KEY = 'favorites'
 
+// 未确认数量时不返回 0，避免把仍在读取或读取失败的收藏展示为空清单。
+export function getFavoritesSummary(status, favorites) {
+  if (status === 'loading') return { count: null, message: '收藏加载中…' }
+  if (status === 'error') return { count: null, message: '收藏加载失败' }
+  return { count: favorites.length, message: null }
+}
+
 export function favoritesStorageKey(uid) {
   return uid ? `favorites:${uid}` : LEGACY_FAVORITES_STORAGE_KEY
 }

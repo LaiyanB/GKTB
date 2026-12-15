@@ -64,6 +64,7 @@ export default function StripeShowcaseSection({
   grouped,
   statusLabel,
   favorites,
+  favoritesSummary,
   onSelectSchool,
   onOpenFavorites,
   onJumpToResults
@@ -292,7 +293,9 @@ export default function StripeShowcaseSection({
               {/* Stage 3: Draft Orchestration */}
               <div className={`stripe-stage-pane ${activeStep === 3 ? 'is-visible' : ''}`} aria-hidden={activeStep !== 3}>
                 <div className="stripe-stage-kicker">我的云端志愿草案队列</div>
-                {favorites.length === 0 ? (
+                {favoritesSummary.message ? (
+                  <div className="stripe-stage-empty" role="status">{favoritesSummary.message}</div>
+                ) : favoritesSummary.count === 0 ? (
                   <div className="stripe-stage-empty">
                     <p>当前尚未添加专业组。在下方推荐卡片点击 <strong>☆</strong> 即可加入志愿草案，支持拖拽排序与一键导出。</p>
                     <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onJumpToResults}>
@@ -313,7 +316,7 @@ export default function StripeShowcaseSection({
                       ))}
                     </div>
                     <button type="button" className="stripe-cta-primary stripe-cta-sm" onClick={onOpenFavorites}>
-                      <span>打开完整志愿清单 ({favorites.length})</span>
+                      <span>打开完整志愿清单 ({favoritesSummary.count})</span>
                       <HoverArrow />
                     </button>
                   </>

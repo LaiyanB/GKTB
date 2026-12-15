@@ -48,6 +48,8 @@ function formatDateCompact(date = new Date()) {
 export default function FavoritesPage({
   favorites = [],
   follows = [],
+  favoritesSummary,
+  onRetry,
   isLoggedIn,
   canExport = true,
   isGuest,
@@ -210,6 +212,17 @@ export default function FavoritesPage({
     setOverIndex(null)
   }, [])
 
+  if (favoritesSummary?.message) {
+    return (
+      <section className="fav-page">
+        <div className="fav-empty" role="status">
+          <h3>{favoritesSummary.message}</h3>
+          {onRetry && <button type="button" className="stripe-cta-secondary" onClick={onRetry}>重试</button>}
+        </div>
+      </section>
+    )
+  }
+
   const schools = follows.filter(item => item.kind === 'school')
   const legacy = follows.filter(item => item.kind === 'major')
   const followList = (
@@ -276,7 +289,7 @@ export default function FavoritesPage({
           <div className="fav-wb-capacity">
             <div className="fav-wb-count-row">
               <span className={'fav-wb-count' + (isOverLimit ? ' over' : '')}>
-                已选专业组 <strong className="tabular-nums">{audit.total}</strong> / {MAX_VOLUNTEERS}
+                已选专业组 <strong className="tabular-nums">{favoritesSummary?.count ?? audit.total}</strong> / {MAX_VOLUNTEERS}
                 {' · '}可分档 {audit.tieredCount} · 关注 {schools.length} 所
               </span>
               <div className="fav-wb-tier-pills tabular-nums">

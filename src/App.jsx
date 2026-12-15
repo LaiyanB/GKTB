@@ -8,6 +8,7 @@ import { recommendationState } from './utils/recommendationState.js'
 import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import {
   buildFavoriteKey,
+  getFavoritesSummary,
   isSameFavorite,
   normalizeFavoriteEntry
 } from './utils/favoritesSync'
@@ -241,6 +242,11 @@ export default function App() {
 
   const mobileTabIndicator = useSlidingIndicator(mobileTabsRef, activeTab, [counts.chong, counts.wen, counts.bao])
 
+  const favoritesStatus = status === 'loading'
+    ? 'loading'
+    : (status === 'offline' ? (favorites.length ? 'cached' : 'error') : 'ready')
+  const favoritesSummary = getFavoritesSummary(favoritesStatus, volunteers)
+
   function toggleFavorite(item) {
     var normalized = normalizeFavoriteEntry(item, { targetYear })
     if (!normalized) return
@@ -250,6 +256,8 @@ export default function App() {
       return [...current, normalized]
     })
   }
+
+  const handleFavorite = favoritesSummary.message ? undefined : toggleFavorite
 
   function removeFavorite(target, majorName) {
     setFavorites((current) => current.filter(function (item) {
@@ -460,6 +468,7 @@ export default function App() {
       )}
       <Sidebar
         favorites={volunteers}
+        favoritesSummary={favoritesSummary}
         followCount={follows.filter(f => f.kind === 'school').length}
         onRemoveFavorite={removeFavorite}
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
@@ -494,8 +503,12 @@ export default function App() {
       />
 
       <div className="workspace-shell">
+        {favoritesStatus === 'cached' && (
+          <p role="status">云端收藏加载失败，当前显示本地缓存，修改暂不会保存。</p>
+        )}
         <StripeTopNav
           favoritesCount={volunteers.length}
+          favoritesSummary={favoritesSummary}
           counts={counts}
           dataStatus={offline.status}
           subject={subject}
@@ -552,6 +565,8 @@ export default function App() {
               <FavoritesPage
                 favorites={currentVolunteers}
                 follows={follows}
+                favoritesSummary={favoritesSummary}
+                onRetry={favoritesStatus === 'error' ? () => controller.current?.retry?.() : undefined}
                 isLoggedIn={Boolean(user)}
                 canExport={canExport}
                 onRequestLogin={handleRequestLogin}
@@ -561,7 +576,7 @@ export default function App() {
                 onClear={clearFavorites}
                 onSort={sortFavorites}
                 onSelectSchool={handleSelectSchool}
-                onFavorite={toggleFavorite}
+                onFavorite={handleFavorite}
                 isFavorited={isFavorited}
                 targetYear={targetYear}
               />
@@ -570,7 +585,7 @@ export default function App() {
                 <SchoolSearch
                   schools={schools}
                   onSelectSchool={setDetailSchool}
-                  onFavorite={toggleFavorite}
+                  onFavorite={handleFavorite}
                   isFavorited={isFavorited}
                 />
                 <section className="detail-card" ref={detailRef}>
@@ -694,7 +709,7 @@ export default function App() {
                 <SchoolSearch
                   schools={schools}
                   onSelectSchool={setDetailSchool}
-                  onFavorite={toggleFavorite}
+                  onFavorite={handleFavorite}
                   isFavorited={isFavorited}
                 />
 
@@ -759,15 +774,15 @@ export default function App() {
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
                   {counts.total > 0 && <div className="result-grid">
                     <div className="desktop-columns">
-                      <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
-                      <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />
+                      <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
+                      <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
+                      <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />
                     </div>
 
                     <div className="mobile-column">
-                      {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
-                      {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={toggleFavorite} isFavorited={isFavorited} />}
+                      {activeTab === '冲' && <ResultColumn title="冲" items={grouped.冲} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
+                      {activeTab === '稳' && <ResultColumn title="稳" items={grouped.稳} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
+                      {activeTab === '保' && <ResultColumn title="保" items={grouped.保} onSelectSchool={handleSelectSchool} onFavorite={handleFavorite} isFavorited={isFavorited} />}
                     </div>
                   </div>}
                 </section>
@@ -789,6 +804,7 @@ export default function App() {
                   grouped={grouped}
                   statusLabel={counts.label}
                   favorites={volunteers}
+                  favoritesSummary={favoritesSummary}
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}
                   onJumpToResults={() => handleJumpToSection('results')}
