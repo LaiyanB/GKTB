@@ -1,8 +1,9 @@
 import { useRef, useCallback } from 'react'
 import { Bookmark, X } from 'lucide-react'
-import { candidateCounts, cityOptions, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
+import { candidateCounts, ELECTIVE_OPTIONS, majorPlaceholder, subjectLabels } from '../data'
 import { DEFAULT_TARGET_YEAR, formatNumber } from '../utils/predict'
 import { HoverArrow, RollingNumber, useSlidingIndicator } from './StripePrimitives'
+import CityFilter from './CityFilter'
 
 export default function Sidebar(props) {
   var touchStartX = useRef(0)
@@ -164,9 +165,7 @@ export default function Sidebar(props) {
           <div className="panel-title"><span>02</span><h2>多维筛选</h2></div>
 
           <label>目标城市</label>
-          <select value={props.city} onChange={(event) => props.setCity(event.target.value)}>
-            {cityOptions.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <CityFilter cityIndex={props.cityIndex} value={props.cityFilter} onChange={props.setCityFilter} />
 
           <label>专业方向</label>
           <div className="major-input-wrap">

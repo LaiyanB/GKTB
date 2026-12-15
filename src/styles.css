@@ -938,6 +938,213 @@ input:focus, select:focus {
 }
 .major-clear-btn:hover { color: var(--ink); }
 
+/* 目标城市：从院校及校区数据动态生成的省市可搜索多选 */
+.city-filter {
+  position: relative;
+}
+.city-filter-trigger {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 0 9px;
+  text-align: left;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.city-filter-trigger:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.city-filter-trigger.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.city-filter-trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.city-filter-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform var(--dur-fast) ease;
+}
+.city-filter-chevron.is-open {
+  transform: rotate(180deg);
+}
+.city-filter-range {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted-light);
+}
+.city-filter-uncovered {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--coral);
+}
+.city-filter-panel {
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.city-filter-search {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--muted-light);
+}
+.city-filter-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+.city-filter-search input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+}
+.city-filter-search-clear {
+  border: none;
+  background: none;
+  padding: 2px;
+  color: var(--muted-light);
+  display: grid;
+  place-items: center;
+}
+.city-filter-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.city-filter-preset {
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 2px 7px;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.city-filter-preset span {
+  color: var(--muted-light);
+  font-size: 10px;
+}
+.city-filter-preset.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.city-filter-clear-all {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  color: var(--muted-light);
+  font-size: 10.5px;
+  text-decoration: underline;
+}
+.city-filter-list {
+  max-height: 280px;
+  margin-top: 6px;
+  padding-right: 2px;
+  border-top: 1px solid var(--hairline);
+  overflow-y: auto;
+}
+.city-filter-group {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--hairline-dashed);
+}
+.city-filter-group:last-child { border-bottom: none; }
+.city-filter-province,
+.city-filter-city {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  margin: 0 !important;
+  padding: 3px 2px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500 !important;
+  color: var(--ink-2) !important;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.city-filter-province:hover,
+.city-filter-city:hover { background: var(--surface-hover); }
+.city-filter-province { font-weight: 650 !important; }
+.city-filter-province input,
+.city-filter-city input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.city-filter-province-name { flex: 1; min-width: 0; }
+.city-filter-city-name { flex: 1; min-width: 0; }
+.city-filter-cities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 4px;
+  padding-left: 10px;
+}
+.city-filter-city.is-checked { color: var(--accent) !important; }
+.city-filter-count {
+  flex: 0 0 auto;
+  color: var(--muted-light);
+  font-size: 9.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.city-filter-campus {
+  flex: 0 0 auto;
+  color: var(--muted-light);
+  font-size: 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.city-filter-empty {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--coral-soft);
+  color: var(--coral);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.city-filter-range-panel {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+
 .checks {
   margin-top: 10px;
   display: grid;

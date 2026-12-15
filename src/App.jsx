@@ -5,6 +5,7 @@ import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { adaptAdmissions } from './utils/adaptAdmissions'
+import { buildCityFilterIndex, getUncoveredCities, matchesCitySelection } from './utils/cityFilter'
 import {
   buildFavoriteKey,
   isSameFavorite,
@@ -41,7 +42,7 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [candidate, setCandidate] = useState(initialCandidate)
   const { subject, score } = candidate
-  const [city, setCity] = useState('不限')
+  const [cityFilter, setCityFilter] = useState([])
   const [major, setMajor] = useState('')
   const [publicOnly, setPublicOnly] = useState(false)
   const [noCoop, setNoCoop] = useState(true)
@@ -250,13 +251,22 @@ export default function App() {
     return adaptAdmissions(offline.records)
   }, [offline.status, offline.records])
 
+  const cityIndex = useMemo(
+    () => buildCityFilterIndex(sourceRecords, { subject }),
+    [sourceRecords, subject]
+  )
+  const uncoveredCities = useMemo(
+    () => getUncoveredCities(cityIndex, cityFilter),
+    [cityIndex, cityFilter]
+  )
+
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
     return sourceRecords
       .filter((item) => item.isCurrentActive !== false)
       .filter((item) => item.subject === subject)
-      .filter((item) => city === '不限' || item.city === city)
+      .filter((item) => matchesCitySelection(item, cityFilter))
       .filter((item) => !major || item.direction.includes(major) || item.major.includes(major))
       .filter((item) => matchesElectives(item.requirement, electives))
       .filter((item) => !publicOnly || item.type === '公办')
@@ -267,7 +277,7 @@ export default function App() {
       .map((item) => ({ ...item, ...forecastRecord(item, targetYear) }))
       .map((item) => ({ ...item, ...classifyRecord(rank, item.predictedRank, toScore) }))
       .sort((a, b) => (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity))
-  }, [sourceRecords, subject, city, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
+  }, [sourceRecords, subject, cityFilter, major, electives, publicOnly, noCoop, only985, only211, onlyDoubleFirstClass, rank, rankToScoreFor])
 
   const deduped = useMemo(function () {
     // 每所院校只保留一个代表专业（见 pickSchoolRepresentative），
@@ -453,24 +463,24 @@ export default function App() {
       setOnly211(true)
       setOnlyDoubleFirstClass(false)
       setOnly985(false)
-      setCity('不限')
+      setCityFilter([])
       setMajor('')
     } else if (preset === 'guangzhou') {
-      setCity('广州')
+      setCityFilter(['广州'])
       setPublicOnly(true)
       setNoCoop(true)
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
     } else if (preset === 'shenzhen') {
-      setCity('深圳')
+      setCityFilter(['深圳'])
       setOnly985(false)
       setOnly211(false)
       setOnlyDoubleFirstClass(false)
     } else if (preset === 'cs_ai') {
       setMajor('计算机')
     } else if (preset === 'reset') {
-      setCity('不限')
+      setCityFilter([])
       setMajor('')
       setPublicOnly(false)
       setNoCoop(true)
@@ -575,8 +585,9 @@ export default function App() {
         setScore={score => updateCandidate({ score })}
         rank={input}
         setRank={manualRank => updateCandidate({ manualRank })}
-        city={city}
-        setCity={setCity}
+        cityFilter={cityFilter}
+        setCityFilter={setCityFilter}
+        cityIndex={cityIndex}
         major={major}
         setMajor={setMajor}
         publicOnly={publicOnly}
@@ -816,6 +827,14 @@ export default function App() {
                     </div>
                   )}
 
+                  {offline.status === 'ready' && uncoveredCities.length > 0 && (
+                    <div className="empty-state-box" role="status" style={{ marginBottom: '16px' }}>
+                      <p className="empty-text">
+                        无覆盖：当前科类暂无「{uncoveredCities.join('、')}」的院校数据（当前覆盖 {cityIndex.totalCities} 个地市 · {cityIndex.totalSchools} 所院校）。请改选有覆盖的城市或切换科类。
+                      </p>
+                    </div>
+                  )}
+
                   <p className="rank-auto-hint" role="status">{!rank && '请先填写有效位次。'}{hint}</p>
                   {rank && offline.status === 'ready' && <div className="result-grid">
                     <div className="desktop-columns">
@@ -838,7 +857,7 @@ export default function App() {
                   subject={subject}
                   score={score}
                   rank={rank}
-                  city={city}
+                  city={cityFilter}
                   major={major}
                   electives={electives}
                   publicOnly={publicOnly}
