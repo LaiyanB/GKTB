@@ -3480,6 +3480,151 @@ tr:last-child td { border-bottom: none; }
 .reorder-btn:disabled { opacity: 0.35; cursor: default; }
 
 /* ==========================================================================
+   12.1 当前科类标注与顶部「已生效筛选」一键取消标签
+   ========================================================================== */
+
+.active-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.active-filter-subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(83, 58, 253, 0.22);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.active-filter-subject.is-default {
+  border-color: rgba(217, 119, 6, 0.32);
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.active-filter-subject-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.active-filter-subject-value {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.active-filter-subject-badge {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--amber);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.active-filter-subject-hint {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.active-filter-subject-switch {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.active-filter-subject-switch:hover { background: var(--accent); color: #ffffff; }
+
+.active-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.active-filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.active-filter-empty { font-size: 12px; color: var(--muted-light); }
+.active-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border: 1px solid rgba(83, 58, 253, 0.25);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.active-filter-chip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.active-filter-chip-close:hover { background: rgba(83, 58, 253, 0.16); }
+.active-filter-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.active-filter-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+.subject-current-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.subject-switch-hint {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .active-filter-subject { padding: 8px 10px; }
+  .active-filter-subject-value { font-size: 18px; }
+  .active-filter-subject-switch { margin-left: 0; }
+}
+
+/* ==========================================================================
    13. Responsive Breakpoints (Desktop -> Tablet -> Mobile)
    ========================================================================== */
 
