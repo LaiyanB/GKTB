@@ -28,6 +28,7 @@ import { getActiveFilterLabels, getRecommendationEmptyState } from './utils/empt
 import { useScoreSegments } from './hooks/useScoreSegments'
 import { buildActiveFilterChips, clearActiveFilter as clearFilterState, DEFAULT_FILTERS } from './utils/activeFilters'
 import Login from './components/Login'
+import GuestVolunteerPreview from './components/GuestVolunteerPreview'
 import Sidebar from './components/Sidebar'
 import MobileCandidateCard from './components/MobileCandidateCard'
 import ResultColumn from './components/ResultColumn'
@@ -64,6 +65,9 @@ const draftMessages = {
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
+  const [guestMode, setGuestMode] = useState(false)
+  const [guestPresetId, setGuestPresetId] = useState('physics-580')
+  const [loginReason, setLoginReason] = useState(null)
   const targetYear = DEFAULT_TARGET_YEAR
   const controller = useRef(null)
   const [draft, setDraft] = useState(emptyDraft)
@@ -124,6 +128,10 @@ export default function App() {
       controller.current?.dispose()
       setUser(session?.user ?? null)
       setLoggedIn(Boolean(uid))
+      if (uid) {
+        setGuestMode(false)
+        setLoginReason(null)
+      }
       setLoginModal({ open: false, notice: '' })
       controller.current = createApplicationDraft({
         client: supabase, storage, uid, targetYear, guest,
@@ -170,7 +178,7 @@ export default function App() {
     return function () { window.removeEventListener('keydown', onKeyDown) }
   }, [])
 
-  const offline = useOfflineAdmissions()
+  const offline = useOfflineAdmissions(loggedIn)
   const dataReady = offline.status === 'ready'
   const { reference, status: segStatus, reload: reloadSegments } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => controller.current.setCandidate(editCandidate(candidate, patch, reference.exact))
@@ -664,7 +672,36 @@ export default function App() {
     estimateBy: estimateBy || null
   }), [subject, summaryScore, rank, estimateBy])
 
-  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />
+  if (!loggedIn) {
+    if (guestMode) {
+      return (
+        <GuestVolunteerPreview
+          targetYear={targetYear}
+          presetId={guestPresetId}
+          onPresetChange={setGuestPresetId}
+          onRequestLogin={(action) => {
+            setLoginReason(action || null)
+            setGuestMode(false)
+          }}
+        />
+      )
+    }
+
+    return (
+      <Login
+        loginReason={loginReason}
+        onLogin={() => {
+          setLoginReason(null)
+          setGuestMode(false)
+          setLoggedIn(true)
+        }}
+        onEnterGuestPreview={() => {
+          setLoginReason(null)
+          setGuestMode(true)
+        }}
+      />
+    )
+  }
 
   const subjectCounts = candidateCounts[subject] || {}
   const targetCandidateCount = subjectCounts[targetYear] ?? null

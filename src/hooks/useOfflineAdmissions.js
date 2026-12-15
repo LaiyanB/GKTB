@@ -2,16 +2,22 @@ import { useCallback, useEffect, useState } from 'react'
 import snapshotUrl from '../admissions.bin?url'
 import { loadAdmissions } from '../utils/loadAdmissions.js'
 
+const idle = { status: 'idle', records: [], error: '' }
 const loading = { status: 'loading', records: [], error: '' }
 
-export function useOfflineAdmissions() {
-  const [state, setState] = useState(loading)
+export function useOfflineAdmissions(enabled = true) {
+  const [state, setState] = useState(enabled ? loading : idle)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (!enabled) {
+      setState(idle)
+      return undefined
+    }
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 20000)
     let active = true
+    setState(loading)
 
     loadAdmissions(snapshotUrl, controller.signal, attempt > 0)
       .then(records => {
@@ -29,7 +35,7 @@ export function useOfflineAdmissions() {
       clearTimeout(timeout)
       controller.abort()
     }
-  }, [attempt])
+  }, [attempt, enabled])
 
   const retry = useCallback(() => {
     setState(loading)
