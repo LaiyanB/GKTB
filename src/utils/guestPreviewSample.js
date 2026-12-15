@@ -27,7 +27,7 @@ export const GUEST_PREVIEW_DISCLOSURE = {
       rangeLabel: `${SCORE_TIER_THRESHOLDS.safeMin + 1} ~ +${SCORE_TIER_THRESHOLDS.stableMax} 分`,
       probLabel: '约 34%–82%',
       risk: '风险中等',
-      desc: '院校预测等效分与考生高度接近，为核心稳妥匹配区间'
+      desc: '院校预测等效分与考生接近，属基于历年位次估算的相对稳妥参考区间'
     },
     {
       level: '保',
