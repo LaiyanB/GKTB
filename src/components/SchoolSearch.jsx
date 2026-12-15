@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
 import { Search, X } from 'lucide-react'
 import { DEFAULT_TARGET_YEAR, formatNumber, forecastSchool } from '../utils/predict'
-import { HoverArrow, useSlidingIndicator } from './StripePrimitives'
+import { HoverArrow } from './StripePrimitives'
 
-const SUBJECT_LABELS = { physics: '物理类', history: '历史类' }
 
 function SchoolBadges({ school }) {
   const tags = []
@@ -19,7 +18,7 @@ function SchoolBadges({ school }) {
 }
 
 /* ── Stripe-styled animated SVG rank chart ── */
-function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEAR }) {
+export function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEAR }) {
   const prediction = useMemo(() => forecastSchool(subjectData, subject, targetYear), [subjectData, subject, targetYear])
   const [step, setStep] = useState(0)
   const [showPrediction, setShowPrediction] = useState(false)
@@ -263,151 +262,13 @@ function SchoolRankChart({ subjectData, subject, targetYear = DEFAULT_TARGET_YEA
   )
 }
 
-/* ── school detail panel ── */
-function SchoolDetail({ school, majors, targetYear = DEFAULT_TARGET_YEAR }) {
-  var majorList = majors || []
-
-  var availableSubjects = useMemo(function () {
-    var set = new Set()
-    for (var i = 0; i < majorList.length; i++) { set.add(majorList[i].subject) }
-    return [...set].sort()
-  }, [majorList])
-
-  var [activeSubject, setActiveSubject] = useState(
-    availableSubjects.indexOf('physics') !== -1 ? 'physics' : (availableSubjects[0] || 'physics')
-  )
-  var tabsRef = useRef(null)
-  var tabIndicator = useSlidingIndicator(tabsRef, activeSubject, [availableSubjects.join(',')])
-
-  useEffect(function () {
-    if (availableSubjects.length > 0) {
-      setActiveSubject(availableSubjects.indexOf('physics') !== -1 ? 'physics' : availableSubjects[0])
-    }
-  }, [availableSubjects.join(',')])
-
-  var filteredMajors = useMemo(function () {
-    return majorList.filter(function (m) { return m.subject === activeSubject })
-  }, [majorList, activeSubject])
-
-  var years = useMemo(function () {
-    var yearSet = new Set()
-    filteredMajors.forEach(function (m) {
-      Object.keys(m.ranks || {}).forEach(function (y) {
-        if (Number(y) < targetYear) yearSet.add(Number(y))
-      })
-    })
-    var list = [...yearSet].filter(Boolean).sort(function (a, b) { return b - a }).slice(0, 4).map(String)
-    return list.length > 0 ? list : ['2024', '2023', '2022', '2021']
-  }, [filteredMajors, targetYear])
-  const hasCurrent = filteredMajors.some(m => m.isCurrentActive)
-  var [expandedMajor, setExpandedMajor] = useState(null)
-
-  return (
-    <div className="sch-detail">
-      <div className="sch-detail-head">
-        <div>
-          <h4>{school.school}</h4>
-          <p className="sch-meta">
-            {school.province}{school.city ? ' · ' + school.city : ''}
-          </p>
-          <SchoolBadges school={school} />
-        </div>
-      </div>
-
-      {availableSubjects.length > 1 && (
-        <div className="sch-tabs" ref={tabsRef}>
-          <div className="sch-tabs-indicator" style={tabIndicator} aria-hidden="true" />
-          {availableSubjects.map(function (subj) {
-            return (
-              <button
-                key={subj}
-                type="button"
-                data-active={subj === activeSubject ? 'true' : 'false'}
-                className={'sch-tab' + (subj === activeSubject ? ' active' : '')}
-                onClick={function () { setActiveSubject(subj) }}
-              >
-                {SUBJECT_LABELS[subj]}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {filteredMajors.length > 0 && !hasCurrent && (
-        <p className="sch-empty">该科类仅有历史记录，当前招生资格未确认，不参与预测与分档。</p>
-      )}
-      {hasCurrent && school.subjects && school.subjects[activeSubject] && (
-        <SchoolRankChart subjectData={school.subjects[activeSubject]} subject={activeSubject} targetYear={targetYear} />
-      )}
-
-      {filteredMajors.length === 0 && (
-        <p className="sch-empty">暂无{SUBJECT_LABELS[activeSubject]}专业数据</p>
-      )}
-
-      {filteredMajors.length > 0 && (
-        <div className="sch-majors-table-wrap">
-          <p className="sch-section-label">各专业历年投档排位（点击当前专业可展开趋势图，预测基于现有历史数据估算）</p>
-          <table className="sch-table sch-majors-table">
-            <thead>
-              <tr>
-                <th>专业</th>
-                {years.map(function (y) { return <th key={y}>{y} 分数 / 排位</th> })}
-                <th>{targetYear} 预测</th>
-                <th>分层</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredMajors.map(function (m) {
-                var majorSubjectData = {}
-                Object.keys(m.ranks || {}).forEach(function (y) { majorSubjectData[y] = { min_rank: m.ranks[y] } })
-                var isExpanded = m.isCurrentActive && expandedMajor === m.id
-                return (
-                  <React.Fragment key={m.id}>
-                    <tr
-                      onClick={m.isCurrentActive ? () => setExpandedMajor(isExpanded ? null : m.id) : undefined}
-                      className={m.isCurrentActive ? 'clickable-row' + (isExpanded ? ' major-row-expanded' : '') : ''}
-                    >
-                      <td className="major-name-cell">
-                        {!m.isCurrentActive && <strong>仅历史（截至 {m.latestYear}） · </strong>}
-                        {m.campus ? `[${m.campus}] ` : ''}{m.group ? `${m.group}组 · ` : ''}{m.major}
-                      </td>
-                      {years.map(function (y) {
-                        var r = m.ranks[y]
-                        var s = m.scores && m.scores[y]
-                        return <td key={y} className="tabular-nums">{r ? (s ? s + ' / ' + formatNumber(r) : formatNumber(r)) : (s || '-')}</td>
-                      })}
-                      <td className="tabular-nums"><strong>{m.predictedRank != null ? formatNumber(m.predictedRank) : '无预测'}</strong></td>
-                      <td>
-                        {m.level
-                          ? <span className={'badge ' + m.level} title={m.level === '险' ? '超出冲刺范围，录取可能性极低' : m.level === '垫' ? '远低于你的位次，分数浪费较多' : undefined}>{m.level}</span>
-                          : <span>{m.isCurrentActive ? '未分档' : '仅历史'}</span>}
-                      </td>
-                    </tr>
-                    {isExpanded && (
-                      <tr className="major-chart-row">
-                        <td colSpan={years.length + 3} style={{ padding: 0 }}>
-                          <SchoolRankChart subjectData={majorSubjectData} subject={m.subject} targetYear={targetYear} />
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
-}
-
-export { SchoolBadges, SchoolDetail }
+export { SchoolBadges }
 
 function latestSubjectLine(subjectObj) {
   if (!subjectObj) return null
   var years = Object.keys(subjectObj).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
   if (years.length === 0) return null
-  return subjectObj[String(years[0])]
+  return { ...subjectObj[String(years[0])], year: years[0] }
 }
 
 function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
@@ -444,11 +305,12 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
         <SchoolBadges school={school} />
       </div>
       <div className="sch-result-lines tabular-nums">
+        {(physicsData || historyData) && <span>本科批 · 各科类专业最低分及对应排位（含特殊项目）</span>}
         {hasPhy && physicsData && (
-          <span className="sch-line">物理 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
+          <span className="sch-line">{physicsData.year} 物理类 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
         )}
         {hasHis && historyData && (
-          <span className="sch-line">历史 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
+          <span className="sch-line">{historyData.year} 历史类 {historyData.min_score || '-'}分 / {historyData.min_rank ? formatNumber(historyData.min_rank) : '-'}名</span>
         )}
       </div>
     </div>

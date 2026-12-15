@@ -36,3 +36,49 @@ export function validateCoverage(rows) {
     }
   }
 }
+const PAGE_SIZE = 1000
+
+export function latestMajorYear(subject) {
+  return Math.max(...Object.keys(expectedCounts[subject]))
+}
+
+export async function loadAdmissionPages(client, signal, filters = {}) {
+  const rows = []
+  let total
+  let offset = 0
+  let lastId = -Infinity
+  do {
+    const query = client.from('schools').select('*', { count: 'exact' })
+    for (const [column, value] of Object.entries(filters)) query.eq(column, value)
+    const { data, count, error } = await query
+      .order('id', { ascending: true })
+      .range(offset, offset + PAGE_SIZE - 1)
+      .abortSignal(signal)
+    if (error) throw error
+    if (!Number.isSafeInteger(count) || count < 0 || (total !== undefined && count !== total)) {
+      throw new Error('无法确认录取记录总数或加载期间总数发生变化')
+    }
+    total = count
+    if (!Array.isArray(data) || data.length !== Math.min(PAGE_SIZE, total - offset)) {
+      throw new Error('录取数据分页被截断，请检查服务端行数上限')
+    }
+    for (const row of data) {
+      const id = Number(row?.id)
+      if (row?.id == null || !Number.isSafeInteger(id) || id <= lastId) {
+        throw new Error('录取记录编号缺失、重复或乱序')
+      }
+      lastId = id
+      rows.push(row)
+    }
+    offset += data.length
+  } while (offset < total)
+
+  return rows
+}
+
+export async function loadAdmissions(client, signal) {
+  const rows = await loadAdmissionPages(client, signal)
+  const majors = rows.filter(isUndergraduateMajor)
+  if (rows.length > 0) validateCoverage(majors)
+  return majors
+}

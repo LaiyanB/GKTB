@@ -22,7 +22,8 @@ import Sidebar from './components/Sidebar'
 import ResultColumn from './components/ResultColumn'
 import InfoTooltip from './components/InfoTooltip'
 import FavoritesPage from './components/FavoritesPage'
-import SchoolSearch, { SchoolDetail } from './components/SchoolSearch'
+import SchoolSearch from './components/SchoolSearch'
+import SchoolDetail from './components/SchoolDetail'
 import StripeTopNav from './components/StripeTopNav'
 import StripeGradientCanvas from './components/StripeGradientCanvas'
 import StripeShowcaseSection from './components/StripeShowcaseSection'
@@ -382,34 +383,8 @@ export default function App() {
   }
 
   function handleSelectSchool(schoolName) {
-    var school = schoolMap.get(schoolName)
     setShowFavorites(false)
-    if (school) {
-      setDetailSchool({ ...school, _name: schoolName })
-    } else {
-      // Fallback when offline summary hasn't loaded a record
-      var matched = sourceRecords.find(function (r) {
-        return (r.displaySchool || r.school) === schoolName
-      })
-      if (matched) {
-        var displayName = matched.displaySchool || matched.school
-        setDetailSchool({
-          school: displayName,
-          _name: displayName,
-          province: matched.province || '',
-          city: matched.city || '',
-          is_985: matched.is985,
-          is_211: matched.is211,
-          is_double_first_class: matched.isDoubleFirstClass,
-          subjects: {
-            [matched.subject]: Object.keys(matched.ranks || {}).reduce(function (acc, yr) {
-              acc[yr] = { min_rank: matched.ranks[yr], min_score: matched.scores && matched.scores[yr] }
-              return acc
-            }, {})
-          }
-        })
-      }
-    }
+    setDetailSchool(schoolMap.get(schoolName) || { school: schoolName })
   }
 
   const handleGoHome = useCallback(() => {
@@ -489,40 +464,6 @@ export default function App() {
       }
     }, 40)
   }, [])
-
-  var detailMajors = useMemo(function () {
-    if (!detailSchool || !detailSchool._name) return []
-    var name = detailSchool._name
-    var finalPool = sourceRecords.filter(r => (r.displaySchool || r.school) === name)
-    var out = []
-    for (var i = 0; i < finalPool.length; i++) {
-      var r = finalPool[i]
-      var f = forecastRecord(r, targetYear)
-      var eligible = r.isCurrentActive && r.subject === subject && matchesElectives(r.requirement, electives)
-      var c = eligible ? classifyRecord(rank, f.predictedRank, rankToScoreFor(r.subject)) : { level: null }
-      out.push({
-        id: r.id,
-        isCurrentActive: r.isCurrentActive,
-        latestYear: r.latestYear,
-        subject: r.subject,
-        campus: r.campus || '',
-        group: r.group,
-        requirement: r.requirement || '',
-        major: r.major,
-        direction: r.direction,
-        ranks: { ...(r.ranks || {}) },
-        scores: { ...(r.scores || {}) },
-        predictedRank: f.predictedRank,
-        hasPrediction: f.hasPrediction,
-        predictedRate: f.predictedRate,
-        level: c.level
-      })
-    }
-    return out.sort(function (a, b) {
-      if (a.subject !== b.subject) return a.subject === 'physics' ? -1 : 1
-      return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
-    })
-  }, [detailSchool, sourceRecords, rank, rankToScoreFor, subject, electives])
 
   const handleRequestLogin = useCallback((reasonMessage) => {
     setLoginModal({
@@ -655,7 +596,7 @@ export default function App() {
               <>
                 <SchoolSearch
                   schools={schools}
-                  onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
+                  onSelectSchool={setDetailSchool}
                   onFavorite={toggleFavorite}
                   isFavorited={isFavorited}
                 />
@@ -667,7 +608,15 @@ export default function App() {
                     </div>
                   </div>
                   <p className="rank-auto-hint">{hint}</p>
-                  <SchoolDetail school={detailSchool} majors={detailMajors} targetYear={targetYear} onClose={function () { setDetailSchool(null) }} />
+                  <SchoolDetail
+                    key={detailSchool.school + ':' + subject}
+                    school={schoolMap[detailSchool.school] || detailSchool}
+                    subject={subject}
+                    targetYear={targetYear}
+                    rank={rank}
+                    rankToScore={rankToScoreFor(subject)}
+                    electives={electives}
+                  />
                 </section>
               </>
             ) : (
@@ -766,7 +715,7 @@ export default function App() {
                 {/* Quick Command-style School Search */}
                 <SchoolSearch
                   schools={schools}
-                  onSelectSchool={function (schoolObj) { setDetailSchool({ ...schoolObj, _name: schoolObj.school }) }}
+                  onSelectSchool={setDetailSchool}
                   onFavorite={toggleFavorite}
                   isFavorited={isFavorited}
                 />

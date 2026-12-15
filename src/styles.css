@@ -3014,33 +3014,63 @@ input:focus, select:focus {
   color: var(--muted);
 }
 
-.sch-tabs {
-  position: relative;
-  display: inline-flex;
-  gap: 4px;
-  margin: 14px 0 8px;
-  border-bottom: 1px solid var(--hairline);
-  width: 100%;
+.sch-skeleton {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
 }
-.sch-tabs-indicator {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
+.sch-skeleton div {
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.sch-skeleton div:first-child { width: 42%; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sch-skeleton { animation: sch-pulse 1s ease-in-out infinite alternate; }
+}
+@keyframes sch-pulse { to { opacity: 0.4; } }
+
+.sch-retry {
   background: var(--accent);
-  transition: transform 240ms var(--ease-stripe), width 240ms var(--ease-stripe);
+  color: white;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
 }
-.sch-tab {
-  padding: 10px 18px;
-  background: none;
-  border: none;
-  font-size: 13.5px;
+.sch-majors-table-wrap .sch-table { white-space: nowrap; }
+.sch-majors-table-wrap .sch-group {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+.sch-table .major-name-cell {
+  min-width: 190px;
+  max-width: 300px;
+  white-space: normal;
+}
+.major-name-cell button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   font-weight: 600;
-  color: var(--muted);
-  transition: color var(--dur-fast) ease;
+  text-align: left;
+  color: var(--accent);
 }
-.sch-tab:hover { color: var(--ink); }
-.sch-tab.active { color: var(--accent); }
+.sch-table small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sch-history {
+  display: grid;
+  gap: 12px;
+  white-space: normal;
+  line-height: 1.7;
+  max-width: min(720px, 70vw);
+  overflow-wrap: anywhere;
+}
 
 .chart-wrap {
   margin-top: 16px;
