@@ -39,6 +39,7 @@ export default function StripeTopNav({
   subject,
   score,
   rank,
+  estimateBy,
   onOpenFavorites,
   onGoHome,
   onSelectSchool,
@@ -182,11 +183,12 @@ export default function StripeTopNav({
           </div>
 
           <div className="stripe-topnav-right">
-            <div className="stripe-nav-telemetry" title="当前考生排位">
+            <div className="stripe-nav-telemetry" title={estimateBy === 'rank' ? '当前考生排位（按位次估算）' : '当前考生排位'}>
               <span className="stripe-live-dot" />
               <span>{subject === 'physics' ? '物理' : '历史'} · {score || '—'}分</span>
               <span className="stripe-nav-telemetry-sep">/</span>
               <strong className="tabular-nums">{rank ? rank.toLocaleString('zh-CN') + ' 名' : '—'}</strong>
+              {estimateBy === 'rank' && <span className="stripe-nav-telemetry-basis">按位次估算</span>}
             </div>
 
             <button

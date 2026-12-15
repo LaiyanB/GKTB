@@ -501,6 +501,7 @@ export default function FavoritesPage({
             <span>科类：{candidateSummary?.subjectLabel || '—'}</span>
             <span>分数：{candidateSummary?.score ? `${candidateSummary.score} 分` : '—'}</span>
             <span>全省排位：{candidateSummary?.rank ? formatNumber(candidateSummary.rank) : '—'}</span>
+            <span>估算依据：{candidateSummary?.estimateBy === 'rank' ? '按位次估算' : candidateSummary?.estimateBy === 'score' ? '按分数估算' : '—'}</span>
             <span>志愿数量：{safeFavorites.length} / {MAX_VOLUNTEERS}</span>
             <span>导出日期：{printDate}</span>
           </div>
