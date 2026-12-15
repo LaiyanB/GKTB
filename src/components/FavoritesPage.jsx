@@ -55,6 +55,7 @@ function formatDateCompact(date = new Date()) {
 export default function FavoritesPage({
   favorites = [],
   isLoggedIn,
+  canExport = true,
   isGuest,
   onRequestLogin,
   candidateSummary = null,
@@ -126,19 +127,22 @@ export default function FavoritesPage({
     }
   }, [])
 
-  const requireLogin = useCallback(() => {
-    if (effectiveLoggedIn) return true
+  const allowExport = useCallback(() => {
+    if (effectiveLoggedIn) {
+      if (!canExport) showToast('请等待志愿清单保存成功后再导出')
+      return canExport
+    }
     if (onRequestLogin) {
       onRequestLogin(LOGIN_UNLOCK_MESSAGE)
     } else {
       showToast('请先登录后使用该功能')
     }
     return false
-  }, [effectiveLoggedIn, onRequestLogin, showToast])
+  }, [effectiveLoggedIn, canExport, onRequestLogin, showToast])
 
   const handleCopyList = useCallback(() => {
     setExportOpen(false)
-    if (!requireLogin()) return
+    if (!allowExport()) return
     const text = safeFavorites.map(function (f, i) {
       const name = f.displaySchool || f.school
       const detail = f.kind === 'school'
@@ -150,11 +154,11 @@ export default function FavoritesPage({
       function () { showToast(`已复制 ${safeFavorites.length} 个志愿名单到剪贴板`) },
       function () { showToast('复制失败，请手动选择复制') }
     )
-  }, [safeFavorites, requireLogin, showToast])
+  }, [safeFavorites, allowExport, showToast])
 
   const handleExportCsv = useCallback(() => {
     setExportOpen(false)
-    if (!requireLogin()) return
+    if (!allowExport()) return
     const csv = buildVolunteerCsv(safeFavorites, targetYear)
     const { compact } = formatDateCompact()
     const filename = `粤志愿-志愿草表-${compact}.csv`
@@ -168,15 +172,13 @@ export default function FavoritesPage({
     document.body.removeChild(link)
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     showToast(`已导出 ${safeFavorites.length} 条志愿至 ${filename}`)
-  }, [safeFavorites, targetYear, requireLogin, showToast])
+  }, [safeFavorites, targetYear, allowExport, showToast])
 
   const handlePrintSheet = useCallback(() => {
     setExportOpen(false)
-    if (!requireLogin()) return
-    setTimeout(() => {
-      window.print()
-    }, 60)
-  }, [requireLogin])
+    if (!allowExport()) return
+    window.print()
+  }, [allowExport])
 
   const handleFixOrder = useCallback(() => {
     if (onSort) {
@@ -346,7 +348,7 @@ export default function FavoritesPage({
               <button
                 type="button"
                 className="fav-audit-login-btn"
-                onClick={requireLogin}
+                onClick={allowExport}
               >
                 立即登录
               </button>
@@ -367,11 +369,12 @@ export default function FavoritesPage({
             type="button"
             className={'fav-action-btn' + (exportOpen ? ' active' : '')}
             aria-haspopup="menu"
+            disabled={effectiveLoggedIn && !canExport}
             aria-expanded={exportOpen}
             onClick={() => setExportOpen((v) => !v)}
           >
             <Download size={14} />
-            <span>导出志愿表</span>
+            <span>{effectiveLoggedIn && !canExport ? '保存成功后可导出' : '导出志愿表'}</span>
             <ChevronDown size={14} className={'fav-export-caret' + (exportOpen ? ' open' : '')} />
           </button>
 
@@ -494,7 +497,7 @@ export default function FavoritesPage({
       </div>
 
       {/* 仅在 @media print 展示的 A4 干净打印草表 */}
-      <div className="fav-print-sheet" aria-hidden="true">
+      {canExport && <div className="fav-print-sheet" aria-hidden="true">
         <div className="fav-print-head">
           <h1>广东省 {targetYear} 年本科平行志愿填报草表</h1>
           <div className="fav-print-meta">
@@ -535,7 +538,7 @@ export default function FavoritesPage({
             })}
           </tbody>
         </table>
-      </div>
+      </div>}
     </section>
   )
 }
