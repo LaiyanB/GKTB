@@ -24,7 +24,7 @@ function latestFromMap(map) {
 }
 
 export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorited }) {
-  var favorited = isFavorited ? isFavorited(item) : false
+  var favorited = isFavorited ? isFavorited(item.volunteer) : false
   var latestYear = item.dataYears && item.dataYears.length > 0 ? item.dataYears[0] : null
   var latestRank = latestYear != null ? item.ranks[latestYear] : null
   var latestPlan = latestFromMap(item.planCounts)
@@ -46,15 +46,15 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
       <div className="result-head">
         <span className={`badge ${item.level}`}>{item.level}</span>
         <div className="result-head-right">
-          {onFavorite && (
+          {onFavorite && item.volunteer && (
             <button
               type="button"
-              className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
-              onClick={function (e) { e.stopPropagation(); onFavorite(item) }}
-              title={favorited ? '取消收藏' : '加入自选'}
-              aria-label={favorited ? '取消收藏' : '加入自选'}
+              className={'fav-btn-sm fav-action' + (favorited ? ' favorited' : '')}
+              onClick={function (e) { e.stopPropagation(); onFavorite(item.volunteer) }}
+              title={favorited ? '移出专业组志愿' : '加入专业组志愿'}
+              aria-label={favorited ? '移出专业组志愿' : '加入专业组志愿'}
             >
-              {favorited ? '★' : '☆'}
+              {favorited ? '★ 已选' : '☆ 加入'} {item.volunteer.groupCode} 组
             </button>
           )}
         </div>
@@ -67,6 +67,12 @@ export default function ResultCard({ item, onSelectSchool, onFavorite, isFavorit
 
       <SchoolTags item={item} />
       <p className="major-line">{item.group ? `${item.group} 组 · ` : ''}{item.campus ? '[' + item.campus + '] ' : ''}{item.major}</p>
+
+      {item.volunteer && (
+        <p className="rank-auto-hint">
+          整组共 {item.volunteer.majors.length} 个专业 · 组预测 {formatNumber(item.volunteer.predictedRank)} · {item.volunteer.level || '未分档'}
+        </p>
+      )}
 
       {(latestPlan || latestTuition) && (
         <div className="card-meta-strip">

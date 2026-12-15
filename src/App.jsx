@@ -5,6 +5,7 @@ import { candidateCounts, subjectLabels } from './data'
 import { classifyRecord, DEFAULT_TARGET_YEAR, forecastRecord, formatNumber, pickSchoolRepresentative, sortTier } from './utils/predict'
 import { matchesElectives } from './utils/electives'
 import { recommendationState } from './utils/recommendationState.js'
+import { indexGroups, snapshotGroup } from './utils/groupFavorites'
 import {
   buildFavoriteKey,
   isSameFavorite,
@@ -250,7 +251,17 @@ export default function App() {
     return () => controller.abort()
   }, [])
 
-  const sourceRecords = offline.records
+  // 严格隔离真实数据与加载/失败/空库状态：offline.records 已在构建期标准化适配
+  const sourceRecords = offline.status === 'ready' ? offline.records : []
+
+  const volunteers = useMemo(() => favorites.filter(f => f.kind === 'group'), [favorites])
+  const follows = useMemo(() => favorites.filter(f => f.kind !== 'group'), [favorites])
+  const groupIndex = useMemo(() => indexGroups(sourceRecords, targetYear), [sourceRecords, targetYear])
+  const groupFor = useCallback(record => {
+    const key = buildFavoriteKey({ ...record, kind: 'group', targetYear })
+    const members = groupIndex.get(key)
+    return members && snapshotGroup(members, { targetYear, subject, electives, rank, rankToScoreFor })
+  }, [groupIndex, targetYear, subject, electives, rank, rankToScoreFor])
   const rows = useMemo(() => {
     if (!rank) return []
     const toScore = rankToScoreFor(subject)
@@ -287,13 +298,13 @@ export default function App() {
     bySchool.forEach(function (list) {
       var representative = pickSchoolRepresentative(list)
       if (representative) {
-        results.push({ ...representative, matchedMajorCount: list.length })
+        results.push({ ...representative, volunteer: groupFor(representative), matchedMajorCount: list.length })
       }
     })
     return results.sort(function (a, b) {
       return (a.predictedRank ?? Infinity) - (b.predictedRank ?? Infinity)
     })
-  }, [rows])
+  }, [rows, groupFor])
 
   const grouped = useMemo(() => ({
     冲: sortTier(deduped.filter((item) => item.level === '冲'), '冲'),
@@ -335,10 +346,10 @@ export default function App() {
   function reorderFavorites(fromIndex, toIndex) {
     favoritesDirtyRef.current = true
     setFavorites(function (current) {
-      var copy = current.slice()
+      var copy = current.filter(f => f.kind === 'group')
       var item = copy.splice(fromIndex, 1)[0]
       copy.splice(toIndex, 0, item)
-      return copy
+      return copy.concat(current.filter(f => f.kind !== 'group'))
     })
   }
 
@@ -346,20 +357,20 @@ export default function App() {
     favoritesDirtyRef.current = true
     setFavorites(function (current) {
       var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
-      var copy = current.slice()
+      var copy = current.filter(f => f.kind === 'group')
       copy.sort(function (a, b) {
         var la = levelOrder[a.level] ?? 9
         var lb = levelOrder[b.level] ?? 9
         if (la !== lb) return la - lb
         return (a.predictedRank || 999999) - (b.predictedRank || 999999)
       })
-      return copy
+      return copy.concat(current.filter(f => f.kind !== 'group'))
     })
   }
 
   function clearFavorites() {
     favoritesDirtyRef.current = true
-    setFavorites([])
+    setFavorites(current => current.filter(f => f.kind !== 'group'))
   }
 
   var favoritedKeySet = useMemo(function () {
@@ -465,6 +476,18 @@ export default function App() {
     }, 40)
   }, [])
 
+  const detailGroups = useMemo(() => {
+    const name = detailSchool?.school || detailSchool?._name
+    if (!name) return []
+    const groups = []
+    for (const [key, members] of groupIndex) {
+      const first = members[0]
+      if ((first.displaySchool || first.school) === name) {
+        groups.push({ ...snapshotGroup(members, { targetYear, subject, electives, rank, rankToScoreFor }), favoriteKey: key })
+      }
+    }
+    return groups.sort((a, b) => a.groupCode.localeCompare(b.groupCode))
+  }, [detailSchool, groupIndex, targetYear, subject, electives, rank, rankToScoreFor])
   const handleRequestLogin = useCallback((reasonMessage) => {
     setLoginModal({
       open: true,
@@ -500,7 +523,8 @@ export default function App() {
   return (
     <div className="app-shell">
       <Sidebar
-        favorites={favorites}
+        favorites={volunteers}
+        followCount={follows.filter(f => f.kind === 'school').length}
         onRemoveFavorite={removeFavorite}
         onOpenFavorites={function () { setShowFavorites(true); setShowSidebar(false) }}
         onSelectSchool={handleSelectSchool}
@@ -534,7 +558,7 @@ export default function App() {
 
       <div className="workspace-shell">
         <StripeTopNav
-          favoritesCount={favorites.length}
+          favoritesCount={volunteers.length}
           counts={counts}
           dataStatus={offline.status}
           subject={subject}
@@ -580,7 +604,8 @@ export default function App() {
           >
             {showFavorites ? (
               <FavoritesPage
-                favorites={favorites}
+                favorites={volunteers}
+                follows={follows}
                 isLoggedIn={Boolean(user)}
                 onRequestLogin={handleRequestLogin}
                 candidateSummary={candidateSummary}
@@ -611,12 +636,15 @@ export default function App() {
                   <p className="rank-auto-hint">{hint}</p>
                   <SchoolDetail
                     key={detailSchool.school + ':' + subject}
-                    school={schoolMap[detailSchool.school] || detailSchool}
+                    school={schoolMap.get(detailSchool.school) || detailSchool}
                     subject={subject}
                     targetYear={targetYear}
                     rank={rank}
                     rankToScore={rankToScoreFor(subject)}
                     electives={electives}
+                    groups={detailGroups}
+                    onFavorite={toggleFavorite}
+                    isFavorited={isFavorited}
                   />
                 </section>
               </>
@@ -813,7 +841,7 @@ export default function App() {
                   onlyDoubleFirstClass={onlyDoubleFirstClass}
                   grouped={grouped}
                   statusLabel={counts.label}
-                  favorites={favorites}
+                  favorites={volunteers}
                   onSelectSchool={handleSelectSchool}
                   onOpenFavorites={() => setShowFavorites(true)}
                   onJumpToResults={() => handleJumpToSection('results')}

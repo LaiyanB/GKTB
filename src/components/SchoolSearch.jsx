@@ -291,11 +291,12 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
           {onFavorite && (
             <button
               type="button"
-              className={'fav-btn-sm' + (favorited ? ' favorited' : '')}
+              className={'fav-btn-sm fav-action' + (favorited ? ' favorited' : '')}
               onClick={function (e) { e.stopPropagation(); onFavorite(schoolFavPayload) }}
-              title={favorited ? '已加入自选院校' : '加入自选院校'}
+              aria-pressed={favorited}
+              title={favorited ? '取消院校关注' : '关注院校，不占志愿名额。点击校名选择专业组'}
             >
-              {favorited ? '★' : '☆'}
+              {favorited ? '★ 已关注' : '☆ 关注'}
             </button>
           )}
           <span className="sch-city">{school.province}{school.city ? ' · ' + school.city : ''}</span>
@@ -306,6 +307,7 @@ function SchoolResultItem({ school, onSelect, onFavorite, isFavorited }) {
       </div>
       <div className="sch-result-lines tabular-nums">
         {(physicsData || historyData) && <span>本科批 · 各科类专业最低分及对应排位（含特殊项目）</span>}
+        <span className="sch-line">点击校名选专业组 →</span>
         {hasPhy && physicsData && (
           <span className="sch-line">{physicsData.year} 物理类 {physicsData.min_score || '-'}分 / {physicsData.min_rank ? formatNumber(physicsData.min_rank) : '-'}名</span>
         )}

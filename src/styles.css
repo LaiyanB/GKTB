@@ -1988,6 +1988,29 @@ input:focus, select:focus {
   place-items: center;
   transition: all 180ms var(--ease-stripe);
 }
+.fav-btn-sm.fav-action {
+  display: inline-flex;
+  justify-content: center;
+  width: auto;
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--accent);
+}
+.sch-group-list, .fav-follows { margin: 14px 0; font-size: 14px; }
+.sch-group, .fav-follow {
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.sch-group p { margin: 6px 0; }
+.sch-group small, .fav-follows summary { color: var(--muted); }
+.fav-follows summary { cursor: pointer; }
+.fav-follow { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.fav-follow button { color: var(--accent); background: transparent; border: 0; text-align: left; }
+.fav-follow button:last-child { flex-shrink: 0; }
+@media print { .fav-follows { display: none; } }
+
 .fav-btn-sm:hover {
   border-color: var(--amber);
   color: var(--amber);
@@ -3581,7 +3604,8 @@ tr:last-child td { border-bottom: none; }
   .fav-print-table th,
   .fav-print-table td {
     border: 1px solid #cbd5e1;
-    padding: 5px 7px;
+    overflow-wrap: anywhere;
+    padding: 4px;
     text-align: left;
     vertical-align: top;
   }

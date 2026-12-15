@@ -108,7 +108,7 @@ function MajorTable({ majors, targetYear, rank, rankToScore, electives }) {
   )
 }
 
-export default function SchoolDetail({ school, subject, targetYear, rank, rankToScore, electives }) {
+export default function SchoolDetail({ school, subject, targetYear, rank, rankToScore, electives, groups = [], onFavorite, isFavorited }) {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState({ status: 'loading' })
   const label = subjectLabels[subject]
@@ -132,6 +132,32 @@ export default function SchoolDetail({ school, subject, targetYear, rank, rankTo
         <p className="sch-meta">{[school.province, school.city, '本科批'].filter(Boolean).join(' · ')}</p>
         <SchoolBadges school={school} />
       </div>
+      {groups.some(g => g.subject === subject) && onFavorite && (
+        <section className="sch-group-list">
+          <h4>专业组志愿</h4>
+          <p className="rank-auto-hint">按最近招生年列出组内专业。历年排位取当年同组号各专业最低排位中的最大值，组内专业可能变化。填报前请核对当年招生计划。</p>
+          {groups.filter(g => g.subject === subject).map(g => {
+            const selected = isFavorited && isFavorited(g)
+            return (
+              <div className="sch-group" key={g.favoriteKey}>
+                <div className="sch-result-top">
+                  <strong>{g.admissionYear} · {g.groupCode} 组 {g.round}</strong>
+                  <button
+                    type="button"
+                    className={'fav-btn-sm fav-action' + (selected ? ' favorited' : '')}
+                    aria-pressed={selected}
+                    onClick={() => onFavorite(g)}
+                  >
+                    {selected ? '★ 移出志愿' : '☆ 加入志愿'}
+                  </button>
+                </div>
+                <p>{g.major}</p>
+                <small>{g.requirement} · 学费 {g.tuition || '待核实'} · {targetYear} 预测 {g.predictedRank ? formatNumber(g.predictedRank) : '—'} · {g.level || '未分档'}</small>
+              </div>
+            )
+          })}
+        </section>
+      )}
       {result.status === 'loading' && (
         <div role="status" className="sch-loading">
           正在加载{label}专业数据…

@@ -198,14 +198,11 @@ test('buildVolunteerCsv 生成 UTF-8 BOM、标准表头及安全转义', () => {
   assert.equal(csv.startsWith('\uFEFF'), true)
 
   const lines = csv.slice(1).split('\r\n')
-  assert.equal(lines.length, 3)
-  assert.equal(lines[0], '志愿序号,梯度,院校名称,专业组,专业名称,所在城市,往年最低排位,2026预测排位')
+  assert.equal(lines.length, 2)
+  assert.equal(lines[0], '志愿序号,梯度,院校名称,专业组,专业名称,所在城市,往年最低排位,2026预测排位,选科要求,学费,历年最低排位')
   assert.equal(
     lines[1],
-    '1,稳,广东工业大学,206,"计算机类（含""拔尖班"",人工智能）",广州,54800,54200'
+    '1,稳,广东工业大学,206,"计算机类（含""拔尖班"",人工智能）",广州,54800,54200,,,2024：54800；2023：56000'
   )
-  assert.equal(
-    lines[2],
-    '2,院校,中山大学,,院校收藏,广州,8200,8100'
-  )
+  assert.ok(!csv.includes('中山大学'))
 })
