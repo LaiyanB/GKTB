@@ -353,19 +353,31 @@ export default function App() {
     })
   }
 
+  // 收藏保存的是当时的档位，体检和排序须使用当前位次与科类。
+  const currentFavorites = useMemo(() => favorites.map(item => {
+    if (item.kind === 'school' || !item.level) return item
+    const { level } = classifyRecord(rank, item.predictedRank, rankToScoreFor(item.subject))
+    return { ...item, level }
+  }), [favorites, rank, rankToScoreFor])
+
+  const currentVolunteers = useMemo(() => currentFavorites.filter(f => f.kind === 'group'), [currentFavorites])
+
   function sortFavorites() {
     favoritesDirtyRef.current = true
-    setFavorites(function (current) {
-      var levelOrder = { '冲': 0, '稳': 1, '保': 2 }
-      var copy = current.filter(f => f.kind === 'group')
-      copy.sort(function (a, b) {
-        var la = levelOrder[a.level] ?? 9
-        var lb = levelOrder[b.level] ?? 9
-        if (la !== lb) return la - lb
-        return (a.predictedRank || 999999) - (b.predictedRank || 999999)
-      })
-      return copy.concat(current.filter(f => f.kind !== 'group'))
+    const levelOrder = { '冲': 0, '稳': 1, '保': 2 }
+    const groupIndices = []
+    const otherIndices = []
+    currentFavorites.forEach((item, index) => {
+      if (item.kind === 'group') groupIndices.push(index)
+      else otherIndices.push(index)
     })
+    groupIndices.sort((i, j) => {
+      const a = currentFavorites[i]
+      const b = currentFavorites[j]
+      return (levelOrder[a.level] ?? 9) - (levelOrder[b.level] ?? 9)
+        || (a.predictedRank || 999999) - (b.predictedRank || 999999)
+    })
+    setFavorites(groupIndices.concat(otherIndices).map(index => favorites[index]))
   }
 
   function clearFavorites() {
@@ -604,7 +616,7 @@ export default function App() {
           >
             {showFavorites ? (
               <FavoritesPage
-                favorites={volunteers}
+                favorites={currentVolunteers}
                 follows={follows}
                 isLoggedIn={Boolean(user)}
                 onRequestLogin={handleRequestLogin}
