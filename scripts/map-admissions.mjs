@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { BRANCH_CAMPUS_LOCATIONS, extractBranchCampus, formatSchoolWithCampus, resolveAdmissionUnit } from '../src/utils/admissionUnits.js'
 import { PROJECT_985, PROJECT_211, DOUBLE_FIRST_CLASS, UNIVERSITY_LOCATION_PATCH } from './university-static.mjs'
 
 const root = process.cwd()
@@ -20,6 +21,7 @@ const aliases = {
   school: ['院校名称', '学校名称', '院校', '学校'],
   group: ['院校专业组', '专业组代码', '专业组'],
   major: ['专业名称', '招生专业', '专业'],
+  majorCode: ['专业代码'],
   score: ['投档最低分', '最低分', '分数'],
   rank: ['投档最低位次', '投档最低排位', '最低位次', '最低排位', '最低分排名', '位次', '排位'],
   plan: ['招生计划', '招生人数', '计划数'],
@@ -28,7 +30,8 @@ const aliases = {
   schoolType: ['办学性质'],
   subject: ['科类'],
   batch: ['批次'],
-  admissionType: ['招生类型'],
+  round: ['轮次', '征集轮次'],
+  admissionType: ['招生类型', '计划类型'],
   requirement: ['选科要求', '选科'],
   tuition: ['学费']
 }
@@ -73,6 +76,81 @@ function num(value) {
   if (!text) return null
   const result = Number(text)
   return Number.isFinite(result) ? result : null
+}
+
+/**
+ * 解析一分一段表中的分数或合并分数区间，避免把 "695-750" 拼成 695750。
+ * 支持：
+ *   - "695-750" / "695~750" / "695—750"
+ *   - "699（含以上）" / "695以上" / "695及以上"
+ *   - "600"
+ */
+function parseScoreSegmentRange(value) {
+  const rawText = String(value ?? '').trim()
+  if (!rawText) return null
+
+  const rangeMatch = rawText.match(/^(\d{1,3})\s*[-~～—–至]\s*(\d{1,3})$/)
+  if (rangeMatch) {
+    const a = Number(rangeMatch[1])
+    const b = Number(rangeMatch[2])
+    const scoreMin = Math.min(a, b)
+    const scoreMax = Math.max(a, b)
+    if (scoreMin < 0 || scoreMax > 750) return null
+    return { scoreMin, scoreMax, scoreLabel: `${scoreMin}-${scoreMax}` }
+  }
+
+  const aboveMatch = rawText.match(/^(\d{1,3})\s*(?:[（(]?含?以上[）)]?|及以上|\+)$/)
+  if (aboveMatch) {
+    const scoreMin = Number(aboveMatch[1])
+    if (scoreMin < 0 || scoreMin > 750) return null
+    return { scoreMin, scoreMax: 750, scoreLabel: `${scoreMin}-750` }
+  }
+
+  const singleMatch = rawText.match(/^(\d{1,3})(?:\.0+)?$/)
+  if (singleMatch) {
+    const score = Number(singleMatch[1])
+    if (score < 0 || score > 750) return null
+    return { scoreMin: score, scoreMax: score, scoreLabel: String(score) }
+  }
+
+  return null
+}
+
+function inferSegmentTier(file, sheet, row) {
+  const text = `${file || ''} ${sheet || ''} ${Object.keys(row || {}).join(' ')}`
+  if (text.includes('专科') && !text.includes('本科')) return 'junior_college'
+  return 'undergraduate'
+}
+
+function validateScoreSegments(segments) {
+  const byBucket = new Map()
+  for (const seg of segments) {
+    if (seg.score_min == null || seg.score_max == null) {
+      throw new Error(`Invalid score segment (missing range): ${JSON.stringify(seg)}`)
+    }
+    if (seg.score_min < 0 || seg.score_max > 750 || seg.score_min > seg.score_max) {
+      throw new Error(`Out-of-range score segment: ${JSON.stringify(seg)}`)
+    }
+    if (seg.cumulative == null || seg.cumulative < 0) {
+      throw new Error(`Invalid cumulative count in score segment: ${JSON.stringify(seg)}`)
+    }
+    const key = `${seg.year}::${seg.subject}::${seg.tier}`
+    if (!byBucket.has(key)) byBucket.set(key, [])
+    byBucket.get(key).push(seg)
+  }
+
+  for (const [key, list] of byBucket.entries()) {
+    const sorted = list.slice().sort((a, b) => b.score_max - a.score_max || b.score_min - a.score_min)
+    for (let i = 1; i < sorted.length; i += 1) {
+      const prev = sorted[i - 1]
+      const curr = sorted[i]
+      if (curr.cumulative < prev.cumulative) {
+        throw new Error(
+          `Non-monotonic cumulative count in ${key}: score ${prev.score_label} (${prev.cumulative}) -> ${curr.score_label} (${curr.cumulative})`
+        )
+      }
+    }
+  }
 }
 
 function subject(value, fallback) {
@@ -136,14 +214,19 @@ const unknownColumns = new Set()
 const sourceSummary = {}
 
 function collectUniversity(rawSchool, patch = {}) {
-  const school = normalizeSchoolName(rawSchool)
-  if (!school) return
-  const tags = staticTags(school)
-  const location = patchedLocation(school)
+  const baseSchool = normalizeSchoolName(rawSchool)
+  if (!baseSchool) return
+  const branchCampus = patch.branchCampus ?? extractBranchCampus({ raw_school: rawSchool, school: baseSchool, major: patch.major })
+  const displaySchool = formatSchoolWithCampus(baseSchool, branchCampus)
+  const tags = staticTags(baseSchool)
+  const branchLoc = branchCampus ? (BRANCH_CAMPUS_LOCATIONS[branchCampus] || { province: '', city: '' }) : { province: '', city: '' }
+  const location = patchedLocation(baseSchool)
 
-  if (!universities.has(school)) {
-    universities.set(school, {
-      school,
+  if (!universities.has(displaySchool)) {
+    universities.set(displaySchool, {
+      school: displaySchool,
+      base_school: baseSchool,
+      branch_campus: branchCampus,
       aliases: [],
       province: '',
       city: '',
@@ -151,11 +234,11 @@ function collectUniversity(rawSchool, patch = {}) {
     })
   }
 
-  const current = universities.get(school)
-  if (rawSchool && rawSchool !== school && !current.aliases.includes(rawSchool)) current.aliases.push(rawSchool)
+  const current = universities.get(displaySchool)
+  if (rawSchool && rawSchool !== displaySchool && !current.aliases.includes(rawSchool)) current.aliases.push(rawSchool)
 
-  current.province = first(patch.province, current.province, location.province)
-  current.city = first(patch.city, current.city, location.city)
+  current.province = first(branchLoc.province, patch.province, current.province, location.province)
+  current.city = first(branchLoc.city, patch.city, current.city, location.city)
   current.is_985 = tags.is_985
   current.is_211 = tags.is_211
   current.is_double_first_class = tags.is_double_first_class
@@ -187,17 +270,25 @@ for (const record of raw.records) {
   const isEmptyKeys = isEmptyKeyRow(row)
 
   if (isSegment(record.source_file)) {
-    const item = {
-      id: scoreSegments.length + 1,
-      year: record.inferred_year,
-      subject: subject(pick(row, aliases.subject), record.inferred_subject),
-      score: num(pick(row, ['分数', '成绩'])),
-      count: num(pick(row, ['本段人数', '本段人数(人)'])),
-      cumulative: num(pick(row, ['累计人数', '累计人数(人)', '排名区间'])),
-      source_file: record.source_file,
-      source_sheet: record.source_sheet
-    }
-    if (item.score || item.count || item.cumulative) {
+    const rawScore = pick(row, ['分数', '成绩'])
+    const parsedRange = parseScoreSegmentRange(rawScore)
+    const countVal = num(pick(row, ['本段人数', '本段人数(人)']))
+    const cumulativeVal = num(pick(row, ['累计人数', '累计人数(人)', '排名区间']))
+    if (parsedRange && cumulativeVal != null) {
+      const item = {
+        id: scoreSegments.length + 1,
+        year: record.inferred_year,
+        subject: subject(pick(row, aliases.subject), record.inferred_subject),
+        tier: inferSegmentTier(record.source_file, record.source_sheet, row),
+        score: parsedRange.scoreMin,
+        score_min: parsedRange.scoreMin,
+        score_max: parsedRange.scoreMax,
+        score_label: parsedRange.scoreLabel,
+        count: countVal,
+        cumulative: cumulativeVal,
+        source_file: record.source_file,
+        source_sheet: record.source_sheet
+      }
       scoreSegments.push(item)
       sourceSummary[sourceKey].score_segments += 1
     }
@@ -206,6 +297,7 @@ for (const record of raw.records) {
 
   let rawSchool, school, major, minRank, minScore
   let subjText = '', groupField = '', batchField = '', provinceField = '', cityField = '', reqField = ''
+  let majorCodeField = '', roundField = ''
 
   if (isEmptyKeys) {
     // 2024年格式：按列位置映射（跳过表头行）
@@ -234,26 +326,42 @@ for (const record of raw.records) {
     provinceField = pick(row, aliases.province)
     cityField = pick(row, aliases.city)
     reqField = pick(row, aliases.requirement)
+    majorCodeField = pick(row, aliases.majorCode)
+    roundField = pick(row, aliases.round)
   }
   if (!school && !major && !minRank && !minScore) continue
 
   // 使用数据列中的科类（覆盖文件名推断，解决2024混合科类问题）
   const subjectVal = subject(subjText, record.inferred_subject)
-
+  const branchLoc = resolveAdmissionUnit({ raw_school: rawSchool, school, major, year: record.inferred_year })
+  const { branch_campus: branchCampus, display_school: displaySchool, campus } = branchLoc
   const location = patchedLocation(school)
-  const province = first(provinceField, location.province)
-  const city = normalizeCity(first(cityField, location.city, inferCity(school)))
+  // 学校级索引只取独立分校/主校区所在地，不受普通高校异地校区的专业级映射影响
+  const branchLocation = branchCampus
+    ? (branchCampus === '沙河校区' && campus === '海南校区'
+        ? { province: '海南', city: '陵水' }
+        : BRANCH_CAMPUS_LOCATIONS[branchCampus])
+    : null
+  const baseProvince = first(branchLocation?.province, provinceField, location.province)
+  const baseCity = normalizeCity(first(branchLocation?.city, cityField, location.city, inferCity(rawSchool || school)))
+  // 专业级记录优先使用已核验的异地校区所在地（A 类），其次才是原始省市
+  const province = first(branchLoc.province, baseProvince)
+  const city = normalizeCity(first(branchLoc.city, baseCity))
   const tags = staticTags(school)
 
-  collectUniversity(rawSchool, { province, city })
+  collectUniversity(rawSchool, { branchCampus, major, province: baseProvince, city: baseCity })
 
   admissions.push({
     id: admissions.length + 1,
     year: record.inferred_year,
     subject: subjectVal,
     school,
+    display_school: displaySchool,
     raw_school: rawSchool,
+    branch_campus: branchCampus,
+    campus,
     major_group: groupField,
+    major_code: majorCodeField,
     major,
     direction: direction(major),
     min_score: minScore,
@@ -264,6 +372,7 @@ for (const record of raw.records) {
     ...tags,
     school_type: pick(row, aliases.schoolType),
     batch: batchField,
+    round: roundField,
     admission_type: pick(row, aliases.admissionType),
     requirement: reqField,
     tuition: pick(row, aliases.tuition),
@@ -272,6 +381,9 @@ for (const record of raw.records) {
   })
   sourceSummary[sourceKey].admissions += 1
 }
+
+// 校验一分一段表分数范围与累计人数单调性
+validateScoreSegments(scoreSegments)
 
 // 过滤掉专科批次数据
 // 原因：2021/2022 原始数据包含专科批，而 2023/2024 仅有本科批，
@@ -301,7 +413,7 @@ for (const school of PROJECT_985) collectUniversity(school)
 const universityRows = [...universities.values()].sort((a, b) => a.school.localeCompare(b.school, 'zh-CN'))
 const bySchool = new Map(universityRows.map((item) => [item.school, item]))
 const enrichedAdmissions = admissions.map((item) => {
-  const u = bySchool.get(item.school) || {}
+  const u = bySchool.get(item.display_school) || bySchool.get(item.school) || {}
   return {
     ...item,
     province: first(item.province, u.province),
@@ -312,10 +424,21 @@ const enrichedAdmissions = admissions.map((item) => {
   }
 })
 
-// 全局去重：同一所学校+专业+位次+年份+科类 只保留第一条
+// 全局去重：按年度+科类+批次+轮次+计划类型+独立院校(含分校)+办学校区+专业组+专业+位次去重，避免跨校区/跨组误删
 const seenDedup = new Set()
 const dedupedAdmissions = enrichedAdmissions.filter((rec) => {
-  const key = `${rec.year}_${rec.school}_${rec.major}_${rec.min_rank ?? ''}_${rec.subject}`
+  const key = [
+    rec.year,
+    rec.subject,
+    rec.batch || '',
+    rec.round || '',
+    rec.admission_type || '',
+    rec.display_school || rec.school,
+    rec.campus || '',
+    rec.major_group || '',
+    rec.major_code || rec.major,
+    rec.min_rank ?? ''
+  ].join('::')
   if (seenDedup.has(key)) return false
   seenDedup.add(key)
   return true

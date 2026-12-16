@@ -1,0 +1,38 @@
+{
+  "total_records": 68014,
+  "physics_records": 48462,
+  "history_records": 19552,
+  "plan_filled_exact": 38248,
+  "tuition_filled_exact": 40151,
+  "tuition_filled_cross_fallback": 13139,
+  "by_year": {
+    "2021": {
+      "total": 15273,
+      "physics": 10726,
+      "plan_filled": 9359,
+      "tuition_filled_exact": 9923,
+      "tuition_filled_fallback": 2444
+    },
+    "2022": {
+      "total": 17338,
+      "physics": 12235,
+      "plan_filled": 9028,
+      "tuition_filled_exact": 9531,
+      "tuition_filled_fallback": 3776
+    },
+    "2023": {
+      "total": 17301,
+      "physics": 12286,
+      "plan_filled": 10613,
+      "tuition_filled_exact": 11064,
+      "tuition_filled_fallback": 2864
+    },
+    "2024": {
+      "total": 18102,
+      "physics": 13215,
+      "plan_filled": 9248,
+      "tuition_filled_exact": 9633,
+      "tuition_filled_fallback": 4055
+    }
+  }
+}

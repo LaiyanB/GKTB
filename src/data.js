@@ -7,7 +7,6 @@ export const candidateCounts = {
 }
 
 export const subjectLabels = { physics: '物理类', history: '历史类' }
-export const cityOptions = ['不限', '广州', '深圳', '珠海', '佛山', '东莞']
 export const majorOptions = ['不限']
 export const majorPlaceholder = '输入专业关键词，如：计算机、医学、建筑、法学、财经、师范、自动化、外语'
 

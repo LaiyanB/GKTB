@@ -1,11 +1,15 @@
-import { candidateCounts } from '../data'
+import { candidateCounts } from '../data.js'
+
+export const DEFAULT_TARGET_YEAR = 2026
 
 export function formatNumber(value) {
-  return Number(value || 0).toLocaleString('zh-CN')
+  if (value == null || !Number.isFinite(Number(value))) return '—'
+  return Number(value).toLocaleString('zh-CN')
 }
 
 export function formatPercent(value) {
-  return `${(Number(value || 0) * 100).toFixed(2)}%`
+  if (value == null || !Number.isFinite(Number(value))) return '—'
+  return `${(Number(value) * 100).toFixed(2)}%`
 }
 
 /**
@@ -15,23 +19,18 @@ export function formatPercent(value) {
 export function computeTrend(yearRanks, dataYears) {
   var years = (dataYears && dataYears.length >= 2)
     ? dataYears.slice().sort(function (a, b) { return b - a })
-    : Object.keys(yearRanks).map(Number).sort(function (a, b) { return b - a })
+    : Object.keys(yearRanks || {}).map(Number).filter(Boolean).sort(function (a, b) { return b - a })
   if (years.length < 2) return { direction: 'flat', diff: 0, label: '数据不足' }
 
   var latest = Number(yearRanks[years[0]])
   var prev = Number(yearRanks[years[1]])
-  if (!latest || !prev) return { direction: 'flat', diff: 0, label: '→ 基本稳定' }
+  if (!latest || !prev) return { direction: 'flat', diff: 0, label: '数据不足' }
   var diff = latest - prev
   var pct = diff / prev
 
-  if (pct > 0.02) return { direction: 'up', diff: Math.abs(diff), label: '↑ 排位上升 ' + formatNumber(Math.abs(diff)) }
-  if (pct < -0.02) return { direction: 'down', diff: Math.abs(diff), label: '↓ 排位下降 ' + formatNumber(Math.abs(diff)) }
-  return { direction: 'flat', diff: 0, label: '→ 基本稳定' }
-}
-
-function rankRate(rank, subject, year) {
-  const count = candidateCounts[subject]?.[year]
-  return count ? rank / count : 0
+  if (pct > 0.02) return { direction: 'up', diff: Math.abs(diff), label: '门槛略降 · 位次后移 ' + formatNumber(Math.abs(diff)) + ' 名' }
+  if (pct < -0.02) return { direction: 'down', diff: Math.abs(diff), label: '竞争变热 · 位次前移 ' + formatNumber(Math.abs(diff)) + ' 名' }
+  return { direction: 'flat', diff: 0, label: '近年排位较稳定' }
 }
 
 function normalizeWeights(weights, length) {
@@ -40,22 +39,39 @@ function normalizeWeights(weights, length) {
   return selected.map((item) => item / total)
 }
 
-export function forecastRecord(record) {
+/**
+ * 以目标年为参数预测位次：
+ * - 仅使用严格早于 targetYear 的有效历史年份（最多取最近 4 年）
+ * - 缺少有效历史样本时返回 predictedRank: null（无预测），不再返回 999999 伪造位次
+ *
+ * @param {object} record
+ * @param {number} [targetYear=DEFAULT_TARGET_YEAR]
+ */
+export function forecastRecord(record, targetYear = DEFAULT_TARGET_YEAR) {
   const baselineWeights = [0.78, 0.14, 0.06, 0.02]
   const trendWeights = [0.8, 0.15, 0.05]
-  const availableYears = [2024, 2023, 2022, 2021].filter((year) => Number(record.ranks?.[year]) > 0)
+  const target = Number(targetYear) || DEFAULT_TARGET_YEAR
+
+  const availableYears = Object.keys(record?.isCurrentActive === false ? {} : record?.ranks || {})
+    .map(Number)
+    .filter((year) => Number.isFinite(year) && year < target && Number(record.ranks[year]) > 0)
+    .sort((a, b) => b - a)
+    .slice(0, 4)
 
   if (availableYears.length === 0) {
     return {
-      predictedRate: 0,
-      predictedRank: 999999,
-      latestRate: 0,
+      targetYear: target,
+      hasPrediction: false,
+      predictionLabel: '无预测',
+      predictedRate: null,
+      predictedRank: null,
+      latestRate: null,
       rateChange: 0,
       dataYears: []
     }
   }
 
-  const ranks = availableYears.map((year) => record.ranks[year])
+  const ranks = availableYears.map((year) => Number(record.ranks[year]))
   const weights = normalizeWeights(baselineWeights, ranks.length)
   const baseline = ranks.reduce((sum, current, index) => sum + current * weights[index], 0)
 
@@ -69,17 +85,19 @@ export function forecastRecord(record) {
 
   const rateForYear = (year) => {
     const count = candidateCounts[record.subject]?.[year]
-    return count ? record.ranks[year] / count : 0
+    return count ? Number(record.ranks[year]) / count : 0
   }
-  const predictedRate = candidateCounts[record.subject]?.[2025]
-    ? predictedRank / candidateCounts[record.subject][2025]
-    : 0
+  const targetCount = candidateCounts[record.subject]?.[target]
+  const predictedRate = targetCount ? predictedRank / targetCount : null
   const latestRate = rateForYear(availableYears[0])
   const rateChange = availableYears.length > 1
     ? rateForYear(availableYears[0]) - rateForYear(availableYears[1])
     : 0
 
   return {
+    targetYear: target,
+    hasPrediction: true,
+    predictionLabel: formatNumber(predictedRank),
     predictedRate,
     predictedRank,
     latestRate,
@@ -90,35 +108,13 @@ export function forecastRecord(record) {
 
 /**
  * 冲稳保分档阈值（主规则，按等效分数差）。
- * scoreDiff = 院校预测位次对应的等效分 - 考生位次对应的等效分（均用最新一分一段表换算）
- *   正值：院校线高于考生（更难）；负值：院校线低于考生（更稳）。
- *
- * 之所以按分数差而不是位次比例分档：位次比例在不同分数段代表的分差差异极大，
- * 例如位次 ×2 在 670 分段只差约 8 分，在 500 分段却差约 80 分。
- *
- * 以物理类 580 分（2024 位次 37,892）为例：
- *   险：院校等效分 > 595，几乎不可能录取（如北大约 689 分），不进入推荐
- *   冲：院校等效分 584 ~ 595（录取概率约 7% ~ 29%）
- *   稳：院校等效分 572 ~ 583
- *   保：院校等效分 550 ~ 571
- *   垫：院校等效分 < 550，分数浪费严重，不进入推荐
+ * scoreDiff = 院校预测位次对应的等效分 - 考生位次对应的等效分
  */
 export const SCORE_TIER_THRESHOLDS = {
   reachMax: 15,  // 冲 上限：院校线比考生高 15 分以上即为「险」
   stableMax: 3,  // 稳 / 冲 分界
   safeMin: -8,   // 稳 / 保 分界
   floorMin: -30  // 保 下限：院校线比考生低 30 分以上即为「垫」
-}
-
-/**
- * 兜底规则（一分一段表不可用时），按位次相对差。
- * diffRate = (考生位次 - 院校预测位次) / 院校预测位次
- */
-export const TIER_THRESHOLDS = {
-  reachMax: 0.6,   // 冲 上限：超过即为「险」
-  stableMax: 0.25, // 稳 / 冲 分界
-  safeMin: -0.25,  // 稳 / 保 分界
-  floorMin: -0.5   // 保 下限：低于即为「垫」（院校预测位次超过考生位次 2 倍）
 }
 
 /** 进入冲稳保推荐清单的档位 */
@@ -134,47 +130,36 @@ function levelOf(diff, t) {
 
 /**
  * @param {number|string} userRank 考生位次
- * @param {number} predictedRank 院校（专业）预测位次
- * @param {(rank: number) => number|null} [rankToScore] 位次 → 等效分换算函数；
- *   提供时按分数差分档，否则退回位次相对差分档
+ * @param {number|null} predictedRank 院校（专业）预测位次；缺历史时为 null，不分档
+ * @param {(rank: number) => number|null} [rankToScore] 位次 → 等效分换算函数
  */
 export function classifyRecord(userRank, predictedRank, rankToScore) {
-  const rank = Number(userRank || 0)
-  if (!(rank > 0) || !(predictedRank > 0)) {
-    return { level: null, risk: '—', diffRate: 0, scoreDiff: null, probability: 0 }
-  }
+  const rank = Number(userRank)
+  const pred = Number(predictedRank)
+  const unclassified = { level: null, risk: '未分档', diffRate: null, scoreDiff: null, probability: null }
+  if (![userRank, predictedRank].every(value => /^\d+$/.test(String(value)) &&
+    Number.isSafeInteger(Number(value)) && Number(value) > 0) || typeof rankToScore !== 'function') return unclassified
 
-  const minP = 0.05, maxP = 0.95
-  const diffRate = (rank - predictedRank) / Math.max(predictedRank, 1)
+  const userScore = rankToScore(rank)
+  const schoolScore = rankToScore(pred)
+  if (!Number.isFinite(userScore) || !Number.isFinite(schoolScore)) return unclassified
 
-  const userScore = typeof rankToScore === 'function' ? rankToScore(rank) : null
-  const schoolScore = typeof rankToScore === 'function' ? rankToScore(predictedRank) : null
-
-  if (userScore != null && schoolScore != null) {
-    const scoreDiff = schoolScore - userScore
-    const prob = minP + (maxP - minP) / (1 + Math.exp(scoreDiff / 4))
-    return { ...levelOf(scoreDiff, SCORE_TIER_THRESHOLDS), diffRate, scoreDiff, probability: Math.round(prob * 100) }
-  }
-
-  const prob = minP + (maxP - minP) / (1 + Math.exp(3 * diffRate))
-  return { ...levelOf(diffRate, TIER_THRESHOLDS), diffRate, scoreDiff: null, probability: Math.round(prob * 100) }
+  const scoreDiff = schoolScore - userScore
+  const probability = Math.round(5 + 90 / (1 + Math.exp(scoreDiff / 4)))
+  return { ...levelOf(scoreDiff, SCORE_TIER_THRESHOLDS), diffRate: (rank - pred) / pred, scoreDiff, probability }
 }
 
 /**
- * 同一院校有多个专业（组）时，挑选一个代表记录用于院校级别的冲稳保判断。
- *
- * 规则：
- * 1. 优先普通类专业，排除预科、专项计划、少数民族、定向、中外合作等有报考资格限制或特殊收费的项目；
- * 2. 优先有最近年份数据的专业，避免已停招的旧专业干扰；
- * 3. 取其中预测位次最大（最容易录取）的专业 —— 代表「这所学校至少能进哪个专业」。
- *
- * 注意：直接使用该专业自身的历年位次，不跨专业拼接不同年份的数据。
+ * 同一院校（同校区）有多个专业（组）时，挑选一个代表记录用于院校级别的冲稳保判断。
+ * 仅从存在有效预测位次的记录中挑选；若全部无预测则返回 null。
  */
 export function pickSchoolRepresentative(items) {
   if (!Array.isArray(items) || items.length === 0) return null
 
-  const valid = items.filter((item) => item.predictedRank > 0 && item.predictedRank < 999999)
-  let pool = valid.length ? valid : items
+  const valid = items.filter((item) => item.isCurrentActive !== false && item.predictedRank != null && item.predictedRank > 0 && item.predictedRank < 999999)
+  if (valid.length === 0) return null
+
+  let pool = valid
 
   const ordinary = pool.filter((item) => !item.specialProgram)
   if (ordinary.length) pool = ordinary
@@ -194,8 +179,8 @@ export function pickSchoolRepresentative(items) {
  */
 export function sortTier(items, level) {
   const copy = items.slice()
-  if (level === '冲') return copy.sort((a, b) => b.predictedRank - a.predictedRank)
-  return copy.sort((a, b) => a.predictedRank - b.predictedRank)
+  if (level === '冲') return copy.sort((a, b) => (b.predictedRank || 0) - (a.predictedRank || 0))
+  return copy.sort((a, b) => (a.predictedRank || Infinity) - (b.predictedRank || Infinity))
 }
 
 export function trendLabel(rateChange) {
@@ -206,33 +191,36 @@ export function trendLabel(rateChange) {
   return '基本稳定'
 }
 
-export function forecastSchool(subjectData, subject) {
-  const years = ['2024','2023','2022','2021']
-    .filter(y => subjectData[y] && Number(subjectData[y].min_rank) > 0)
+export function forecastSchool(subjectData, subject, targetYear = DEFAULT_TARGET_YEAR) {
+  const target = Number(targetYear) || DEFAULT_TARGET_YEAR
+  const years = Object.keys(subjectData || {})
     .map(Number)
-    .sort((a,b) => a - b)
+    .filter((y) => Number.isFinite(y) && y < target && subjectData[String(y)] && Number(subjectData[String(y)].min_rank) > 0)
+    .sort((a, b) => a - b)
+    .slice(-4)
 
   if (years.length === 0) return null
 
   const ranks = {}
-  years.forEach(y => { ranks[y] = subjectData[String(y)].min_rank })
+  years.forEach((y) => { ranks[y] = Number(subjectData[String(y)].min_rank) })
 
   const record = { subject, ranks }
+  const forecast = forecastRecord(record, target)
+  if (!forecast.hasPrediction || forecast.predictedRank == null) return null
 
-  const forecast = forecastRecord(record)
   const predictedRank = forecast.predictedRank
-
-  const residuals = years.map(y => ranks[y] - predictedRank)
+  const residuals = years.map((y) => ranks[y] - predictedRank)
 
   return {
+    targetYear: target,
     years,
-    ranks: years.map(y => ranks[y]),
+    ranks: years.map((y) => ranks[y]),
     predictedRank,
     predictedLabel: formatNumber(predictedRank),
     dataYears: forecast.dataYears,
     residuals,
     latestRate: forecast.latestRate,
     predictedRate: forecast.predictedRate,
-    rateChange: forecast.rateChange,
+    rateChange: forecast.rateChange
   }
 }

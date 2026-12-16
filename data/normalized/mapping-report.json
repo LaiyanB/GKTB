@@ -1,7 +1,7 @@
 {
   "admissions": 68035,
   "score_segments": 3496,
-  "universities": 1567,
+  "universities": 1581,
   "missing_university_fields": {
     "province": 0,
     "city": 0
@@ -12,9 +12,9 @@
   },
   "static_tag_summary": {
     "project_985_total": 39,
-    "is_985_true": 39,
-    "is_211_true": 108,
-    "is_double_first_class_true": 135,
+    "is_985_true": 46,
+    "is_211_true": 120,
+    "is_double_first_class_true": 147,
     "missing_project_985": []
   },
   "unknown_columns": [

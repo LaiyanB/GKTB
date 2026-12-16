@@ -1,43 +1,46 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../supabase'
+import { useCallback, useEffect, useState } from 'react'
+import snapshotUrl from '../admissions.bin?url'
+import { loadAdmissions } from '../utils/loadAdmissions.js'
 
-export function useOfflineAdmissions() {
-  const [records, setRecords] = useState([])
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
+const idle = { status: 'idle', records: [], error: '' }
+const loading = { status: 'loading', records: [], error: '' }
+
+export function useOfflineAdmissions(enabled = true) {
+  const [state, setState] = useState(enabled ? loading : idle)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    let alive = true
-
-    async function load() {
-      try {
-        const { data, error } = await supabase
-          .from('schools')
-          .select('*')
-          .order('id', { ascending: true })
-
-        if (error) throw error
-
-        const rows = Array.isArray(data) ? data : []
-
-        if (alive) {
-          setRecords(rows)
-          setStatus(rows.length > 0 ? 'ready' : 'empty')
-        }
-      } catch (err) {
-        if (alive) {
-          setError(err instanceof Error ? err.message : String(err))
-          setStatus('fallback')
-        }
-      }
+    if (!enabled) {
+      setState(idle)
+      return undefined
     }
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 20000)
+    let active = true
+    setState(loading)
 
-    load()
+    loadAdmissions(snapshotUrl, controller.signal, attempt > 0)
+      .then(records => {
+        if (active) setState({ status: 'ready', records, error: '' })
+      })
+      .catch(err => {
+        if (!active) return
+        const error = controller.signal.aborted ? '请求超时' : err.message
+        setState({ status: 'error', records: [], error })
+      })
+      .finally(() => clearTimeout(timeout))
 
     return () => {
-      alive = false
+      active = false
+      clearTimeout(timeout)
+      controller.abort()
     }
+  }, [attempt, enabled])
+
+  const retry = useCallback(() => {
+    setState(loading)
+    setAttempt(n => n + 1)
   }, [])
 
-  return { records, status, error }
+  return { ...state, retry, reload: retry }
 }
