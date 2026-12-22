@@ -197,7 +197,7 @@ export default function App() {
     return function () { window.removeEventListener('keydown', onKeyDown) }
   }, [])
 
-  const offline = useOfflineAdmissions(loggedIn)
+  const offline = useOfflineAdmissions(loggedIn, subject)
   const dataReady = offline.status === 'ready'
   const { reference, status: segStatus, reload: reloadSegments } = useScoreSegments(subject, targetYear)
   const updateCandidate = patch => controller.current.setCandidate(editCandidate(candidate, patch, reference.exact))

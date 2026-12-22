@@ -16,4 +16,6 @@ semgrep-results.txt
 .env.local
 # 构建时从规范化数据生成压缩快照
 src/admissions.bin
+src/admissions-physics.bin
+src/admissions-history.bin
 public/data/admissions.json

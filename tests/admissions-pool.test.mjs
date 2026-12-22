@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { isUndergraduateMajor, validateCoverage } from '../src/utils/admissionsPool.js'
 import { adaptAdmissions } from '../src/utils/adaptAdmissions.js'
-import { prepareAdmissions } from '../build/prepare-admissions.mjs'
+import { prepareAdmissions, prepareSubjectSnapshots } from '../build/prepare-admissions.mjs'
 import { loadAdmissions } from '../src/utils/loadAdmissions.js'
 import { matchesElectives } from '../src/utils/electives.js'
+import { resolveTuition } from '../src/utils/tuition.js'
 
 const rows = JSON.parse(readFileSync('data/normalized/admissions.json')).records
 const sql = readFileSync('scripts/import-2025.sql', 'utf8')
@@ -55,4 +56,47 @@ test('独立过滤批次、显式组级标记、空专业与错误选科', () =>
     { record_level: 'group' }, { major: ' ' }, { major: '专业组A01' },
     { requirement: '' }, { requirement: '首选历史，再选不限' }
   ]) assert.equal(isUndergraduateMajor({ ...anchor, ...patch }), false)
+})
+
+test('按科类拆包后的紧凑快照体积大幅缩减，且与全量有效记录业务字段完全一致', async t => {
+  const snapshots = prepareSubjectSnapshots(rows)
+  assert.ok(snapshots.physics.length < 400000, `物理快照过大：${snapshots.physics.length} bytes`)
+  assert.ok(snapshots.history.length < 200000, `历史快照过大：${snapshots.history.length} bytes`)
+
+  const expectedActive = adaptAdmissions(rows).filter(r => r.isCurrentActive !== false)
+  for (const subject of ['physics', 'history']) {
+    const mock = t.mock.method(globalThis, 'fetch', async () => new Response(snapshots[subject]))
+    const decoded = await loadAdmissions(`/admissions-${subject}.bin`, undefined, false, {
+      expectedSubject: subject
+    })
+    mock.mock.restore()
+
+    const expected = expectedActive.filter(r => r.subject === subject)
+    assert.equal(decoded.length, expected.length)
+
+    for (let i = 0; i < expected.length; i++) {
+      const a = decoded[i]
+      const b = expected[i]
+      for (const key of [
+        'subject', 'school', 'displaySchool', 'branchCampus', 'campus',
+        'batch', 'round', 'group', 'groupCode', 'majorCode', 'major',
+        'specialProgram', 'direction', 'province', 'city', 'type',
+        'coop', 'is985', 'is211', 'isDoubleFirstClass', 'requirement',
+        'latestYear', 'isCurrentActive'
+      ]) {
+        assert.equal(a[key], b[key], `${subject}[${i}].${key} 不一致`)
+      }
+      assert.deepEqual(a.ranks, b.ranks)
+      assert.deepEqual(a.groupRanks, b.groupRanks)
+      assert.deepEqual(resolveTuition(a), resolveTuition(b))
+      assert.equal(a.tuitions?.[a.latestYear] || '', b.tuitions?.[b.latestYear] || '')
+    }
+  }
+
+  // 科类不匹配时拒绝加载，避免串科展示
+  t.mock.method(globalThis, 'fetch', async () => new Response(snapshots.physics))
+  await assert.rejects(
+    loadAdmissions('/admissions-physics.bin', undefined, false, { expectedSubject: 'history' }),
+    /版本不符或内容不完整/
+  )
 })

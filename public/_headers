@@ -1,0 +1,7 @@
+# Vite 构建产物自带内容哈希，开启浏览器 1 年不可变强缓存，二次打开零网络耗时
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 公共静态索引文件允许短期缓存与后台静默更新，减少首屏并发抢带宽
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
